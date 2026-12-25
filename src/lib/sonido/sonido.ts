@@ -5,12 +5,14 @@ import {
 	familiaDe,
 	rutasDe,
 	rutasDeInterfaz,
-	rutasDeMiga,
 	type Evento,
 	type TemaDeSonidos,
 	vibracionDeEvento
 } from './eventos';
 import { reproductorDeAudio, type Reproductor } from './reproductor';
+
+// No se cargan todos al abrir: cada archivo queda decodificado en la memoria.
+const AL_ABRIR = ['abrir', 'volver', 'seccion', 'ajuste'] as const;
 
 export interface PreferenciasSonido {
 	migaSonidos: boolean;
@@ -87,10 +89,7 @@ export function crearSonido(
 			const tema = preferencias().tema;
 			if (ultimoTema === tema) return;
 			ultimoTema = tema;
-			[
-				...Object.values(rutasDeMiga).flat(),
-				...Object.values(rutasDeInterfaz[tema]).flat()
-			].forEach(cargar);
+			[...new Set(AL_ABRIR.flatMap((evento) => rutasDeInterfaz[tema][evento]))].forEach(cargar);
 		},
 		reproducir(evento: Evento) {
 			sonar(evento, false);

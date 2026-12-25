@@ -86,31 +86,36 @@ Los paquetes de Kenney están en kenney.nl y Freesound en freesound.org/s/<núme
 
 La aplicación funciona en silencio si falta algún archivo.
 
+Los sonidos de la interfaz y los objetos de Miga llevan el ataque redondeado y
+quedan por debajo de -8 dB de pico, sin limitador: así ninguno suena a golpe.
+
 Tema Repostería
 
-- guardado-1, guardado-2 y guardado-3: Freesound 521126, tapa de un frasco, micrófono Rode NTG (de 1.00 a 1.42, de 3.52 a 4.05 y de 6.50 a 7.05 s).
-- quitado-1: Freesound 428337, mantel sacudido (de 0.12 a 0.46 s).
-- quitado-2: Freesound 428336, mantel sacudido (de 0.20 a 0.56 s).
-- error-1: Freesound 382642, bolsa de harina que cae en la mesada (de 0.24 a 0.70 s).
+- abrir-1 y abrir-2: Freesound 688707, cuaderno que se abre (de 3.53 a 3.80 y de 1.42 a 1.68 s).
+- volver-1 y volver-2: Freesound 495390, tela que pasa, más bajo que los demás a propósito (de 3.98 a 4.50 y de 2.80 a 3.30 s).
 - seccion-1: Freesound 742906, espátula de cocina que corta el aire, micrófono Rode NT5 (de 0.14 a 0.54 s).
 - seccion-2: Freesound 742905, espátula de cocina que corta el aire, micrófono Rode NT5 (de 0.17 a 0.53 s).
-- abrir-1: Freesound 622150, corcho (de 0.10 a 0.32 s).
-- abrir-2: Freesound 757257, corcho de vino (de 0.02 a 0.22 s).
-- volver-1 y volver-2: Freesound 495390, tela que pasa, más bajo que los demás a propósito (de 3.98 a 4.50 y de 2.80 a 3.30 s).
-- nuevo-1 y nuevo-2: Freesound 875432, huevo contra un borde de metal, micrófono de cañón (de 0.04 a 0.30 y de 1.97 a 2.25 s).
-- agregado-1: Freesound 487211, cuchara que cae en un tazón de cerámica (de 0.76 a 1.30 s).
-- cobro-1 y cobro-2: Freesound 181904, moneda sobre madera, micrófono AKG C214 (de 4.70 a 5.15 y de 3.69 a 4.05 s).
-- entregado-1: Freesound 844669, cinta de embalar (de 2.20 a 2.65 s).
-- terminado-1 y compartido-1: Freesound 848945, bandeja de horno, micrófono Sennheiser MKH (de 9.14 a 9.98 y de 1.56 a 2.30 s).
-- paso-1 y paso-2: Freesound 206171, taza en su plato, micrófono DPA (de 1.28 a 1.78 y de 0.04 a 0.42 s).
-- cuenta-1: Freesound 642748, cuerda de un reloj de cocina, micrófono Shure MV88 (de 0.01 a 0.75 s).
-- calculado-1: Freesound 829247, cuchara de palo que revuelve (de 12.41 a 13.05 s).
-- duplicado-1: Freesound 835822, un plato sobre otro (de 4.55 a 5.30 s).
-- pregunta-1: Freesound 553297, tres golpecitos en la madera (de 0.30 a 0.95 s).
+- nuevo-1: Freesound 411462, burbuja (de 0.14 a 0.34 s).
+- nuevo-2: Freesound 784918, burbuja (de 0.00 a 0.10 s).
+- guardado-1: Freesound 517729, ropa doblada que se apoya (de 0.05 a 0.42 s).
+- guardado-2 y guardado-3: Freesound 389799, palmada en una almohada (de 0.57 a 0.92 y de 1.53 a 1.99 s).
+- agregado-1: Freesound 166325, gota de agua (de 0.20 a 0.45 s).
+- quitado-1 y quitado-2: Freesound 634164, sobrecito de té (de 3.08 a 3.33 y de 2.67 a 3.03 s).
+- eliminado-1: Freesound 634164, sobrecito de té que se arruga (de 3.99 a 4.70 s).
+- pregunta-1: Freesound 635282, golpecitos suaves en una puerta de madera (de 1.32 a 1.84 s).
 - cancelar-1: Freesound 734618, lazo que se suelta (de 7.23 a 7.52 s).
-- eliminado-1: Freesound 537739, bolsa de papel arrugada, micrófono Neumann TLM 49 (de 2.27 a 2.95 s).
-- ajuste-1: Freesound 820062, molde de horno que se apoya, micrófono Shure SM57 (de 0.00 a 0.45 s).
-- respaldo-1: Freesound 610895, lata que se cierra (de 0.19 a 0.85 s).
+- error-1: Freesound 382642, bolsa de harina que cae en la mesada (de 0.24 a 0.70 s).
+- ajuste-1: Freesound 551921, algo que se apoya con cuidado en la madera (de 0.24 a 0.58 s).
+- cobro-1: Freesound 729088, bolsita de monedas (de 0.00 a 0.46 s).
+- cobro-2: Freesound 729087, bolsita de monedas (de 0.00 a 0.51 s).
+- entregado-1: Freesound 444426, sobre que entra en un cajón (de 1.63 a 2.14 s).
+- duplicado-1: Freesound 79385, tela que se dobla (de 0.12 a 0.79 s).
+- compartido-1: Freesound 432170, soplido (de 7.54 a 7.90 s).
+- calculado-1: Freesound 808551, cucharita que revuelve el té (de 1.50 a 1.84 s).
 - marcado-1: Freesound 181056, lápiz que marca (de 0.08 a 0.42 s).
 - desmarcado-1: Freesound 181052, lápiz que marca (de 0.02 a 0.40 s).
+- paso-1 y paso-2: Freesound 868495, chorrito de leche (de 0.00 a 0.28 y de 0.78 a 1.22 s).
+- cuenta-1: Freesound 119797, azúcar que cae en la azucarera (de 0.05 a 0.80 s).
 - temporizador-1: Freesound 189784, campanilla de cerámica, micrófono Shure SM81 (de 0.76 a 2.35 s).
+- terminado-1: Freesound 420096, leche que se sirve (de 0.34 a 1.20 s).
+- respaldo-1: Freesound 610895, lata que se cierra (de 0.19 a 0.85 s).

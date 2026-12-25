@@ -65,7 +65,7 @@ export const TEXTOS_DE_AJUSTES = {
 	temaDeSonidos: {
 		leyenda: 'Tema de sonidos',
 		reposteriaEtiqueta: 'Repostería',
-		reposteriaDescripcion: 'Frascos, corchos, cucharas y harina.',
+		reposteriaDescripcion: 'Manteles, gotas, azúcar y leche.',
 		papelEtiqueta: 'Papel y madera',
 		papelDescripcion: 'Hojas, cartas y golpes suaves.',
 		anunciado: (etiqueta: string) => `Tema de sonidos: ${etiqueta}.`

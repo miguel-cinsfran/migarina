@@ -37,6 +37,12 @@ function espiarCargar() {
 	return { cargar, reproducir };
 }
 
+const EVENTOS_AL_ABRIR = ['abrir', 'volver', 'seccion', 'ajuste'] as const;
+
+function rutasAlAbrir(tema: keyof typeof rutasDeInterfaz) {
+	return [...new Set(EVENTOS_AL_ABRIR.flatMap((evento) => rutasDeInterfaz[tema][evento]))];
+}
+
 describe('sonido', () => {
 	it('carga y reproduce el evento guardado', () => {
 		const { reproductor, cargar } = reproductorFalso();
@@ -89,10 +95,7 @@ describe('sonido', () => {
 		const sonido = crearSonido(reproductor, true);
 		sonido.despertar();
 		sonido.despertar();
-		expect(cargar).toHaveBeenCalledTimes(
-			Object.values(rutasDeMiga).flat().length +
-				Object.values(rutasDeInterfaz.reposteria).flat().length
-		);
+		expect(cargar).toHaveBeenCalledTimes(rutasAlAbrir('reposteria').length);
 	});
 
 	it('no repite la misma variante dos veces seguidas', () => {
@@ -135,18 +138,35 @@ describe('sonido', () => {
 		expect(cargar.mock.results[0].value?.reproducir).toHaveBeenCalledTimes(2);
 	});
 
-	it('despertar carga cada variante una vez', () => {
+	it('despertar carga solo las siete rutas de moverse por la app y ninguna de Miga', () => {
 		const { reproductor, cargar } = reproductorFalso();
 		crearSonido(reproductor, true).despertar();
-		const esperadas = [
-			...Object.values(rutasDeMiga).flat(),
-			...Object.values(rutasDeInterfaz.reposteria).flat()
-		];
-		expect(esperadas).toHaveLength(97);
-		expect(cargar).toHaveBeenCalledTimes(97);
-		for (const ruta of esperadas) {
-			expect(cargar).toHaveBeenCalledWith(ruta);
+		const esperadas = rutasAlAbrir('reposteria');
+		expect(esperadas).toHaveLength(7);
+		expect(cargar.mock.calls.map(([ruta]) => ruta)).toEqual(esperadas);
+		for (const ruta of Object.values(rutasDeMiga).flat()) {
+			expect(cargar).not.toHaveBeenCalledWith(ruta);
 		}
+	});
+
+	it('despertar carga cada ruta una sola vez en papel', () => {
+		const esperadas = rutasAlAbrir('papel');
+		expect(esperadas).toHaveLength(new Set(esperadas).size);
+		preferencias({ 'tema-sonidos': 'papel' });
+		const { reproductor, cargar } = reproductorFalso();
+		crearSonido(reproductor, true).despertar();
+		expect(cargar.mock.calls.map(([ruta]) => ruta)).toEqual(esperadas);
+	});
+
+	it('un evento fuera de la lista se carga la primera vez que suena', () => {
+		const { reproductor, cargar } = reproductorFalso();
+		const instancia = crearSonido(reproductor, true, () => 0);
+		instancia.despertar();
+		instancia.reproducir('pregunta');
+		instancia.reproducir('pregunta');
+		expect(cargar).toHaveBeenCalledTimes(8);
+		expect(cargar).toHaveBeenLastCalledWith('/sonidos/reposteria/pregunta-1.mp3');
+		expect(cargar.mock.results.at(-1)?.value?.reproducir).toHaveBeenCalledTimes(2);
 	});
 });
 
@@ -180,10 +200,7 @@ describe('tema de sonidos', () => {
 		const instancia = crearSonido(reproductor, true);
 		instancia.despertar();
 		const cargados = new Set(cargar.mock.calls.map(([ruta]) => ruta));
-		const esperadosPapel = new Set([
-			...Object.values(rutasDeMiga).flat(),
-			...Object.values(rutasDeInterfaz.papel).flat()
-		]);
+		const esperadosPapel = new Set(rutasAlAbrir('papel'));
 		expect(cargados).toEqual(esperadosPapel);
 		expect(cargados.has('/sonidos/reposteria/guardado-1.mp3')).toBe(false);
 
@@ -193,8 +210,7 @@ describe('tema de sonidos', () => {
 		preferencias({ 'tema-sonidos': 'reposteria' });
 		instancia.despertar();
 		const nuevos = cargar.mock.calls.slice(esperadosPapel.size).map(([ruta]) => ruta);
-		expect(nuevos).toHaveLength(33);
-		expect(new Set(nuevos)).toEqual(new Set(Object.values(rutasDeInterfaz.reposteria).flat()));
+		expect(nuevos).toEqual(rutasAlAbrir('reposteria'));
 	});
 });
 
