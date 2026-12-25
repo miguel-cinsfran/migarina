@@ -264,7 +264,7 @@ describe('pantalla de cobros del pedido', () => {
 	});
 
 	it('al quitar el último pago el foco va al título', async () => {
-		ruta.params.id = await sembrar(6000);
+		ruta.params.id = await sembrar(6000, false, new Date(2026, 11, 24).getTime());
 		await registrarPago(undefined, ruta.params.id, {
 			montoCentavos: 5000,
 			fecha: new Date(2026, 11, 24).getTime()
