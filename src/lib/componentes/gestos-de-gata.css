@@ -108,6 +108,17 @@
 	animation: none;
 }
 
+:root[data-movimiento='activo'] .gata:not(.quieta).reposa .cuerpo,
+:root[data-movimiento='activo'] .gata:not(.quieta).reposa .cola,
+:root[data-movimiento='activo'] .gata:not(.quieta).reposa .orejas {
+	animation-play-state: paused;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).reposa .ojos,
+:root[data-movimiento='activo'] .gata:not(.quieta).reposa .parpados {
+	animation: none;
+}
+
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .gata-entera {
 	animation: gata-estirarse 1600ms ease-in-out 1;
 }

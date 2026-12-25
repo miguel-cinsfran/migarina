@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { tick } from 'svelte';
 import axe from 'axe-core';
-import type { AccesorioMiga, GestoMiga } from '$lib/dominio/miga';
+import { REPOSO_MS, type AccesorioMiga, type GestoMiga } from '$lib/dominio/miga';
 import Gata from './Gata.svelte';
 
 const gestos: GestoMiga[] = [
@@ -934,5 +935,196 @@ describe('Gata', () => {
 		render(Gata, { gesto: 'saltar', accesorio: 'canasta' });
 
 		expect((await axe.run(document.body)).violations).toEqual([]);
+	});
+});
+
+describe('reposo de Gata', () => {
+	let avisos: ((visible: boolean) => Promise<void>)[] = [];
+	let desconexiones: (() => boolean)[] = [];
+	let movimientoAnterior: string | null = null;
+
+	function reposoCorriendo(dibujo: Element): number {
+		return dibujo
+			.getAnimations({ subtree: true })
+			.filter(
+				(animacion) =>
+					animacion instanceof CSSAnimation &&
+					enReposo.has(animacion.animationName) &&
+					animacion.playState === 'running'
+			).length;
+	}
+
+	function ojosAbiertos(dibujo: Element): boolean {
+		return (
+			opacidadEfectiva(dibujo.querySelector('.ojos')) === 1 &&
+			opacidadEfectiva(dibujo.querySelector('.parpados')) === 0
+		);
+	}
+
+	function ojosCerrados(dibujo: Element): boolean {
+		return (
+			opacidadEfectiva(dibujo.querySelector('.ojos')) === 0 &&
+			opacidadEfectiva(dibujo.querySelector('.parpados')) === 1
+		);
+	}
+
+	function gestoCorriendo(dibujo: Element): boolean {
+		return dibujo
+			.getAnimations({ subtree: true })
+			.some(
+				(animacion) =>
+					animacion instanceof CSSAnimation &&
+					!enReposo.has(animacion.animationName) &&
+					animacion.playState === 'running'
+			);
+	}
+
+	beforeEach(() => {
+		movimientoAnterior = document.documentElement.getAttribute('data-movimiento');
+		document.documentElement.setAttribute('data-movimiento', 'activo');
+		avisos = [];
+		desconexiones = [];
+		vi.stubGlobal(
+			'IntersectionObserver',
+			class {
+				private conectado = true;
+				constructor(private readonly alCambiar: IntersectionObserverCallback) {
+					avisos.push((visible) => {
+						this.alCambiar(
+							[{ isIntersecting: visible } as IntersectionObserverEntry],
+							this as unknown as IntersectionObserver
+						);
+						return tick();
+					});
+					desconexiones.push(() => !this.conectado);
+				}
+				observe(): void {}
+				unobserve(): void {}
+				disconnect(): void {
+					this.conectado = false;
+				}
+			}
+		);
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+	});
+
+	afterEach(async () => {
+		vi.clearAllTimers();
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+		if (movimientoAnterior === null) document.documentElement.removeAttribute('data-movimiento');
+		else document.documentElement.setAttribute('data-movimiento', movimientoAnterior);
+	});
+
+	it('a los 8 segundos de aparecer o de terminar el último gesto para el reposo y los ojos quedan abiertos', async () => {
+		const vista = await render(Gata);
+		await tick();
+		const dibujo = document.querySelector('svg.gata')!;
+		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
+		await vi.advanceTimersByTimeAsync(REPOSO_MS - 1);
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
+		await vi.advanceTimersByTimeAsync(1);
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBe(0);
+		expect(ojosAbiertos(dibujo)).toBe(true);
+		await vista.unmount();
+
+		const dormida = await render(Gata, { dormida: true });
+		await tick();
+		const dibujoDormida = document.querySelector('svg.gata')!;
+		expect(reposoCorriendo(dibujoDormida)).toBeGreaterThan(0);
+		await vi.advanceTimersByTimeAsync(REPOSO_MS);
+		await tick();
+		expect(reposoCorriendo(dibujoDormida)).toBe(0);
+		expect(ojosCerrados(dibujoDormida)).toBe(true);
+		await dormida.unmount();
+
+		const conGesto = await render(Gata, { gesto: 'saltar' });
+		await tick();
+		expect(gestoCorriendo(document.querySelector('svg.gata')!)).toBe(true);
+		await vi.advanceTimersByTimeAsync(REPOSO_MS);
+		await conGesto.rerender({ gesto: null });
+		await tick();
+		const dibujoDespues = document.querySelector('svg.gata')!;
+		expect(reposoCorriendo(dibujoDespues)).toBeGreaterThan(0);
+		await vi.advanceTimersByTimeAsync(REPOSO_MS);
+		await tick();
+		expect(reposoCorriendo(dibujoDespues)).toBe(0);
+		expect(ojosAbiertos(dibujoDespues)).toBe(true);
+		await conGesto.unmount();
+	});
+
+	it('un gesto nuevo o cambiar dormida vuelve a poner el reposo y cuenta los 8 segundos de nuevo', async () => {
+		const vista = await render(Gata);
+		await tick();
+		const dibujo = document.querySelector('svg.gata')!;
+		await vi.advanceTimersByTimeAsync(REPOSO_MS);
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBe(0);
+
+		await vista.rerender({ gesto: 'saltar' });
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
+		await vista.rerender({ gesto: 'estirarse' });
+		await tick();
+		expect(gestoCorriendo(dibujo)).toBe(true);
+		await vista.rerender({ gesto: null });
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
+		await vi.advanceTimersByTimeAsync(REPOSO_MS - 1);
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
+		await vi.advanceTimersByTimeAsync(1);
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBe(0);
+		expect(ojosAbiertos(dibujo)).toBe(true);
+
+		await vista.rerender({ dormida: true });
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
+		await vi.advanceTimersByTimeAsync(REPOSO_MS);
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBe(0);
+		expect(ojosCerrados(dibujo)).toBe(true);
+
+		await vista.rerender({ dormida: false });
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
+		await vi.advanceTimersByTimeAsync(REPOSO_MS);
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBe(0);
+		expect(ojosAbiertos(dibujo)).toBe(true);
+		await vista.unmount();
+	});
+
+	it('fuera de la vista no corre ningún reposo y al volver se mueve otros 8 segundos', async () => {
+		const vista = await render(Gata);
+		await tick();
+		const dibujo = document.querySelector('svg.gata')!;
+		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
+		expect(avisos).toHaveLength(1);
+
+		await avisos[0](false);
+		expect(reposoCorriendo(dibujo)).toBe(0);
+		expect(ojosAbiertos(dibujo)).toBe(true);
+
+		await avisos[0](true);
+		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
+		await vi.advanceTimersByTimeAsync(REPOSO_MS);
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBe(0);
+
+		await avisos[0](false);
+		expect(reposoCorriendo(dibujo)).toBe(0);
+		await vista.rerender({ gesto: 'saltar' });
+		await tick();
+		expect(gestoCorriendo(dibujo)).toBe(true);
+		await vista.rerender({ gesto: null });
+		await tick();
+		expect(reposoCorriendo(dibujo)).toBe(0);
+		expect(ojosAbiertos(dibujo)).toBe(true);
+		await vista.unmount();
+		expect(desconexiones[0]()).toBe(true);
 	});
 });

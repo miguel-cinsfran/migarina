@@ -65,6 +65,7 @@ const GESTOS_LARGOS = new Set<GestoMiga>([
 ]);
 
 export const ENTRADA_MS = 1000;
+export const REPOSO_MS = 8000;
 export const TOQUES_COSQUILLAS = 4;
 export const VENTANA_COSQUILLAS_MS = 2500;
 

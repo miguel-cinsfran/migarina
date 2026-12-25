@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { AccesorioMiga, GestoMiga } from '$lib/dominio/miga';
+	import { onMount } from 'svelte';
+	import { REPOSO_MS, type AccesorioMiga, type GestoMiga } from '$lib/dominio/miga';
 	import './gestos-de-gata.css';
 
 	let {
@@ -15,12 +16,43 @@
 		dormida?: boolean;
 		quieta?: boolean;
 	} = $props();
+
+	let dibujo: SVGSVGElement;
+	let aLaVista = $state(true);
+	let reposa = $state(false);
+
+	onMount(() => {
+		if (typeof IntersectionObserver === 'undefined') return;
+		const observador = new IntersectionObserver(
+			(entradas) => {
+				aLaVista = entradas[0]?.isIntersecting ?? false;
+			},
+			{ threshold: 0 }
+		);
+		observador.observe(dibujo);
+		return () => observador.disconnect();
+	});
+
+	$effect(() => {
+		const situacion = { gesto, dormida, aLaVista };
+		if (situacion.gesto !== null || !situacion.aLaVista) {
+			reposa = !situacion.aLaVista && situacion.gesto === null;
+			return;
+		}
+		reposa = false;
+		const temporizador = setTimeout(() => {
+			reposa = true;
+		}, REPOSO_MS);
+		return () => clearTimeout(temporizador);
+	});
 </script>
 
 <svg
+	bind:this={dibujo}
 	class="gata {gesto ? `gesto-${gesto}` : ''}"
 	class:dormida
 	class:quieta
+	class:reposa
 	viewBox="0 0 120 96"
 	aria-hidden="true"
 	focusable="false"
