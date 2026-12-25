@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Galleta con etiqueta de precio">
+	<!-- Identidad "Horno y talavera": fondo de masa cruda, galleta ambar
+	     quemado y etiqueta azul de talavera. Sin degradados ni sombras, para
+	     que se lea igual a 48 pixeles que a 512. -->
+	<rect width="512" height="512" rx="96" fill="#fbf6ee" />
+	<circle cx="232" cy="268" r="150" fill="#a34b0b" />
+	<circle cx="188" cy="228" r="24" fill="#2b2117" />
+	<circle cx="270" cy="212" r="18" fill="#2b2117" />
+	<circle cx="248" cy="316" r="22" fill="#2b2117" />
+	<circle cx="176" cy="322" r="16" fill="#2b2117" />
+	<g transform="rotate(-18 372 168)">
+		<path
+			d="M300 108h112a24 24 0 0 1 24 24v80a24 24 0 0 1-24 24H300l-56-64z"
+			fill="#2f5d7c"
+		/>
+		<circle cx="392" cy="172" r="18" fill="#fbf6ee" />
+	</g>
+</svg>

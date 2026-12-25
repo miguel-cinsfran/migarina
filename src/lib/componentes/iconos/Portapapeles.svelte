@@ -1,0 +1,32 @@
+<!--
+  Ícono "clipboard-text" de Phosphor (https://phosphoricons.com), peso bold y fill.
+  Licencia MIT: Copyright (c) 2023 Phosphor Icons. Copiado en línea, sin
+  dependencia, para que funcione sin conexión.
+-->
+<script lang="ts">
+	import Icono from './Icono.svelte';
+
+	let {
+		tamano = '1.5em',
+		clase = '',
+		relleno = false
+	}: {
+		tamano?: string;
+		clase?: string;
+		relleno?: boolean;
+	} = $props();
+</script>
+
+<Icono {tamano} {clase} gesto="portapapeles">
+	{#snippet trazos()}
+		{#if relleno}
+			<path
+				d="M200,32H163.74a47.92,47.92,0,0,0-71.48,0H56A16,16,0,0,0,40,48V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm-72,0a32,32,0,0,1,32,32H96A32,32,0,0,1,128,32Zm32,128H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z"
+			/>
+		{:else}
+			<path
+				d="M172,164a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,164Zm-12-52H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm60-64V216a20,20,0,0,1-20,20H56a20,20,0,0,1-20-20V48A20,20,0,0,1,56,28H90.53a51.88,51.88,0,0,1,74.94,0H200A20,20,0,0,1,220,48ZM100.29,60h55.42a28,28,0,0,0-55.42,0ZM196,52H178.59A52.13,52.13,0,0,1,180,64v8a12,12,0,0,1-12,12H88A12,12,0,0,1,76,72V64a52.13,52.13,0,0,1,1.41-12H60V212H196Z"
+			/>
+		{/if}
+	{/snippet}
+</Icono>

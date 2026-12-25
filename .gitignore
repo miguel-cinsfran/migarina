@@ -1,0 +1,31 @@
+# Credenciales. Nunca, por ningún motivo.
+*.pem
+*.key
+*.keystore
+*.jks
+credenciales.json
+google-services.json
+.env
+.env.*
+!.env.example
+
+# Entornos y cachés
+.venv/
+venv/
+__pycache__/
+*.pyc
+.gradle/
+dist/
+node_modules/
+/.svelte-kit/
+/build/
+/android/
+.vite/
+.cache-vite/
+
+# Sistema operativo y editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+.vscode/

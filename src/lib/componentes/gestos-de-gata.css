@@ -1,0 +1,1943 @@
+.gata-entera {
+	transform-origin: 58px 92px;
+}
+
+.cola {
+	transform-origin: 40px 80px;
+}
+
+.cuerpo {
+	transform-origin: 58px 89px;
+}
+
+.pata-izquierda {
+	transform-origin: 50.5px 86px;
+}
+
+.pata-derecha {
+	transform-origin: 65.5px 86px;
+}
+
+.cabeza {
+	transform-origin: 58px 54px;
+}
+
+.orejas {
+	transform-origin: 58px 26px;
+}
+
+.oreja-izquierda {
+	transform-origin: 46px 25px;
+}
+
+.oreja-derecha {
+	transform-origin: 70px 25px;
+}
+
+.ojos {
+	transform-origin: 58px 38.8px;
+}
+
+.pupilas {
+	transform-origin: 58px 38.8px;
+}
+
+.mejillas {
+	transform-origin: 58px 46.6px;
+}
+
+.boca-abierta {
+	transform-origin: 58px 51.6px;
+}
+
+.bigotes {
+	transform-origin: 58px 49px;
+}
+
+.brazo {
+	transform-origin: 72px 74px;
+}
+
+.galleta {
+	transform-origin: 58px 60px;
+}
+
+.miguitas {
+	transform-origin: 58px 66px;
+}
+
+.mariposa {
+	transform-origin: 0px 0px;
+}
+
+.zetas {
+	transform-origin: 78px 24px;
+}
+
+.accesorio {
+	transform-origin: 100px 90px;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta) .cuerpo {
+	animation: gata-respirar 4s ease-in-out infinite alternate;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta) .ojos {
+	animation: gata-parpadear 5s steps(1, end) infinite;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta) .parpados {
+	animation: gata-mostrar-parpados 5s steps(1, end) infinite;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta) .cola {
+	animation: gata-cola 3.2s ease-in-out infinite alternate;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta) .orejas {
+	animation: gata-orejas 7s ease-in-out infinite;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).dormida .cuerpo {
+	animation: gata-respirar 6s ease-in-out infinite alternate;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).dormida .ojos,
+:root[data-movimiento='activo'] .gata:not(.quieta).dormida .parpados,
+:root[data-movimiento='activo'] .gata:not(.quieta).dormida .orejas {
+	animation: none;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .gata-entera {
+	animation: gata-estirarse 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .cola {
+	animation: gata-estirarse-cola 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .pata-izquierda {
+	animation: gata-separar-izquierda 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .pata-derecha {
+	animation: gata-separar-derecha 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .ojos {
+	animation: gata-estirarse-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .parpados {
+	animation: gata-estirarse-parpados 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-lamerse .brazo {
+	animation: gata-lamerse-brazo 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-lamerse .pata-derecha {
+	animation: gata-ocultar-pata-derecha 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-lamerse .cabeza {
+	animation: gata-lamerse-cabeza 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-lamerse .lengua {
+	animation: gata-lamerse-lengua 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-lamerse .ojos {
+	animation: gata-ocultar-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-lamerse .ojos-felices {
+	animation: gata-mostrar-ojos-felices 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-cabezada .cabeza {
+	animation: gata-cabezada 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mirarCola .cabeza {
+	animation: gata-mirar-cola 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mirarCola .cola {
+	animation: gata-cola-rapida 400ms ease-in-out 4;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-olfatear .cabeza {
+	animation: gata-olfatear 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-olfatear .bigotes {
+	animation: gata-bigotes 160ms linear 10;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-amasar .pata-izquierda {
+	animation: gata-amasar-izquierda 400ms ease-in-out 4;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-amasar .pata-derecha {
+	animation: gata-amasar-derecha 400ms ease-in-out 4;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-amasar .cuerpo {
+	animation: gata-amasar-cuerpo 400ms ease-in-out 4;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-amasar .cabeza {
+	animation: gata-amasar-cabeza 400ms ease-in-out 4;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-amasar .ojos {
+	animation: gata-ocultar-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-amasar .ojos-felices {
+	animation: gata-mostrar-ojos-felices 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-parpadearDespacio .ojos {
+	animation: gata-parpadear-despacio-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-parpadearDespacio .parpados {
+	animation: gata-parpadear-despacio 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-saltar .gata-entera {
+	animation: gata-saltar 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-saltar .corazon {
+	animation: gata-corazon 1600ms ease-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-saltar .corazon-dos .corazon {
+	animation: gata-corazon 1480ms ease-out 120ms 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-accesorio .cabeza {
+	animation: gata-mirar-accesorio 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-accesorio .pata-derecha {
+	animation: gata-extender-pata 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-accesorio .accesorio {
+	animation: gata-sacudir 400ms ease-in-out 4;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-revolcarse .gata-entera {
+	animation: gata-revolcarse 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-revolcarse .ojos {
+	animation: gata-entrecerrar 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .ojos {
+	animation: gata-abrir-ojos 1600ms ease-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .parpados {
+	animation: gata-cerrar-parpados 1600ms ease-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .cabeza {
+	animation: gata-levantar-cabeza 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .cuerpo {
+	animation: gata-despertar-cuerpo 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-maullar .cabeza {
+	animation: gata-maullar-cabeza 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-maullar .boca-abierta {
+	animation: gata-maullar-boca 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-maullar .corazon-uno .corazon {
+	animation: gata-corazon 1600ms ease-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-moverOrejas .oreja-izquierda {
+	animation: gata-mover-oreja-izquierda 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-moverOrejas .oreja-derecha {
+	animation: gata-mover-oreja-derecha 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-moverOrejas .cabeza {
+	animation: gata-mover-orejas-cabeza 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-ladearCabeza .cabeza {
+	animation: gata-ladear-cabeza 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-saludar .brazo {
+	animation: gata-saludar-brazo 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-saludar .pata-derecha {
+	animation: gata-ocultar-pata-derecha 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-saludar .ojos {
+	animation: gata-ocultar-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-saludar .ojos-felices {
+	animation: gata-mostrar-ojos-felices 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-sacudirse .gata-entera {
+	animation: gata-sacudirse-cuerpo 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-sacudirse .oreja-izquierda {
+	animation: gata-sacudirse-orejas 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-sacudirse .oreja-derecha {
+	animation: gata-sacudirse-orejas 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mirarArriba .pupilas {
+	animation: gata-mirar-arriba-pupilas 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mirarArriba .cabeza {
+	animation: gata-mirar-arriba-cabeza 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-agacharse .gata-entera {
+	animation: gata-agacharse 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-ronronear .ojos {
+	animation: gata-ocultar-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-ronronear .ojos-felices {
+	animation: gata-mostrar-ojos-felices 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-ronronear .mejillas {
+	animation: gata-ronronear-mejillas 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-ronronear .cuerpo {
+	animation: gata-ronronear-cuerpo 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estornudar .cabeza {
+	animation: gata-estornudar-cabeza 1600ms ease-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estornudar .ojos {
+	animation: gata-ocultar-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estornudar .parpados {
+	animation: gata-mostrar-parpados-cerrados 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estornudar .bigotes {
+	animation: gata-estornudar-bigotes 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-rascarse .brazo {
+	animation: gata-rascarse-brazo 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-rascarse .pata-derecha {
+	animation: gata-ocultar-pata-derecha 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-rascarse .cabeza {
+	animation: gata-rascarse-cabeza 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-rascarse .ojos {
+	animation: gata-ocultar-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-rascarse .ojos-felices {
+	animation: gata-mostrar-ojos-felices 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-relamerse .lengua {
+	animation: gata-relamerse-lengua 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-guino .cabeza {
+	animation: gata-guino-cabeza 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-guino .ojo-derecho {
+	animation: gata-guino-ojo-derecho 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-guino .pupila-derecha {
+	animation: gata-guino-pupila-derecha 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-guino .parpados {
+	animation: gata-guino-parpados 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-guino .parpado-izquierdo {
+	animation: gata-guino-parpado-izquierdo 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mimar .ojos {
+	animation: gata-ocultar-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mimar .ojos-felices {
+	animation: gata-mostrar-ojos-felices 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mimar .corazon-uno .corazon {
+	animation: gata-mimar-corazon-uno 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mimar .corazon-dos .corazon {
+	animation: gata-mimar-corazon-dos 1480ms ease-in-out 120ms 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-frotarse .gata-entera {
+	animation: gata-frotarse 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-frotarse .ojos {
+	animation: gata-ocultar-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-frotarse .ojos-felices {
+	animation: gata-mostrar-ojos-felices 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-bostezar .ojos {
+	animation: gata-ocultar-ojos 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-bostezar .parpados {
+	animation: gata-mostrar-parpados-cerrados 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-bostezar .cabeza {
+	animation: gata-bostezar-cabeza 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-bostezar .boca-abierta {
+	animation: gata-bostezar-boca 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .gata-entera {
+	animation: gata-perseguir-cola 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .cola {
+	animation: gata-perseguir-cola-cola 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-cazarMariposa .mariposa {
+	animation: gata-mariposa 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-cazarMariposa .pupilas {
+	animation: gata-cazar-mariposa-pupilas 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-cazarMariposa .cabeza {
+	animation: gata-cazar-mariposa-cabeza 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-cazarMariposa .brazo {
+	animation: gata-cazar-mariposa-brazo 2400ms ease-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-cazarMariposa .pata-derecha {
+	animation: gata-ocultar-pata-derecha 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .cabeza {
+	animation: gata-hacerse-bolita-cabeza 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .gata-entera {
+	animation: gata-hacerse-bolita-cuerpo 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .ojos {
+	animation: gata-ocultar-ojos 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .parpados {
+	animation: gata-mostrar-parpados-cerrados 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .cola {
+	animation: gata-hacerse-bolita-cola 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-comerGalleta .pata-izquierda {
+	animation: gata-comer-galleta-pata-izquierda 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-comerGalleta .pata-derecha {
+	animation: gata-comer-galleta-pata-derecha 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-comerGalleta .galleta {
+	animation: gata-comer-galleta 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-comerGalleta .cabeza {
+	animation: gata-comer-galleta-cabeza 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-comerGalleta .miguitas {
+	animation: gata-comer-galleta-miguitas 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-comerGalleta .ojos {
+	animation: gata-ocultar-ojos 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-comerGalleta .ojos-felices {
+	animation: gata-mostrar-ojos-felices 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-bailar .gata-entera {
+	animation: gata-bailar 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-bailar .pata-izquierda {
+	animation: gata-bailar-pata-izquierda 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-bailar .pata-derecha {
+	animation: gata-bailar-pata-derecha 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-bailar .ojos {
+	animation: gata-ocultar-ojos 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-bailar .ojos-felices {
+	animation: gata-mostrar-ojos-felices 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormitar .ojos {
+	animation: gata-dormitar-ojos 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormitar .parpados {
+	animation: gata-dormitar-parpados 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormitar .cuerpo {
+	animation: gata-dormitar-cuerpo 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormitar .pata-izquierda {
+	animation: gata-dormitar-pata 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormitar .zetas {
+	animation: gata-dormitar-zetas 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormitar .zeta-uno {
+	animation: gata-dormitar-zeta-uno 1200ms ease-in-out 1 both;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormitar .zeta-dos {
+	animation: gata-dormitar-zeta-dos 1200ms ease-in-out 600ms 1 both;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormitar .zeta-tres {
+	animation: gata-dormitar-zeta-tres 1200ms ease-in-out 1200ms 1 both;
+}
+
+@keyframes gata-respirar {
+	from {
+		transform: scaleY(1);
+	}
+	to {
+		transform: scaleY(1.03);
+	}
+}
+
+@keyframes gata-parpadear {
+	0%,
+	91%,
+	100% {
+		transform: scaleY(1);
+	}
+	94%,
+	97% {
+		transform: scaleY(0.08);
+	}
+}
+
+@keyframes gata-mostrar-parpados {
+	0%,
+	91%,
+	100% {
+		opacity: 0;
+	}
+	94%,
+	97% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-cola {
+	from {
+		transform: rotate(-8deg);
+	}
+	to {
+		transform: rotate(8deg);
+	}
+}
+
+@keyframes gata-cola-rapida {
+	from {
+		transform: rotate(-8deg);
+	}
+	to {
+		transform: rotate(8deg);
+	}
+}
+
+@keyframes gata-orejas {
+	0%,
+	88%,
+	100% {
+		transform: rotate(0deg);
+	}
+	92% {
+		transform: rotate(-3deg);
+	}
+	96% {
+		transform: rotate(3deg);
+	}
+}
+
+@keyframes gata-estirarse {
+	0%,
+	100% {
+		transform: scale(1, 1);
+	}
+	35% {
+		transform: scale(0.94, 1.12);
+	}
+	45%,
+	75% {
+		transform: scale(1.14, 0.84);
+	}
+}
+
+@keyframes gata-estirarse-cola {
+	0%,
+	35%,
+	85%,
+	100% {
+		transform: rotate(0deg);
+	}
+	45%,
+	75% {
+		transform: rotate(22deg);
+	}
+}
+
+@keyframes gata-estirarse-ojos {
+	0%,
+	35%,
+	80%,
+	100% {
+		opacity: 1;
+	}
+	42%,
+	72% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-estirarse-parpados {
+	0%,
+	35%,
+	80%,
+	100% {
+		opacity: 0;
+	}
+	42%,
+	72% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-separar-izquierda {
+	0%,
+	30%,
+	82%,
+	100% {
+		transform: translateX(0);
+	}
+	45%,
+	75% {
+		transform: translateX(-8px);
+	}
+}
+
+@keyframes gata-separar-derecha {
+	0%,
+	30%,
+	82%,
+	100% {
+		transform: translateX(0);
+	}
+	45%,
+	75% {
+		transform: translateX(8px);
+	}
+}
+
+@keyframes gata-lamerse-brazo {
+	0%,
+	100% {
+		opacity: 0;
+		transform: rotate(0deg);
+	}
+	8%,
+	80% {
+		opacity: 1;
+		transform: rotate(-50deg);
+	}
+	92% {
+		opacity: 0;
+		transform: rotate(0deg);
+	}
+}
+
+@keyframes gata-lamerse-cabeza {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	15%,
+	85% {
+		transform: rotate(8deg);
+	}
+}
+
+@keyframes gata-lamerse-lengua {
+	0%,
+	12%,
+	34%,
+	46%,
+	68%,
+	80%,
+	100% {
+		opacity: 0;
+		transform: translateY(0);
+	}
+	18%,
+	28%,
+	40%,
+	52%,
+	62%,
+	74% {
+		opacity: 1;
+		transform: translateY(2px);
+	}
+}
+
+@keyframes gata-cabezada {
+	0%,
+	50%,
+	100% {
+		transform: rotate(0deg);
+	}
+	25%,
+	75% {
+		transform: rotate(10deg);
+	}
+}
+
+@keyframes gata-mirar-cola {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	20%,
+	80% {
+		transform: rotate(-18deg);
+	}
+}
+
+@keyframes gata-olfatear {
+	0%,
+	33%,
+	66%,
+	100% {
+		transform: translateY(0);
+	}
+	16%,
+	50%,
+	83% {
+		transform: translateY(3px);
+	}
+}
+
+@keyframes gata-bigotes {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	50% {
+		transform: translateX(1px);
+	}
+}
+
+@keyframes gata-amasar-izquierda {
+	0%,
+	50%,
+	100% {
+		transform: translateY(0) scaleX(1);
+	}
+	12%,
+	38% {
+		transform: translateY(-6px) scaleX(1);
+	}
+	62%,
+	88% {
+		transform: translateY(0) scaleX(1.25);
+	}
+}
+
+@keyframes gata-amasar-derecha {
+	0%,
+	50%,
+	100% {
+		transform: translateY(0) scaleX(1);
+	}
+	12%,
+	38% {
+		transform: translateY(0) scaleX(1.25);
+	}
+	62%,
+	88% {
+		transform: translateY(-6px) scaleX(1);
+	}
+}
+
+@keyframes gata-amasar-cuerpo {
+	0%,
+	50%,
+	100% {
+		transform: translateX(0);
+	}
+	12%,
+	38% {
+		transform: translateX(2px);
+	}
+	62%,
+	88% {
+		transform: translateX(-2px);
+	}
+}
+
+@keyframes gata-amasar-cabeza {
+	0%,
+	50%,
+	100% {
+		transform: rotate(0deg);
+	}
+	12%,
+	38% {
+		transform: rotate(4deg);
+	}
+	62%,
+	88% {
+		transform: rotate(-4deg);
+	}
+}
+
+@keyframes gata-parpadear-despacio-ojos {
+	0% {
+		transform: scaleY(1);
+	}
+	35%,
+	65% {
+		transform: scaleY(0.08);
+	}
+	100% {
+		transform: scaleY(1);
+	}
+}
+
+@keyframes gata-parpadear-despacio {
+	0% {
+		opacity: 0;
+		transform: translateY(-3px);
+	}
+	35%,
+	65% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	100% {
+		opacity: 0;
+		transform: translateY(-3px);
+	}
+}
+
+@keyframes gata-saltar {
+	0%,
+	50%,
+	100% {
+		transform: translateY(0);
+	}
+	25%,
+	75% {
+		transform: translateY(-14px);
+	}
+}
+
+@keyframes gata-corazon {
+	0% {
+		opacity: 0;
+		transform: translateY(2px);
+	}
+	25%,
+	75% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: translateY(-14px);
+	}
+}
+
+@keyframes gata-mirar-accesorio {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	20%,
+	80% {
+		transform: rotate(14deg);
+	}
+}
+
+@keyframes gata-extender-pata {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	20%,
+	80% {
+		transform: translateX(10px);
+	}
+}
+
+@keyframes gata-sacudir {
+	from {
+		transform: rotate(-6deg);
+	}
+	to {
+		transform: rotate(6deg);
+	}
+}
+
+@keyframes gata-revolcarse {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	12.5%,
+	62.5% {
+		transform: rotate(14deg);
+	}
+	37.5%,
+	87.5% {
+		transform: rotate(-14deg);
+	}
+}
+
+@keyframes gata-entrecerrar {
+	0%,
+	100% {
+		transform: scaleY(1);
+	}
+	25%,
+	75% {
+		transform: scaleY(0.4);
+	}
+}
+
+@keyframes gata-abrir-ojos {
+	0%,
+	15% {
+		opacity: 0;
+		transform: scaleY(0.08);
+	}
+	55%,
+	100% {
+		opacity: 1;
+		transform: scaleY(1);
+	}
+}
+
+@keyframes gata-cerrar-parpados {
+	0%,
+	15% {
+		opacity: 1;
+	}
+	55%,
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-levantar-cabeza {
+	0%,
+	15% {
+		transform: translateY(8px) rotate(10deg);
+	}
+	60%,
+	100% {
+		transform: translateY(0) rotate(0deg);
+	}
+}
+
+@keyframes gata-despertar-cuerpo {
+	0%,
+	100% {
+		transform: scaleX(1);
+	}
+	50% {
+		transform: scaleX(1.12);
+	}
+}
+
+@keyframes gata-ocultar-ojos {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	5%,
+	95% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-mostrar-ojos-felices {
+	0%,
+	100% {
+		opacity: 0;
+	}
+	5%,
+	95% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-mostrar-parpados-cerrados {
+	0%,
+	100% {
+		opacity: 0;
+	}
+	5%,
+	95% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-ocultar-pata-derecha {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	5%,
+	95% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-maullar-cabeza {
+	0%,
+	100% {
+		transform: translateY(0) rotate(0deg);
+	}
+	25%,
+	70% {
+		transform: translateY(-2px) rotate(-6deg);
+	}
+}
+
+@keyframes gata-maullar-boca {
+	0%,
+	15%,
+	80%,
+	100% {
+		opacity: 0;
+		transform: scale(0.3);
+	}
+	25%,
+	70% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes gata-mover-oreja-izquierda {
+	0%,
+	30%,
+	68%,
+	92%,
+	100% {
+		transform: rotate(0deg);
+	}
+	15%,
+	80% {
+		transform: rotate(-24deg);
+	}
+}
+
+@keyframes gata-mover-oreja-derecha {
+	0%,
+	40%,
+	68%,
+	92%,
+	100% {
+		transform: rotate(0deg);
+	}
+	55%,
+	80% {
+		transform: rotate(24deg);
+	}
+}
+
+@keyframes gata-mover-orejas-cabeza {
+	0%,
+	30%,
+	40%,
+	68%,
+	80%,
+	92%,
+	100% {
+		transform: rotate(0deg);
+	}
+	15% {
+		transform: rotate(-4deg);
+	}
+	55% {
+		transform: rotate(4deg);
+	}
+}
+
+@keyframes gata-ladear-cabeza {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	25%,
+	70% {
+		transform: rotate(16deg);
+	}
+}
+
+@keyframes gata-saludar-brazo {
+	0%,
+	100% {
+		opacity: 0;
+		transform: rotate(0deg);
+	}
+	8%,
+	92% {
+		opacity: 1;
+	}
+	8%,
+	36%,
+	64% {
+		transform: rotate(-14deg);
+	}
+	22%,
+	50%,
+	78% {
+		transform: rotate(14deg);
+	}
+	92% {
+		transform: rotate(0deg);
+	}
+}
+
+@keyframes gata-sacudirse-cuerpo {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	10%,
+	30%,
+	50%,
+	70%,
+	90% {
+		transform: rotate(-4deg);
+	}
+	20%,
+	40%,
+	60%,
+	80% {
+		transform: rotate(4deg);
+	}
+}
+
+@keyframes gata-sacudirse-orejas {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	10%,
+	30%,
+	50%,
+	70%,
+	90% {
+		transform: rotate(8deg);
+	}
+	20%,
+	40%,
+	60%,
+	80% {
+		transform: rotate(-8deg);
+	}
+}
+
+@keyframes gata-mirar-arriba-pupilas {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	25%,
+	70% {
+		transform: translateY(-1.8px);
+	}
+}
+
+@keyframes gata-mirar-arriba-cabeza {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	25%,
+	70% {
+		transform: translateY(-3px);
+	}
+}
+
+@keyframes gata-agacharse {
+	0%,
+	100% {
+		transform: scaleY(1);
+	}
+	25%,
+	50% {
+		transform: scaleY(0.72);
+	}
+	70% {
+		transform: scaleY(0.9);
+	}
+}
+
+@keyframes gata-ronronear-mejillas {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+	25%,
+	75% {
+		transform: scale(1.25);
+	}
+}
+
+@keyframes gata-ronronear-cuerpo {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	20%,
+	40%,
+	60%,
+	80% {
+		transform: translateX(0.6px);
+	}
+	30%,
+	50%,
+	70%,
+	90% {
+		transform: translateX(-0.6px);
+	}
+}
+
+@keyframes gata-estornudar-cabeza {
+	0%,
+	100% {
+		transform: translateY(0) rotate(0deg);
+	}
+	40% {
+		transform: translateY(-2px) rotate(-10deg);
+	}
+	41%,
+	55% {
+		transform: translateY(4px) rotate(14deg);
+	}
+	75% {
+		transform: translateY(0) rotate(0deg);
+	}
+}
+
+@keyframes gata-estornudar-bigotes {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	42%,
+	54%,
+	66% {
+		transform: translateX(-2px);
+	}
+	48%,
+	60% {
+		transform: translateX(2px);
+	}
+}
+
+@keyframes gata-rascarse-brazo {
+	0%,
+	100% {
+		opacity: 0;
+		transform: rotate(0deg);
+	}
+	15%,
+	85% {
+		opacity: 1;
+	}
+	25%,
+	40%,
+	55%,
+	70% {
+		transform: rotate(-14deg);
+	}
+	32%,
+	48%,
+	62%,
+	78% {
+		transform: rotate(-9deg);
+	}
+	90% {
+		transform: rotate(0deg);
+	}
+}
+
+@keyframes gata-rascarse-cabeza {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	25%,
+	75% {
+		transform: rotate(8deg);
+	}
+}
+
+@keyframes gata-relamerse-lengua {
+	0%,
+	100% {
+		opacity: 0;
+		transform: translate(0, 0);
+	}
+	15%,
+	75% {
+		opacity: 1;
+	}
+	20% {
+		transform: translate(0, 2px);
+	}
+	40% {
+		transform: translate(-3px, 2px);
+	}
+	60% {
+		transform: translate(3px, 2px);
+	}
+	80% {
+		transform: translate(0, 2px);
+	}
+	90% {
+		opacity: 0;
+		transform: translate(0, 0);
+	}
+}
+
+@keyframes gata-guino-cabeza {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	30%,
+	65% {
+		transform: rotate(-6deg);
+	}
+}
+
+@keyframes gata-guino-ojo-derecho {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	30%,
+	65% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-guino-pupila-derecha {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	30%,
+	65% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-guino-parpados {
+	0%,
+	100% {
+		opacity: 0;
+	}
+	30%,
+	65% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-guino-parpado-izquierdo {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	30%,
+	65% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-mimar-corazon-uno {
+	0%,
+	100% {
+		opacity: 0;
+		transform: translateY(0);
+	}
+	25% {
+		opacity: 1;
+		transform: translateY(-6px);
+	}
+	70% {
+		opacity: 1;
+		transform: translateY(-12px);
+	}
+}
+
+@keyframes gata-mimar-corazon-dos {
+	0%,
+	100% {
+		opacity: 0;
+		transform: translateY(0);
+	}
+	25% {
+		opacity: 1;
+		transform: translateY(-6px);
+	}
+	70% {
+		opacity: 1;
+		transform: translateY(-12px);
+	}
+}
+
+@keyframes gata-frotarse {
+	0%,
+	100% {
+		transform: translateX(0) rotate(0deg);
+	}
+	15%,
+	55% {
+		transform: translateX(8px) rotate(6deg);
+	}
+	32%,
+	72% {
+		transform: translateX(0) rotate(0deg);
+	}
+}
+
+@keyframes gata-bostezar-cabeza {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	25%,
+	65% {
+		transform: rotate(-12deg);
+	}
+}
+
+@keyframes gata-bostezar-boca {
+	0%,
+	25% {
+		opacity: 0;
+		transform: scale(0.4);
+	}
+	30%,
+	60% {
+		opacity: 1;
+		transform: scale(1.35);
+	}
+	85% {
+		opacity: 1;
+		transform: scale(1);
+	}
+	100% {
+		opacity: 0;
+		transform: scale(0.4);
+	}
+}
+
+@keyframes gata-perseguir-cola {
+	0%,
+	100% {
+		transform: translateY(0) scaleX(1);
+	}
+	12.5%,
+	37.5%,
+	62.5%,
+	87.5% {
+		transform: translateY(-6px) scaleX(-1);
+	}
+	25%,
+	50%,
+	75% {
+		transform: translateY(0) scaleX(1);
+	}
+}
+
+@keyframes gata-perseguir-cola-cola {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	6.25%,
+	18.75%,
+	31.25%,
+	43.75%,
+	56.25%,
+	68.75%,
+	81.25%,
+	93.75% {
+		transform: rotate(14deg);
+	}
+	12.5%,
+	25%,
+	37.5%,
+	50%,
+	62.5%,
+	75%,
+	87.5% {
+		transform: rotate(-14deg);
+	}
+}
+
+@keyframes gata-mariposa {
+	0%,
+	100% {
+		opacity: 0;
+		transform: translate(104px, 14px) scaleX(1);
+	}
+	6% {
+		opacity: 1;
+		transform: translate(100px, 22px) scaleX(0.55);
+	}
+	14% {
+		transform: translate(94px, 26px) scaleX(1);
+	}
+	22% {
+		transform: translate(92px, 30px) scaleX(0.55);
+	}
+	30% {
+		transform: translate(94px, 34px) scaleX(1);
+	}
+	40% {
+		transform: translate(88px, 38px) scaleX(0.55);
+	}
+	50% {
+		transform: translate(94px, 42px) scaleX(1);
+	}
+	60% {
+		transform: translate(90px, 44px) scaleX(0.55);
+	}
+	68% {
+		transform: translate(88px, 42px) scaleX(1);
+	}
+	72% {
+		transform: translate(90px, 32px) scaleX(0.55);
+	}
+	78% {
+		transform: translate(94px, 26px) scaleX(1);
+	}
+	86% {
+		transform: translate(100px, 22px) scaleX(0.55);
+	}
+	92% {
+		opacity: 1;
+		transform: translate(100px, 22px) scaleX(0.55);
+	}
+}
+
+@keyframes gata-cazar-mariposa-pupilas {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	25%,
+	70% {
+		transform: translate(1.1px, -0.6px);
+	}
+}
+
+@keyframes gata-cazar-mariposa-cabeza {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	25%,
+	70% {
+		transform: rotate(10deg);
+	}
+}
+
+@keyframes gata-cazar-mariposa-brazo {
+	0%,
+	100% {
+		opacity: 0;
+		transform: rotate(0deg);
+	}
+	56% {
+		opacity: 0;
+		transform: rotate(-22deg);
+	}
+	58% {
+		opacity: 1;
+		transform: rotate(-22deg);
+	}
+	66% {
+		opacity: 1;
+		transform: rotate(2deg);
+	}
+	75% {
+		opacity: 1;
+		transform: rotate(8deg);
+	}
+	82% {
+		opacity: 0;
+		transform: rotate(0deg);
+	}
+}
+
+@keyframes gata-hacerse-bolita-cabeza {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	25%,
+	75% {
+		transform: translateY(14px);
+	}
+}
+
+@keyframes gata-hacerse-bolita-cuerpo {
+	0%,
+	100% {
+		transform: scale(1, 1);
+	}
+	25%,
+	75% {
+		transform: scale(0.9, 0.82);
+	}
+}
+
+@keyframes gata-hacerse-bolita-cola {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	25%,
+	75% {
+		transform: rotate(115deg);
+	}
+}
+
+@keyframes gata-comer-galleta-pata-izquierda {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	15%,
+	85% {
+		transform: translate(-10px, -24px);
+	}
+}
+
+@keyframes gata-comer-galleta-pata-derecha {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	15%,
+	85% {
+		transform: translate(10px, -24px);
+	}
+}
+
+@keyframes gata-comer-galleta {
+	0%,
+	100% {
+		opacity: 0;
+		transform: scale(1);
+	}
+	10% {
+		opacity: 1;
+		transform: scale(1);
+	}
+	25% {
+		transform: scale(0.8);
+	}
+	45% {
+		transform: scale(0.55);
+	}
+	65% {
+		opacity: 1;
+		transform: scale(0.3);
+	}
+	80% {
+		opacity: 0;
+		transform: scale(0.1);
+	}
+}
+
+@keyframes gata-comer-galleta-cabeza {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	20%,
+	38%,
+	56%,
+	74% {
+		transform: translateY(3px);
+	}
+	30%,
+	48%,
+	66%,
+	84% {
+		transform: translateY(0);
+	}
+}
+
+@keyframes gata-comer-galleta-miguitas {
+	0%,
+	60% {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+	72%,
+	90% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	100% {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+@keyframes gata-bailar {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	6.25%,
+	18.75%,
+	31.25%,
+	43.75%,
+	56.25%,
+	68.75%,
+	81.25%,
+	93.75% {
+		transform: rotate(-7deg);
+	}
+	12.5%,
+	25%,
+	37.5%,
+	50%,
+	62.5%,
+	75%,
+	87.5% {
+		transform: rotate(7deg);
+	}
+}
+
+@keyframes gata-bailar-pata-izquierda {
+	0%,
+	25%,
+	50%,
+	75%,
+	100% {
+		transform: translateY(0);
+	}
+	12.5%,
+	37.5%,
+	62.5%,
+	87.5% {
+		transform: translateY(-6px);
+	}
+}
+
+@keyframes gata-bailar-pata-derecha {
+	0%,
+	12.5%,
+	37.5%,
+	62.5%,
+	87.5%,
+	100% {
+		transform: translateY(0);
+	}
+	25%,
+	50%,
+	75% {
+		transform: translateY(-6px);
+	}
+}
+
+@keyframes gata-dormitar-ojos {
+	0%,
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-dormitar-parpados {
+	0%,
+	100% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-dormitar-cuerpo {
+	0%,
+	100% {
+		transform: scaleY(1);
+	}
+	50% {
+		transform: scaleY(1.02);
+	}
+}
+
+@keyframes gata-dormitar-pata {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	30%,
+	65% {
+		transform: translateY(-4px);
+	}
+	38%,
+	73% {
+		transform: translateY(0);
+	}
+}
+
+@keyframes gata-dormitar-zetas {
+	0%,
+	100% {
+		opacity: 0;
+	}
+	5%,
+	95% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-dormitar-zeta-uno {
+	0%,
+	100% {
+		opacity: 0;
+		transform: translateY(0);
+	}
+	15%,
+	55% {
+		opacity: 1;
+		transform: translateY(-6px);
+	}
+	75% {
+		opacity: 0;
+		transform: translateY(-14px);
+	}
+}
+
+@keyframes gata-dormitar-zeta-dos {
+	0%,
+	100% {
+		opacity: 0;
+		transform: translateY(0);
+	}
+	15%,
+	55% {
+		opacity: 1;
+		transform: translateY(-6px);
+	}
+	75% {
+		opacity: 0;
+		transform: translateY(-14px);
+	}
+}
+
+@keyframes gata-dormitar-zeta-tres {
+	0%,
+	100% {
+		opacity: 0;
+		transform: translateY(0);
+	}
+	15%,
+	55% {
+		opacity: 1;
+		transform: translateY(-6px);
+	}
+	75% {
+		opacity: 0;
+		transform: translateY(-14px);
+	}
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="text-scale" content="scale" />
+		<meta name="theme-color" content="#fbf6ee" />
+		<script>
+			// Este guion duplica la regla de aspecto.ts y de movimiento.ts: corre
+			// antes de que cargue la aplicación para que no se vea un destello
+			// del tema claro ni una animación inicial.
+			try {
+				var guardado = localStorage.getItem('aspecto');
+				var preferencia =
+					guardado === 'claro' || guardado === 'oscuro' || guardado === 'contraste'
+						? guardado
+						: 'sistema';
+				var tema =
+					preferencia === 'sistema'
+						? matchMedia('(prefers-color-scheme: dark)').matches
+							? 'oscuro'
+							: 'claro'
+						: preferencia;
+				document.documentElement.setAttribute('data-tema', tema);
+				var fondos = {
+					claro: '#fbf6ee',
+					oscuro: '#1d1814',
+					contraste: '#000000'
+				};
+				document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fondos[tema]);
+				var animacionesGuardadas = localStorage.getItem('animaciones');
+				var animaciones =
+					animacionesGuardadas === 'sistema' ||
+					animacionesGuardadas === 'activadas' ||
+					animacionesGuardadas === 'desactivadas'
+						? animacionesGuardadas
+						: localStorage.getItem('quitar-animaciones') === 'true'
+							? 'desactivadas'
+							: 'activadas';
+				var reduceMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+				document.documentElement.setAttribute(
+					'data-movimiento',
+					animaciones === 'activadas'
+						? 'activo'
+						: animaciones === 'desactivadas'
+							? 'quieto'
+							: !reduceMovimiento
+								? 'activo'
+								: 'quieto'
+				);
+			} catch (e) {
+				// Sin almacenamiento o sin consulta del sistema, quedan el claro
+				// y el movimiento activo.
+			}
+		</script>
+		<link rel="manifest" href="%sveltekit.assets%/manifest.json" />
+		<link rel="icon" href="%sveltekit.assets%/iconos/icono-192.png" type="image/png" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/iconos/icono-192.png" />
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="tap">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

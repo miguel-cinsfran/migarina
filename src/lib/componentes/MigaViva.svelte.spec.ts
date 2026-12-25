@@ -1,0 +1,318 @@
+import { page } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { tick } from 'svelte';
+import axe from 'axe-core';
+import { ENTRADA_MS } from '$lib/dominio/miga';
+import { M } from '$lib/mensajes/ui';
+import { AJUSTES } from '$lib/preferencias/ajustes';
+import { escenaDeRecetas } from '$lib/miga/escena';
+import { sonido } from '$lib/sonido/sonido';
+import MigaViva from './MigaViva.svelte';
+
+const escena = escenaDeRecetas({ cantidad: 2, sinIngredientes: 1 });
+const nombre = M.miga.boton(escena.estado!);
+const dormida = M.miga.boton(`${M.miga.dormida} ${escena.estado}`);
+
+let region: HTMLDivElement;
+let asertiva: HTMLDivElement;
+
+function boton(): HTMLButtonElement {
+	return document.querySelector('.miga button') as HTMLButtonElement;
+}
+
+function clasesDeGesto(): string[] {
+	return Array.from(document.querySelector('.miga svg.gata')?.classList ?? []).filter((clase) =>
+		clase.startsWith('gesto-')
+	);
+}
+
+function textoDelGlobo(): string | null {
+	return document.querySelector('.miga .globo .celda:not(.oculto)')?.textContent ?? null;
+}
+
+beforeEach(() => {
+	vi.useFakeTimers();
+	vi.setSystemTime(new Date(2026, 11, 23, 12, 0, 0));
+	localStorage.clear();
+	vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) =>
+		window.setTimeout(() => cb(Date.now()), 0)
+	);
+	vi.stubGlobal('cancelAnimationFrame', (id: number) => window.clearTimeout(id));
+	vi.stubGlobal(
+		'IntersectionObserver',
+		class {
+			constructor(private readonly alObservar: IntersectionObserverCallback) {}
+			observe(objetivo: Element): void {
+				this.alObservar(
+					[{ isIntersecting: true, target: objetivo } as IntersectionObserverEntry],
+					this as unknown as IntersectionObserver
+				);
+			}
+			unobserve(): void {}
+			disconnect(): void {}
+		}
+	);
+	region = document.createElement('div');
+	region.id = 'live-polite';
+	asertiva = document.createElement('div');
+	asertiva.id = 'live-assertive';
+	document.body.append(region, asertiva);
+});
+
+afterEach(() => {
+	vi.clearAllTimers();
+	vi.useRealTimers();
+	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
+	document.body.innerHTML = '';
+	document.documentElement.removeAttribute('data-movimiento');
+});
+
+describe('MigaViva', () => {
+	it('a las 12 muestra un solo botón con el estado fijo y sin violaciones de accesibilidad', async () => {
+		await render(MigaViva, { escena });
+
+		expect(document.querySelectorAll('.miga button')).toHaveLength(1);
+		await expect
+			.element(page.getByRole('button', { name: nombre, exact: true }))
+			.toBeInTheDocument();
+		const dibujo = document.querySelector('.miga svg.gata');
+		expect(dibujo?.getAttribute('aria-hidden')).toBe('true');
+		const globo = document.querySelector('.miga .globo');
+		expect(globo?.getAttribute('aria-hidden')).toBe('true');
+		expect(textoDelGlobo()).toBe(escena.estado);
+		vi.useRealTimers();
+		expect((await axe.run(document.body)).violations).toEqual([]);
+	});
+
+	it('un toque suena, anuncia una vez, no cambia el nombre y el globo vuelve al estado', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		const reproducir = vi.spyOn(sonido, 'reproducir');
+		await render(MigaViva, { escena });
+
+		boton().click();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(reproducir).toHaveBeenCalledWith('miga-ronroneo');
+		expect(region.textContent).toBe(escena.frases[0].texto);
+		expect(boton().getAttribute('aria-label')).toBe(nombre);
+		expect(textoDelGlobo()).toBe(escena.frases[0].texto);
+
+		await vi.advanceTimersByTimeAsync(6000);
+		expect(textoDelGlobo()).toBe(escena.estado);
+	});
+
+	it('un toque mudo suena miga-maullido y deja la región, el nombre y el alto iguales', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		const reproducir = vi.spyOn(sonido, 'reproducir');
+		await render(MigaViva, { escena });
+
+		boton().click();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+		const alto = boton().getBoundingClientRect().height;
+		region.textContent = '';
+		asertiva.textContent = '';
+		reproducir.mockClear();
+
+		boton().click();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(reproducir).toHaveBeenCalledExactlyOnceWith('miga-maullido');
+		expect(region.textContent).toBe('');
+		expect(asertiva.textContent).toBe('');
+		expect(boton().getAttribute('aria-label')).toBe(nombre);
+		expect(M.miga.globo).toContain(textoDelGlobo());
+		expect(boton().getBoundingClientRect().height).toBe(alto);
+	});
+
+	it('con la preferencia vieja miga-suena-al-tocar en apagado un toque suena', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		localStorage.setItem('miga-suena-al-tocar', '0');
+		const reproducir = vi.spyOn(sonido, 'reproducir');
+		await render(MigaViva, { escena });
+
+		boton().click();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(reproducir).toHaveBeenCalledExactlyOnceWith('miga-ronroneo');
+	});
+
+	it('a las 23 está dormida, el primer toque no despierta y el segundo despierta pase el tiempo que pase', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		vi.setSystemTime(new Date(2026, 11, 23, 23, 0, 0));
+		const reproducir = vi.spyOn(sonido, 'reproducir');
+		await render(MigaViva, { escena });
+
+		expect(boton().getAttribute('aria-label')).toBe(dormida);
+		expect(document.querySelector('svg.gata')?.classList.contains('dormida')).toBe(true);
+
+		boton().click();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(reproducir).toHaveBeenCalledWith('miga-dormida');
+		expect(boton().getAttribute('aria-label')).toBe(dormida);
+		expect(document.querySelector('svg.gata')?.classList.contains('dormida')).toBe(true);
+		expect(region.textContent).toBe(M.miga.gestos.dormitar[0]);
+
+		await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+		reproducir.mockClear();
+		region.textContent = '';
+		boton().click();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(reproducir).toHaveBeenCalledExactlyOnceWith('miga-despierta');
+		expect(boton().getAttribute('aria-label')).toBe(nombre);
+		expect(document.querySelector('svg.gata')?.classList.contains('dormida')).toBe(false);
+		expect(region.textContent).toBe(M.miga.gestos.despertar[0]);
+	});
+
+	it('la espera nunca suena, aunque quede miga-suena-en-espera encendido', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		localStorage.setItem('miga-suena-en-espera', '1');
+		const reproducir = vi.spyOn(sonido, 'reproducir');
+		await render(MigaViva, { escena });
+
+		await vi.advanceTimersByTimeAsync(3 * 20000 + 50);
+
+		expect(reproducir).not.toHaveBeenCalled();
+		expect(region.textContent?.startsWith('Miga ')).toBe(true);
+	});
+
+	it('con las animaciones desactivadas no hace ni anuncia gestos en la espera', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		const activadas = await render(MigaViva, { escena });
+		await vi.advanceTimersByTimeAsync(20100);
+		expect(region.textContent?.startsWith('Miga ')).toBe(true);
+		await activadas.unmount();
+		region.textContent = '';
+
+		AJUSTES.animaciones.guardar('desactivadas');
+		await render(MigaViva, { escena });
+
+		await vi.advanceTimersByTimeAsync(25000);
+		expect(region.textContent).toBe('');
+		await vi.advanceTimersByTimeAsync(6000);
+		expect(region.textContent).toBe('');
+		expect(clasesDeGesto()).toEqual([]);
+
+		AJUSTES.animaciones.guardar('activadas');
+		region.textContent = '';
+		await vi.advanceTimersByTimeAsync(10100);
+		expect(region.textContent?.startsWith('Miga ')).toBe(true);
+		expect(clasesDeGesto().length).toBeGreaterThan(0);
+	});
+
+	it('con el foco en un campo de texto no hace ni anuncia gestos en la espera', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		const control = await render(MigaViva, { escena });
+		await vi.advanceTimersByTimeAsync(20100);
+		expect(region.textContent?.startsWith('Miga ')).toBe(true);
+		await control.unmount();
+		region.textContent = '';
+
+		const campo = document.createElement('input');
+		campo.type = 'text';
+		document.body.append(campo);
+		campo.focus();
+		await render(MigaViva, { escena });
+
+		await vi.advanceTimersByTimeAsync(25000);
+		expect(region.textContent).toBe('');
+		await vi.advanceTimersByTimeAsync(6000);
+		expect(region.textContent).toBe('');
+		expect(clasesDeGesto()).toEqual([]);
+
+		campo.blur();
+		region.textContent = '';
+		await vi.advanceTimersByTimeAsync(10100);
+		expect(region.textContent?.startsWith('Miga ')).toBe(true);
+	});
+
+	it('con Anunciar sus gestos apagado la espera se ve sin anunciar, y encendido anuncia', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		localStorage.setItem(AJUSTES.miga.anunciarGestos.clave, '0');
+		const sinAnuncio = await render(MigaViva, { escena });
+
+		await vi.advanceTimersByTimeAsync(ENTRADA_MS + 20000 + 50);
+		expect(clasesDeGesto().length).toBeGreaterThan(0);
+		expect(region.textContent).toBe('');
+		await sinAnuncio.unmount();
+
+		localStorage.removeItem(AJUSTES.miga.anunciarGestos.clave);
+		region.textContent = '';
+		const conAnuncio = await render(MigaViva, { escena });
+
+		await vi.advanceTimersByTimeAsync(ENTRADA_MS + 20000 + 50);
+		expect(region.textContent?.startsWith('Miga ')).toBe(true);
+		await conAnuncio.unmount();
+	});
+
+	it('con la preferencia vieja miga-cada-cuanto en seguido la espera sigue siendo normal', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		localStorage.setItem('miga-cada-cuanto', 'seguido');
+		await render(MigaViva, { escena });
+
+		await vi.advanceTimersByTimeAsync(15000);
+		expect(clasesDeGesto()).toEqual([]);
+		expect(region.textContent).toBe('');
+		await vi.advanceTimersByTimeAsync(5050);
+		expect(clasesDeGesto().length).toBeGreaterThan(0);
+		expect(region.textContent?.startsWith('Miga ')).toBe(true);
+	});
+
+	it('un toque vuelve a empezar la cuenta de la espera', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		const control = await render(MigaViva, { escena });
+		await vi.advanceTimersByTimeAsync(20100);
+		expect(region.textContent?.startsWith('Miga ')).toBe(true);
+		await control.unmount();
+		vi.clearAllTimers();
+		vi.setSystemTime(new Date(2026, 11, 23, 12, 0, 0));
+		region.textContent = '';
+
+		await render(MigaViva, { escena });
+		await vi.advanceTimersByTimeAsync(15000);
+		boton().click();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+		region.textContent = '';
+
+		await vi.advanceTimersByTimeAsync(6050);
+		expect(region.textContent).toBe('');
+		expect(clasesDeGesto()).toEqual([]);
+		await vi.advanceTimersByTimeAsync(15000);
+		expect(region.textContent?.startsWith('Miga ')).toBe(true);
+	});
+
+	it('a 400 px con la letra al 200 % la frase no se sale del botón y con la normal va a la derecha del dibujo', async () => {
+		const vista = await render(MigaViva, { escena });
+		vista.container.style.width = '400px';
+		const botonElemento = boton();
+		const dibujo = botonElemento.querySelector('svg.gata') as SVGElement;
+		const globo = botonElemento.querySelector('.globo') as HTMLElement;
+		const letraAnterior = document.documentElement.style.fontSize;
+
+		try {
+			expect(globo.getBoundingClientRect().left).toBeGreaterThan(
+				dibujo.getBoundingClientRect().right
+			);
+
+			document.documentElement.style.fontSize = '200%';
+			expect(globo.getBoundingClientRect().right).toBeLessThanOrEqual(
+				botonElemento.getBoundingClientRect().right
+			);
+			expect(globo.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+				dibujo.getBoundingClientRect().bottom
+			);
+		} finally {
+			document.documentElement.style.fontSize = letraAnterior;
+		}
+	});
+});

@@ -1,0 +1,612 @@
+@import 'tailwindcss';
+@import './lib/componentes/iconos/gestos-de-iconos.css';
+
+/* La unica tipografia viaja dentro del paquete: la aplicacion funciona sin
+   conexion, y una fuente traida de un CDN que no carga cambia el diseno
+   entero. Es el subconjunto latino, con licencia SIL Open Font. */
+@font-face {
+	font-family: 'Atkinson Hyperlegible Next';
+	src: url('/fuentes/atkinson-hyperlegible-next-latin.woff2') format('woff2');
+	font-weight: 400 800;
+	font-display: swap;
+}
+
+/*
+ * Identidad "Horno y talavera". Sigue su norma documentada, y los
+ * contrastes los comprueba src/lib/a11y/contraste-tokens.spec.ts leyendo
+ * este archivo: ningun color entra sin pasar por ahi.
+ */
+@theme {
+	/* Superficies, del color de la masa cruda y el papel de estraza */
+	--color-surface: #fbf6ee;
+	--color-surface-alt: #f3eadb;
+	--color-surface-raised: #fffcf7;
+
+	/* Texto en marron muy oscuro, nunca negro puro */
+	--color-text-primary: #2b2117;
+	--color-text-secondary: #6b5b49;
+
+	/* Azul de talavera: lo interactivo, el foco y la accion principal */
+	--color-accent: #2f5d7c;
+	--color-accion: #2f5d7c;
+	--color-accion-hover: #26495f;
+	--color-sobre-accion: #fffcf7;
+	--color-canto: #1d4059;
+
+	/* Ambar quemado: solo la ganancia y el precio final, nunca de adorno */
+	--color-accent-warm: #a34b0b;
+
+	/* Miga: pelaje naranja claro y accesorios, propios del dibujo */
+	--color-miga-pelaje: #f4ad66;
+	--color-miga-contorno: #b4642a;
+	--color-miga-claro: #fff6e8;
+	--color-miga-rayas: #d9813a;
+	--color-miga-ojos: #5b9bc4;
+	--color-miga-nariz: #e8808a;
+	--color-miga-mejillas: #f29a94;
+	--color-miga-oreja: #f6b7ae;
+	--color-miga-collar: #2f5d7c;
+	--color-miga-cascabel: #f0c24a;
+	--color-miga-madera: #8a5a2b;
+	--color-miga-carton: #a8743f;
+	--color-miga-ovillo: #b8434f;
+	--color-miga-pupila: #2b2117;
+	--color-miga-brillo: #fffcf7;
+
+	/* Bordes: el decorativo y el que marca un control con el que se opera */
+	--color-borde: #e0d3bf;
+	--color-borde-fuerte: #8a7a66;
+
+	/* Estados, no acentos */
+	--color-error: #a32a1f;
+	--color-exito: #2e6b3e;
+	--color-aviso: #7a5c00;
+
+	/* Un solo radio de 6 px para lo que se toca y lo que contiene. Tener
+	   los dos como token evita que cada pantalla invente el suyo. */
+	--radio-control: 6px;
+	--radio-tarjeta: 6px;
+
+	--duracion-toque: 160ms;
+
+	--font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+}
+
+:root {
+	--duracion-corta: 200ms;
+	--curva-respuesta: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Tema oscuro: se activa con data-tema="oscuro" en <html> y pisa todos los
+   tokens del tema claro. Los valores estan medidos con la formula de WCAG. */
+:root[data-tema='oscuro'] {
+	--color-surface: #1d1814;
+	--color-surface-alt: #28211b;
+	--color-surface-raised: #332a22;
+	--color-text-primary: #efe6da;
+	--color-text-secondary: #c2b3a0;
+	--color-accent: #9cc3dd;
+	--color-accion: #9cc3dd;
+	--color-accion-hover: #b5d3e7;
+	--color-sobre-accion: #1d1814;
+	--color-canto: #6f97b2;
+	--color-accent-warm: #f0a868;
+	--color-miga-pelaje: #f2b06e;
+	--color-miga-contorno: #c77a3c;
+	--color-miga-claro: #fdeeda;
+	--color-miga-rayas: #cf7a38;
+	--color-miga-ojos: #7db7dc;
+	--color-miga-nariz: #ee929b;
+	--color-miga-mejillas: #f2a29b;
+	--color-miga-oreja: #f3b8ae;
+	--color-miga-collar: #6fa8cc;
+	--color-miga-cascabel: #f2c94c;
+	--color-miga-madera: #c89361;
+	--color-miga-carton: #b8895a;
+	--color-miga-ovillo: #e48a93;
+	--color-miga-pupila: #2b2117;
+	--color-miga-brillo: #fffcf7;
+	--color-borde: #3d342b;
+	--color-borde-fuerte: #8f7f6c;
+	--color-error: #ff9b85;
+	--color-exito: #8fcf9c;
+	--color-aviso: #e6b94a;
+	color-scheme: dark;
+}
+
+/* Alto contraste: negro, blanco y amarillo, con bordes marcados. */
+:root[data-tema='contraste'] {
+	--color-surface: #000000;
+	--color-surface-alt: #000000;
+	--color-surface-raised: #1a1a1a;
+	--color-text-primary: #f2f2f2;
+	--color-text-secondary: #e8e8e8;
+	--color-accent: #ffd60a;
+	--color-accion: #ffd60a;
+	--color-accion-hover: #ffe45c;
+	--color-sobre-accion: #000000;
+	--color-canto: #b39600;
+	--color-accent-warm: #ffb45c;
+	--color-miga-pelaje: #ffb566;
+	--color-miga-contorno: #ffe0b8;
+	--color-miga-claro: #ffffff;
+	--color-miga-rayas: #d97a1c;
+	--color-miga-ojos: #6cc4ff;
+	--color-miga-nariz: #ff8fa0;
+	--color-miga-mejillas: #ff9fa8;
+	--color-miga-oreja: #ffb3b8;
+	--color-miga-collar: #4aa8e8;
+	--color-miga-cascabel: #ffd60a;
+	--color-miga-madera: #d9a066;
+	--color-miga-carton: #d29b5a;
+	--color-miga-ovillo: #ff8fa0;
+	--color-miga-pupila: #000000;
+	--color-miga-brillo: #ffffff;
+	--color-borde: #ffffff;
+	--color-borde-fuerte: #ffffff;
+	--color-error: #ff9e94;
+	--color-exito: #7ee38f;
+	--color-aviso: #ffd60a;
+	color-scheme: dark;
+}
+
+@layer base {
+	html {
+		background-color: var(--color-surface);
+		color: var(--color-text-primary);
+		font-family: var(--font-sans);
+		scroll-padding-bottom: calc(var(--espacio-barra-pestanas, 6rem) + env(safe-area-inset-bottom));
+	}
+
+	body {
+		font-size: 1.0625rem;
+	}
+
+	/* En las filas flex, un texto de varias líneas no debe achicar los dibujos. */
+	svg {
+		flex-shrink: 0;
+	}
+
+	/* Tailwind deja todos los encabezados del tamano del cuerpo. Una jerarquia
+	   tipografica plana es de las cosas que hacen ver barata una pantalla, asi
+	   que la escala se declara aca y no en cada vista. */
+	h1,
+	h2,
+	h3 {
+		color: var(--color-text-primary);
+		text-wrap: balance;
+		hyphens: manual;
+	}
+
+	h1,
+	h2,
+	h3,
+	p {
+		overflow-wrap: break-word;
+	}
+
+	h1 {
+		font-size: 2rem;
+		font-weight: 800;
+		line-height: 2.3rem;
+	}
+
+	h2 {
+		font-size: 1.25rem;
+		font-weight: 700;
+		line-height: 1.25;
+	}
+
+	h3 {
+		font-size: 1.0625rem;
+		font-weight: 700;
+	}
+
+	/* Lo que recibe el foco por codigo (el h1 al cambiar de pantalla, un h2
+	   de resultados, un aviso) lo recibe solo para que el lector empiece a
+	   leer ahi. No es un control, asi que no lleva anillo: un recuadro
+	   alrededor de un titulo se ve como un campo de texto roto. */
+	[tabindex='-1']:focus {
+		outline: none;
+	}
+
+	/* El anillo de foco lleva separacion: del color del acento sobre un boton
+	   del color del acento, el foco se vuelve invisible. */
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+
+	/* Sin la demora de 300 ms del toque; el zoom con dos dedos sigue vivo. */
+	button,
+	a,
+	[role='button'],
+	summary,
+	input,
+	select,
+	textarea {
+		touch-action: manipulation;
+	}
+
+	/* La app vive dentro de una WebView y no se delata como pagina web */
+	button,
+	a,
+	summary,
+	label {
+		-webkit-tap-highlight-color: transparent;
+		user-select: none;
+		transition:
+			transform var(--duracion-toque) var(--curva-respuesta),
+			box-shadow var(--duracion-toque) var(--curva-respuesta),
+			background-color var(--duracion-toque) var(--curva-respuesta),
+			border-color var(--duracion-toque) var(--curva-respuesta),
+			color var(--duracion-toque) var(--curva-respuesta),
+			filter var(--duracion-toque) var(--curva-respuesta);
+	}
+
+	button:active,
+	a:active,
+	summary:active,
+	label:active,
+	button[data-tocado],
+	a[data-tocado],
+	summary[data-tocado] {
+		filter: brightness(0.9);
+	}
+
+	:root[data-movimiento='activo'] button:active,
+	:root[data-movimiento='activo'] a:active,
+	:root[data-movimiento='activo'] summary:active,
+	:root[data-movimiento='activo'] label:active,
+	:root[data-movimiento='activo'] button[data-tocado],
+	:root[data-movimiento='activo'] a[data-tocado],
+	:root[data-movimiento='activo'] summary[data-tocado],
+	:root[data-movimiento='activo'] label[data-tocado] {
+		transform: scale(0.98);
+	}
+
+	:root[data-movimiento='activo'] button.fila:active,
+	:root[data-movimiento='activo'] button.fila[data-tocado] {
+		transform: scale(0.99);
+	}
+
+	input:not([type='checkbox']):not([type='radio']),
+	select,
+	textarea {
+		min-height: 48px;
+	}
+
+	/* Casillas y botones de opción: el control entero mide 44 px y no se
+	   encoge junto al texto; el dibujo de 26 px lo hace ::before. */
+	input[type='checkbox'],
+	input[type='radio'] {
+		appearance: none;
+		display: grid;
+		place-content: center;
+		flex-shrink: 0;
+		width: 44px;
+		height: 44px;
+		margin: 0;
+		border: 0;
+		background: none;
+	}
+
+	input[type='checkbox']::before,
+	input[type='radio']::before {
+		content: '';
+		grid-area: 1 / 1;
+		place-self: center;
+		width: 26px;
+		height: 26px;
+		border: 2px solid var(--color-borde-fuerte);
+		border-radius: var(--radio-control);
+		background: var(--color-surface);
+	}
+
+	input[type='radio']::before {
+		border-radius: 50%;
+	}
+
+	input[type='radio']:checked::before {
+		border: 8px solid var(--color-accion);
+	}
+
+	input[type='checkbox']:checked::before {
+		border-color: var(--color-accion);
+		background: var(--color-accion);
+	}
+
+	input[type='checkbox']:checked::after {
+		content: '';
+		grid-area: 1 / 1;
+		place-self: center;
+		width: 9px;
+		height: 14px;
+		border: solid var(--color-sobre-accion);
+		border-width: 0 3px 3px 0;
+		transform: rotate(45deg) translate(-1px, -1px);
+	}
+
+	@media (forced-colors: active) {
+		input[type='checkbox'],
+		input[type='radio'] {
+			appearance: auto;
+		}
+
+		input[type='checkbox']::before,
+		input[type='checkbox']::after,
+		input[type='radio']::before {
+			display: none;
+		}
+	}
+
+	body {
+		overscroll-behavior-y: none;
+	}
+
+	/* Los importes se leen en columna, asi que las cifras van de ancho fijo */
+	:where(.cifra, .importe, .precio) {
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* Solo en alto contraste: cuerpo mas grande, botones en negrita y
+	   bordes marcados en los controles. */
+	:root[data-tema='contraste'] body {
+		font-size: 1.125rem;
+	}
+
+	:root[data-tema='contraste'] button {
+		font-weight: 700;
+	}
+
+	:root[data-tema='contraste'] button,
+	:root[data-tema='contraste'] input:not([type='checkbox']):not([type='radio']),
+	:root[data-tema='contraste'] select,
+	:root[data-tema='contraste'] textarea {
+		border: 2px solid var(--color-borde-fuerte);
+	}
+}
+
+/* La vista entra y sale de costado según el sentido de la navegación. La
+   barra y la franja tienen nombre propio para no moverse con ella. */
+@keyframes salir-adelante {
+	to {
+		transform: translateX(-25%);
+	}
+}
+
+@keyframes entrar-adelante {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes salir-atras {
+	to {
+		transform: translateX(25%);
+	}
+}
+
+@keyframes entrar-atras {
+	from {
+		transform: translateX(-100%);
+	}
+}
+
+html[data-sentido-transicion='adelante']::view-transition-old(root) {
+	animation: salir-adelante var(--duracion-corta) var(--curva-respuesta) both;
+}
+
+html[data-sentido-transicion='adelante']::view-transition-new(root) {
+	animation: entrar-adelante var(--duracion-corta) var(--curva-respuesta) both;
+}
+
+html[data-sentido-transicion='atras']::view-transition-old(root) {
+	animation: salir-atras var(--duracion-corta) var(--curva-respuesta) both;
+}
+
+html[data-sentido-transicion='atras']::view-transition-new(root) {
+	animation: entrar-atras var(--duracion-corta) var(--curva-respuesta) both;
+}
+
+::view-transition-group(barra-pestanas),
+::view-transition-group(franja-arriba) {
+	animation: none;
+}
+
+:root[data-movimiento='quieto'] *,
+:root[data-movimiento='quieto'] *::before,
+:root[data-movimiento='quieto'] *::after {
+	transition-duration: 0.01ms !important;
+	animation-duration: 0.01ms !important;
+	animation-iteration-count: 1 !important;
+}
+
+:root[data-movimiento='quieto'] ::view-transition-old(root),
+:root[data-movimiento='quieto'] ::view-transition-new(root) {
+	animation: none;
+}
+
+@layer components {
+	/* Las filas agrupadas llevan borde, fondo y una línea fina entre ellas;
+	   list-style: none permite usar el mismo bloque con un ul. */
+	.bloque {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border: 1px solid var(--color-borde);
+		border-radius: var(--radio-tarjeta);
+		background: var(--color-surface-raised);
+	}
+
+	.bloque > * + * {
+		border-top: 1px solid var(--color-borde);
+	}
+
+	/* En este tema los botones llevan borde, y dentro de un bloque la fila ya tiene el suyo. */
+	:root[data-tema='contraste'] .bloque {
+		border: 2px solid var(--color-borde-fuerte);
+	}
+
+	:root[data-tema='contraste'] .bloque > * {
+		border: 0;
+	}
+
+	:root[data-tema='contraste'] .bloque > * + * {
+		border-top: 2px solid var(--color-borde-fuerte);
+	}
+
+	/* Renglón con casilla compartido por Cocinar, Extras y Lista del mercado. */
+	.fila-de-casilla {
+		display: flex;
+		min-height: 44px;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.4rem 0.8rem;
+		line-height: 1.45;
+	}
+
+	.fila-de-casilla label {
+		display: flex;
+		min-height: 44px;
+		align-items: center;
+	}
+
+	/* El contenedor de cada pantalla: un solo lugar para el espacio entre
+	   bloques. El margen lateral lo pone el main del layout; si cada pantalla
+	   sumaba el suyo, unas quedaban con el doble que otras. */
+	.pantalla {
+		display: grid;
+		align-content: start;
+		gap: 1.25rem;
+		padding-bottom: 2rem;
+	}
+
+	/* Ningun control empuja el ancho: el select se ciñe a su columna y
+	   los hijos directos no se agrandan por su contenido. */
+	.pantalla > *,
+	.campo > * {
+		min-width: 0;
+	}
+
+	select {
+		width: 100%;
+		max-width: 100%;
+	}
+
+	/* Botones compartidos: todo boton o enlace de accion usa una de estas
+	   tres clases y borra su estilo propio. */
+	.boton-principal,
+	.boton-secundario,
+	.boton-peligro {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		width: 100%;
+		min-height: 48px;
+		padding: 0.7rem 1rem;
+		border: 2px solid var(--color-accent);
+		border-radius: var(--radio-control);
+		font: inherit;
+		font-weight: 700;
+		line-height: 1.2;
+		text-decoration: none;
+		box-shadow: 0 3px 0 var(--canto);
+	}
+
+	.boton-principal {
+		--canto: var(--color-canto);
+		background: var(--color-accion);
+		color: var(--color-sobre-accion);
+	}
+
+	@media (hover: hover) {
+		.boton-principal:hover {
+			background: var(--color-accion-hover);
+			border-color: var(--color-accion-hover);
+		}
+	}
+
+	/* El toque necesita su respuesta: :active queda fuera de la guarda. */
+	.boton-principal:active {
+		background: var(--color-accion-hover);
+		border-color: var(--color-accion-hover);
+	}
+
+	.boton-secundario {
+		--canto: var(--color-accent);
+		background: var(--color-surface);
+		color: var(--color-accent);
+	}
+
+	/* Eliminar se aparta de editar: el error tiñe el texto y el borde. */
+	.boton-peligro {
+		--canto: var(--color-error);
+		background: var(--color-surface);
+		color: var(--color-error);
+		border-color: var(--color-error);
+	}
+
+	.boton-principal:focus-visible,
+	.boton-secundario:focus-visible,
+	.boton-peligro:focus-visible {
+		outline-offset: 5px;
+	}
+
+	:root[data-movimiento='activo'] .boton-principal:active,
+	:root[data-movimiento='activo'] .boton-secundario:active,
+	:root[data-movimiento='activo'] .boton-peligro:active,
+	:root[data-movimiento='activo'] .boton-principal[data-tocado],
+	:root[data-movimiento='activo'] .boton-secundario[data-tocado],
+	:root[data-movimiento='activo'] .boton-peligro[data-tocado] {
+		transform: translateY(3px);
+		box-shadow: 0 0 0 var(--canto);
+	}
+
+	a.boton-principal,
+	a.boton-secundario {
+		text-decoration: none;
+	}
+
+	/* Dos botones lado a lado, cada uno en su mitad. */
+	.fila-de-botones {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	.fila-de-botones > .boton-principal,
+	.fila-de-botones > .boton-secundario {
+		min-width: 0;
+	}
+}
+
+@layer utilities {
+	/* Oculta sin sacar del árbol de accesibilidad: el lector sigue anunciando. */
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: 0;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* El dedo tiene que encontrar la frase al tocar el bloque y el recuadro
+	   del lector rodearlo entero, no un punto de un píxel. */
+	.texto-encima {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		overflow: hidden;
+		opacity: 0;
+		z-index: 1;
+	}
+}
