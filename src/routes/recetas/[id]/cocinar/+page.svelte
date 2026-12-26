@@ -209,11 +209,6 @@
 		{:else}
 			<p>{M.cocina.paraTandas(M.mercado.tandas(tandas), piezasEscaladas(receta.piezas, tandas))}</p>
 		{/if}
-		{#if hayProgreso}
-			<button type="button" class="boton-secundario" onclick={reiniciar}
-				>{M.cocina.botonReiniciar}</button
-			>
-		{/if}
 		<section aria-labelledby="ingredientes-de-la-cocina">
 			<h2 id="ingredientes-de-la-cocina">{M.cocina.ingredientesTitulo}</h2>
 			{#if lineas.length === 0}
@@ -295,6 +290,12 @@
 				</div>
 			{/if}
 		</section>
+		<!-- Va al final porque aparece al usar la página: más arriba correría lo que se está tocando. -->
+		{#if hayProgreso}
+			<button type="button" class="boton-secundario" onclick={reiniciar}
+				>{M.cocina.botonReiniciar}</button
+			>
+		{/if}
 	{:else}
 		<h1 tabindex="-1">{M.cocina.tituloDefecto}</h1>
 	{/if}

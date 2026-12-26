@@ -530,4 +530,30 @@ describe('modo cocinar', () => {
 		vi.advanceTimersByTime(50);
 		expect(region.textContent).toBe(M.cocina.reiniciada);
 	});
+
+	it('marcar un ingrediente o pasar de paso no mueve lo que se está tocando', async () => {
+		const harina = await guardarIngrediente('Harina');
+		const id = await guardarReceta('Mezcla\nHornea\nEnfría');
+		await agregarLinea(undefined, id, harina, 500, 'g');
+		fijarUrl(id);
+		montar();
+		const casilla = page.getByRole('checkbox', { name: textoDeIngrediente(500, 'g', 'Harina') });
+		const siguiente = page.getByRole('button', { name: M.cocina.botonSiguiente });
+		const reiniciar = page.getByRole('button', { name: M.cocina.botonReiniciar });
+		const arriba = (boton: typeof casilla) =>
+			boton.element().getBoundingClientRect().top + window.scrollY;
+		await expect.element(siguiente).toBeInTheDocument();
+
+		const casillaAntes = arriba(casilla);
+		await casilla.click();
+		await expect.element(reiniciar).toBeInTheDocument();
+		expect(arriba(casilla)).toBe(casillaAntes);
+
+		await casilla.click();
+		await expect.element(reiniciar).not.toBeInTheDocument();
+		const siguienteAntes = arriba(siguiente);
+		await siguiente.click();
+		await expect.element(reiniciar).toBeInTheDocument();
+		expect(arriba(siguiente)).toBe(siguienteAntes);
+	});
 });
