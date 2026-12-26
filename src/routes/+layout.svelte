@@ -20,6 +20,7 @@
 	import RouteAnnouncer from '$lib/a11y/RouteAnnouncer.svelte';
 	import { onMount, tick } from 'svelte';
 	import { sonido } from '$lib/sonido/sonido';
+	import { musica } from '$lib/sonido/musica';
 	import { aplicarPreferenciaAspecto, iniciarEscuchaSistema } from '$lib/aspecto/aspecto';
 	import {
 		aplicarMovimiento,
@@ -97,6 +98,12 @@
 			void goto(resolve(destino as '/')).catch(() => undefined);
 		});
 		sonido.despertar();
+		if (document.visibilityState === 'visible') musica.abrir();
+		const alCambiarMusica = () => {
+			if (document.visibilityState === 'hidden') musica.pausar();
+			else if (document.visibilityState === 'visible') musica.volver();
+		};
+		document.addEventListener('visibilitychange', alCambiarMusica);
 
 		// Android deja la aplicación viva de un día para otro: las listas y la
 		// ficha de pedidos muestran textos relativos a hoy y mañana.
@@ -158,6 +165,7 @@
 			dejarToques();
 			document.removeEventListener('focusin', traerAlaVista);
 			document.removeEventListener('visibilitychange', alHacerseVisible);
+			document.removeEventListener('visibilitychange', alCambiarMusica);
 			dejarDeEscuchar();
 			dejarMovimiento();
 			dejarDeVigilar();

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import axe from 'axe-core';
 import { page } from 'vitest/browser';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, tick, type Snippet } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 import Layout from './+layout.svelte';
@@ -13,6 +13,7 @@ import { db } from '$lib/datos/db';
 import { reiniciarRecorrido, paradaDeVuelta } from '$lib/navegacion/recorrido';
 import { marcarProximaComoVolver } from '$lib/navegacion/transicion';
 import { esperar } from '$lib/pruebas/esperar';
+import { musica } from '$lib/sonido/musica';
 import { reproductorDeAudio } from '$lib/sonido/reproductor';
 import { sonido } from '$lib/sonido/sonido';
 
@@ -75,6 +76,12 @@ vi.mock('$app/navigation', async (importOriginal) => ({
 const reproducir = vi.fn(async () => undefined);
 const espiarCargar = () => vi.spyOn(reproductorDeAudio, 'cargar').mockReturnValue({ reproducir });
 const children = (() => undefined) as unknown as Snippet;
+
+beforeEach(() => {
+	vi.spyOn(musica, 'abrir').mockImplementation(() => undefined);
+	vi.spyOn(musica, 'pausar').mockImplementation(() => undefined);
+	vi.spyOn(musica, 'volver').mockImplementation(() => undefined);
+});
 
 afterEach(() => {
 	if (vi.isFakeTimers()) vi.useRealTimers();
@@ -465,6 +472,38 @@ describe('+layout.svelte', () => {
 			raiz.style.fontSize = previo;
 			await page.viewport(414, 896);
 		}
+	});
+
+	it('abre la música al montar si la página está a la vista, la pausa al ocultarse y la vuelve al verse', async () => {
+		Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+		const vista = render(Layout, { children });
+
+		expect(musica.abrir).toHaveBeenCalledOnce();
+		expect(musica.pausar).not.toHaveBeenCalled();
+		expect(musica.volver).not.toHaveBeenCalled();
+
+		Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+		document.dispatchEvent(new Event('visibilitychange'));
+		expect(musica.pausar).toHaveBeenCalledOnce();
+		expect(musica.volver).not.toHaveBeenCalled();
+
+		Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+		document.dispatchEvent(new Event('visibilitychange'));
+		expect(musica.volver).toHaveBeenCalledOnce();
+		expect(musica.abrir).toHaveBeenCalledOnce();
+
+		await vista.unmount();
+		Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+		document.dispatchEvent(new Event('visibilitychange'));
+		expect(musica.pausar).toHaveBeenCalledOnce();
+	});
+
+	it('si la página arranca oculta no abre la música', () => {
+		Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+
+		render(Layout, { children });
+
+		expect(musica.abrir).not.toHaveBeenCalled();
 	});
 
 	it('no añade violaciones de accesibilidad en la raíz', async () => {

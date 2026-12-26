@@ -4,21 +4,27 @@
 	let {
 		nombre,
 		valor,
-		alSoltar
+		paso = 10,
+		alSoltar,
+		alMover
 	}: {
 		nombre: string;
 		valor: number;
+		paso?: number;
 		alSoltar: (valor: number) => void;
+		alMover?: (valor: number) => void;
 	} = $props();
 
 	function nivel(actual: number): number {
-		return Math.round((actual * 100) / 10) * 10;
+		return Math.round((actual * 100) / paso) * paso;
 	}
 
 	let porcentaje = $derived(nivel(valor));
 
-	function alMover(evento: Event) {
-		porcentaje = Number((evento.currentTarget as HTMLInputElement).value);
+	function alMoverEntrada(evento: Event) {
+		const nuevo = Number((evento.currentTarget as HTMLInputElement).value);
+		porcentaje = nuevo;
+		alMover?.(nuevo / 100);
 	}
 
 	function alTerminar(evento: Event) {
@@ -37,11 +43,11 @@
 		type="range"
 		min="0"
 		max="100"
-		step="10"
+		step={paso}
 		value={porcentaje}
 		aria-label={nombre}
 		aria-valuetext={M.ajustes.volumen.valor(porcentaje)}
-		oninput={alMover}
+		oninput={alMoverEntrada}
 		onchange={alTerminar}
 	/>
 </div>

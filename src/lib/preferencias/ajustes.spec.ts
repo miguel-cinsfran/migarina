@@ -34,6 +34,8 @@ describe('fábricas de preferencias', () => {
 			[AJUSTES.animaciones, 'animaciones', 'activadas'],
 			[AJUSTES.efectos.volumen, 'volumen-efectos', 1],
 			[AJUSTES.efectos.tema, 'tema-sonidos', 'reposteria'],
+			[AJUSTES.musica.activada, 'musica-activada', true],
+			[AJUSTES.musica.volumen, 'musica-volumen', 0.15],
 			[AJUSTES.miga.mostrar, 'mostrar-miga', true],
 			[AJUSTES.miga.sonidos, 'miga-sonidos', true],
 			[AJUSTES.miga.volumen, 'miga-volumen', 1],
@@ -45,6 +47,7 @@ describe('fábricas de preferencias', () => {
 			expect(ajuste.fabrica).toBe(fabrica);
 			expect(ajuste.leer()).toBe(fabrica);
 		}
+		expect(Object.keys(AJUSTES.musica)).toEqual(['activada', 'volumen']);
 		expect(Object.keys(AJUSTES.miga)).toEqual([
 			'mostrar',
 			'sonidos',

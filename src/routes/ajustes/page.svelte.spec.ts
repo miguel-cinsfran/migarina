@@ -81,6 +81,13 @@ describe('índice de ajustes', () => {
 					M.ajustes.nombreDeFila(M.ajustes.aspecto.titulo, etiquetaDeAspecto(leerAspecto())),
 					M.ajustes.nombreDeFila(M.ajustes.sonidosTitulo, M.ajustes.valorSonidos(ajustes.sonidos)),
 					M.ajustes.nombreDeFila(
+						M.ajustes.musica.titulo,
+						M.ajustes.musica.valor(
+							AJUSTES.musica.activada.leer(),
+							Math.round(AJUSTES.musica.volumen.leer() * 100)
+						)
+					),
+					M.ajustes.nombreDeFila(
 						M.ajustes.miga.titulo,
 						M.ajustes.miga.valor(AJUSTES.miga.sonidos.leer(), AJUSTES.miga.movimiento.leer())
 					)
@@ -95,6 +102,23 @@ describe('índice de ajustes', () => {
 				]
 			}
 		]);
+	});
+
+	it('la fila de Música dice Activada, 15 % de fábrica, abre su pantalla y dice Desactivada apagada', async () => {
+		await montar();
+
+		const fila = page.getByRole('button', { name: 'Música: Activada, 15 %' });
+		await expect.element(fila).toBeInTheDocument();
+		await fila.click();
+		expect(goto).toHaveBeenCalledWith('/ajustes/musica');
+
+		for (const vista of vistas.splice(0)) await vista.unmount();
+		AJUSTES.musica.activada.guardar(false);
+		await montar();
+
+		await expect
+			.element(page.getByRole('button', { name: 'Música: Desactivada' }))
+			.toBeInTheDocument();
 	});
 
 	it('sin Miga la fila dice No se muestra.', async () => {

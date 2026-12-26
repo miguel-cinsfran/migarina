@@ -45,6 +45,10 @@ export const AJUSTES = {
 		volumen: nivel('volumen-efectos', 1),
 		tema: opcion('tema-sonidos', TEMAS_DE_SONIDO, 'reposteria')
 	},
+	musica: {
+		activada: interruptor('musica-activada', true),
+		volumen: nivel('musica-volumen', 0.15)
+	},
 	miga: {
 		mostrar: interruptor('mostrar-miga', true),
 		sonidos: interruptor('miga-sonidos', true),

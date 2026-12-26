@@ -33,4 +33,6 @@ La primera versión pública.
   instale sola o que no busque.
 - Miga, una gata que acompaña en cada pestaña, con sonidos que se pueden
   bajar o apagar. También se puede ocultar.
+- Música de fondo: una guarania, boleros y bossa nova en orden al azar. Miga
+  saluda al abrir la app. Se regula o se apaga en Configuración, Música.
 - Tema claro, oscuro y de alto contraste.

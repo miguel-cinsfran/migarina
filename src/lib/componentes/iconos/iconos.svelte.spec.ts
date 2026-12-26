@@ -64,14 +64,15 @@ const COMPARTIDOS = new Set([
 	'helado',
 	'bebida',
 	'zanahoria',
-	'queso'
+	'queso',
+	'musica'
 ]);
 
 describe('gestos de los íconos', () => {
 	it('cada ícono de la carpeta declara un gesto que existe en la hoja', () => {
 		const texto = Object.values(hoja)[0] as string;
 		const archivos = Object.entries(fuentes).filter(([ruta]) => !ruta.endsWith('/Icono.svelte'));
-		expect(archivos).toHaveLength(48);
+		expect(archivos).toHaveLength(49);
 
 		const gestos = new Set<string>();
 		for (const [ruta, fuente] of archivos) {
@@ -85,7 +86,7 @@ describe('gestos de los íconos', () => {
 			);
 			expect(texto, `${ruta}: falta la regla de ${gesto}`).toContain(`data-gesto='${gesto}'`);
 		}
-		expect(gestos.size).toBe(48);
+		expect(gestos.size).toBe(49);
 
 		const duraciones = [...texto.matchAll(/animation:\s*gesto-[\w-]+\s+(\d+)ms/g)].map(
 			(coincidencia) => Number(coincidencia[1])
@@ -102,7 +103,7 @@ describe('gestos de los íconos', () => {
 		}
 	});
 
-	it('los catorce gestos de los dibujos comparten una sola regla y un solo @keyframes', () => {
+	it('los quince gestos de los dibujos comparten una sola regla y un solo @keyframes', () => {
 		const texto = Object.values(hoja)[0] as string;
 		const reglas = [...texto.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
 			([, selector, cuerpo]) =>

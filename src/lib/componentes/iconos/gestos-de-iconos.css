@@ -169,7 +169,8 @@ svg[data-gesto='olla'] {
 :root[data-movimiento='activo'] [data-tocado] svg[data-gesto='helado'],
 :root[data-movimiento='activo'] [data-tocado] svg[data-gesto='bebida'],
 :root[data-movimiento='activo'] [data-tocado] svg[data-gesto='zanahoria'],
-:root[data-movimiento='activo'] [data-tocado] svg[data-gesto='queso'] {
+:root[data-movimiento='activo'] [data-tocado] svg[data-gesto='queso'],
+:root[data-movimiento='activo'] [data-tocado] svg[data-gesto='musica'] {
 	animation: gesto-inclinar 300ms var(--curva-respuesta) 1;
 }
 

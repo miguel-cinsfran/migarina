@@ -51,6 +51,30 @@ describe('DeslizadorVolumen', () => {
 		expect(entrada.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
 	});
 
+	it('con paso 5 un 0.15 se ve y se dice 15 %', async () => {
+		render(DeslizadorVolumen, { ...propiedades(0.15), paso: 5 });
+
+		const deslizador = page.getByRole('slider', { name: 'Volumen de Miga', exact: true });
+		expect(document.querySelector('.valor')?.textContent).toBe('15 %');
+		expect(deslizador.element().getAttribute('step')).toBe('5');
+		expect(deslizador.element().getAttribute('aria-valuetext')).toBe('15 %');
+	});
+
+	it('llama a alMover en cada movimiento con el valor de 0 a 1', async () => {
+		const alMover = vi.fn();
+		const props = { ...propiedades(0.15), paso: 5, alMover };
+		render(DeslizadorVolumen, props);
+		const entrada = document.querySelector('input[type="range"]') as HTMLInputElement;
+
+		entrada.value = '25';
+		entrada.dispatchEvent(new Event('input', { bubbles: true }));
+		entrada.value = '40';
+		entrada.dispatchEvent(new Event('input', { bubbles: true }));
+
+		expect(alMover.mock.calls).toEqual([[0.25], [0.4]]);
+		expect(props.alSoltar).not.toHaveBeenCalled();
+	});
+
 	it('no tiene violaciones de accesibilidad', async () => {
 		render(DeslizadorVolumen, propiedades());
 

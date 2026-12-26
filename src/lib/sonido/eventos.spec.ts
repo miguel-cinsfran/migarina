@@ -132,6 +132,15 @@ describe('sonidos de Miga', () => {
 		expect(vibracionDeEvento('miga-dormida')).toBeNull();
 	});
 
+	it('miga-saludo tiene dos variantes que existen y no vibra', () => {
+		expect(rutasDeMiga['miga-saludo']).toEqual([
+			'/sonidos/miga-saludo-1.mp3',
+			'/sonidos/miga-saludo-2.mp3'
+		]);
+		expect(familiaDe('miga-saludo')).toBe('miga');
+		expect(vibracionDeEvento('miga-saludo')).toBeNull();
+	});
+
 	it.each([
 		['mascota', 'miga'],
 		['miga-ronroneo', 'miga'],

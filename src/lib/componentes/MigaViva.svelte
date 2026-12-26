@@ -9,6 +9,7 @@
 		type GestoMiga
 	} from '$lib/dominio/miga';
 	import { M } from '$lib/mensajes/ui';
+	import { saludoDesde } from '$lib/miga/saludo.svelte';
 	import { AJUSTES } from '$lib/preferencias/ajustes';
 	import { type Evento } from '$lib/sonido/eventos';
 	import { sonido } from '$lib/sonido/sonido';
@@ -37,6 +38,7 @@
 	let temporizadorEspera: ReturnType<typeof setTimeout> | undefined;
 	let temporizadorGlobo: ReturnType<typeof setTimeout> | undefined;
 	let observador: IntersectionObserver | undefined;
+	let saludoAtendido: number | null = null;
 
 	function puedeSonar(): boolean {
 		return AJUSTES.miga.sonidos.leer() && AJUSTES.miga.volumen.leer() > 0;
@@ -149,6 +151,24 @@
 			}, ENTRADA_MS);
 			programarEspera();
 		}
+	});
+
+	$effect(() => {
+		const desde = saludoDesde();
+		if (desde === null || saludoAtendido === desde) return;
+		if (Date.now() - desde >= 1200) return;
+		if (!aLaVista) return;
+		if (AJUSTES.miga.movimiento.leer() !== 'sola') return;
+		if (!hayMovimiento()) return;
+		saludoAtendido = desde;
+		if (temporizadorEntrada !== undefined) {
+			clearTimeout(temporizadorEntrada);
+			temporizadorEntrada = undefined;
+		}
+		if (vida.dormida) {
+			vida = { ...vida, dormida: false, tocadaDormida: false, esperasDormida: 0 };
+		}
+		mostrarGesto('saludar');
 	});
 
 	onDestroy(() => {

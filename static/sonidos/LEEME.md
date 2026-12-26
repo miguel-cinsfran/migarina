@@ -39,6 +39,8 @@ volumen igualado con ffmpeg:
 - miga-maullido-9: Freesound 200336, trino de gata (de 9.85 a 10.36 s).
 - miga-maullido-10: Freesound 626128, gata contenta, micrófono Rode NT1-A (de 11.34 a 11.95 s).
 - miga-maullido-11: Freesound 626128, gata contenta, micrófono Rode NT1-A (de 34.24 a 35.00 s).
+- miga-saludo-1: Freesound 808411, gata que saluda al jardín, micrófono Sennheiser MD21 y grabadora Zoom F6 (de 10.13 a 12.38 s).
+- miga-saludo-2: Freesound 741166, maullido de un gato amistoso (de 6.47 a 8.12 s).
 - miga-cosquillas-1: Freesound 626128, gata contenta, micrófono Rode NT1-A (de 1.72 a 2.80 s).
 - miga-cosquillas-2: Freesound 626128, gata contenta, micrófono Rode NT1-A (de 28.18 a 29.32 s).
 - miga-cosquillas-3: Freesound 626128, gata contenta, micrófono Rode NT1-A (de 33.02 a 34.12 s).

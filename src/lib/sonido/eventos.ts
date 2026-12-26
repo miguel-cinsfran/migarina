@@ -48,7 +48,8 @@ export type EventoDeMiga =
 	| 'miga-estornudo'
 	| 'miga-cascabel'
 	| 'miga-galleta'
-	| 'miga-dormida';
+	| 'miga-dormida'
+	| 'miga-saludo';
 
 export type Evento = EventoDeInterfaz | EventoDeMiga;
 
@@ -75,7 +76,8 @@ export const rutasDeMiga: Record<EventoDeMiga, string[]> = {
 	'miga-estornudo': variantes('miga-estornudo', 1),
 	'miga-cascabel': variantes('miga-cascabel', 2),
 	'miga-galleta': variantes('miga-galleta', 2),
-	'miga-dormida': variantes('miga-dormida', 6)
+	'miga-dormida': variantes('miga-dormida', 6),
+	'miga-saludo': variantes('miga-saludo', 2)
 };
 
 const papelAbrir = variantes('papel/abrir', 1);

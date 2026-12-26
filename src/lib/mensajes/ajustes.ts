@@ -97,6 +97,13 @@ export const TEXTOS_DE_AJUSTES = {
 		{ evento: 'terminado', nombre: 'Receta terminada' },
 		{ evento: 'respaldo', nombre: 'Respaldo hecho' }
 	] as const satisfies readonly { evento: EventoDeInterfaz; nombre: string }[],
+	musica: {
+		titulo: 'Música',
+		interruptor: 'Música de fondo',
+		volumen: 'Volumen de la música',
+		valor: (activada: boolean, porcentaje: number) =>
+			activada ? `Activada, ${porcentaje} %` : 'Desactivada'
+	},
 	miga: {
 		titulo: 'Miga',
 		mostrar: 'Mostrar a Miga',

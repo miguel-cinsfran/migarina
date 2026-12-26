@@ -106,5 +106,7 @@ GPL-3.0, con las condiciones adicionales de [NOTICE](NOTICE). Ver
 modificada no se distribuye con el nombre Migarina.
 
 Los sonidos son grabaciones CC0, con su origen en
-[static/sonidos/LEEME.md](static/sonidos/LEEME.md). La tipografía es Atkinson
+[static/sonidos/LEEME.md](static/sonidos/LEEME.md). La música se generó con
+ACE Music, y su origen está en
+[static/musica/LEEME.md](static/musica/LEEME.md). La tipografía es Atkinson
 Hyperlegible Next, con licencia OFL.

@@ -12,6 +12,7 @@
 	import Gato from '$lib/componentes/iconos/Gato.svelte';
 	import Informacion from '$lib/componentes/iconos/Informacion.svelte';
 	import Monedas from '$lib/componentes/iconos/Monedas.svelte';
+	import Musica from '$lib/componentes/iconos/Musica.svelte';
 	import Paleta from '$lib/componentes/iconos/Paleta.svelte';
 	import Tienda from '$lib/componentes/iconos/Tienda.svelte';
 	import { obtenerAjustes } from '$lib/datos/consultas';
@@ -48,6 +49,8 @@
 	let muestraMiga = $state(migaSeMuestra());
 	let sonidosMiga = $state(AJUSTES.miga.sonidos.leer());
 	let movimientoMiga = $state(AJUSTES.miga.movimiento.leer());
+	let musicaActivada = $state(AJUSTES.musica.activada.leer());
+	let musicaVolumen = $state(AJUSTES.musica.volumen.leer());
 	let modoActualizaciones = $state<Modo>('avisar');
 
 	onMount(() => {
@@ -55,6 +58,8 @@
 		muestraMiga = migaSeMuestra();
 		sonidosMiga = AJUSTES.miga.sonidos.leer();
 		movimientoMiga = AJUSTES.miga.movimiento.leer();
+		musicaActivada = AJUSTES.musica.activada.leer();
+		musicaVolumen = AJUSTES.musica.volumen.leer();
 		modoActualizaciones = AJUSTES.actualizaciones.modo.leer();
 	});
 </script>
@@ -134,6 +139,14 @@
 						valor={M.ajustes.valorSonidos(ajustesVivos.valor.sonidos)}
 						icono={Altavoz}
 						destino="/ajustes/sonidos"
+					/>
+				</li>
+				<li>
+					<FilaDeAjuste
+						titulo={M.ajustes.musica.titulo}
+						valor={M.ajustes.musica.valor(musicaActivada, Math.round(musicaVolumen * 100))}
+						icono={Musica}
+						destino="/ajustes/musica"
 					/>
 				</li>
 				<li>

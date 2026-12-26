@@ -7,6 +7,7 @@ import { ENTRADA_MS } from '$lib/dominio/miga';
 import { M } from '$lib/mensajes/ui';
 import { AJUSTES } from '$lib/preferencias/ajustes';
 import { escenaDeRecetas } from '$lib/miga/escena';
+import { saludar } from '$lib/miga/saludo.svelte';
 import { sonido } from '$lib/sonido/sonido';
 import MigaViva from './MigaViva.svelte';
 
@@ -314,5 +315,57 @@ describe('MigaViva', () => {
 		} finally {
 			document.documentElement.style.fontSize = letraAnterior;
 		}
+	});
+
+	it('al saludar despierta el gesto de saludar, reemplaza al de entrada y no anuncia nada', async () => {
+		vi.setSystemTime(new Date(2026, 10, 1, 12, 0, 0));
+		saludar();
+		await render(MigaViva, { escena });
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(clasesDeGesto()).toEqual(['gesto-saludar']);
+		expect(region.textContent).toBe('');
+		expect(asertiva.textContent).toBe('');
+		expect(textoDelGlobo()).toBe(escena.estado);
+
+		await vi.advanceTimersByTimeAsync(ENTRADA_MS);
+		expect(clasesDeGesto()).not.toContain('gesto-accesorio');
+	});
+
+	it('al saludar de noche se despierta y saluda con la patita', async () => {
+		vi.setSystemTime(new Date(2026, 10, 2, 23, 0, 0));
+		saludar();
+		await render(MigaViva, { escena });
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(document.querySelector('svg.gata')?.classList.contains('dormida')).toBe(false);
+		expect(boton().getAttribute('aria-label')).toBe(nombre);
+		expect(clasesDeGesto()).toEqual(['gesto-saludar']);
+	});
+
+	it('saluda si aparece 500 ms después del saludo', async () => {
+		vi.setSystemTime(new Date(2026, 10, 3, 12, 0, 0));
+		saludar();
+		await vi.advanceTimersByTimeAsync(500);
+		await render(MigaViva, { escena });
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(clasesDeGesto()).toEqual(['gesto-saludar']);
+		expect(region.textContent).toBe('');
+	});
+
+	it('con Movimiento de Miga en Al tocarla no saluda', async () => {
+		vi.setSystemTime(new Date(2026, 10, 4, 12, 0, 0));
+		AJUSTES.miga.movimiento.guardar('toque');
+		saludar();
+		await render(MigaViva, { escena });
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(clasesDeGesto()).toEqual([]);
+		expect(region.textContent).toBe('');
 	});
 });
