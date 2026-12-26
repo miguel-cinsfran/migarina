@@ -20,6 +20,7 @@ describe('gestos de espera de Miga', () => {
 	it('recorre los veintinueve gestos sin repetir y no abre el ciclo nuevo con el último', () => {
 		const azar = () => 0;
 		expect(GESTOS_DE_ESPERA).toHaveLength(29);
+		expect(GESTOS_DE_ESPERA).not.toContain('bienvenida');
 		let pendientes: GestoMiga[] = [...GESTOS_DE_ESPERA].reverse();
 		let ultimo: GestoMiga | null = null;
 		const salida: string[] = [];
@@ -59,7 +60,8 @@ describe('duración y ritmo de espera', () => {
 		'hacerseBolita',
 		'comerGalleta',
 		'bailar',
-		'dormitar'
+		'dormitar',
+		'bienvenida'
 	] as const)('dura 2400 ms %s', (gesto) => {
 		expect(duracionDeGesto(gesto)).toBe(2400);
 	});

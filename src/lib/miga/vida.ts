@@ -5,6 +5,7 @@ import {
 	esDeNoche,
 	siguienteGesto,
 	type AccesorioMiga,
+	type GestoConTexto,
 	type GestoMiga
 } from '$lib/dominio/miga';
 import { M } from '$lib/mensajes/ui';
@@ -29,8 +30,8 @@ export interface VidaMiga {
 	toques: number[];
 	dormida: boolean;
 	tocadaDormida: boolean;
-	ultimoGesto: GestoMiga | null;
-	pendientes: GestoMiga[];
+	ultimoGesto: GestoConTexto | null;
+	pendientes: GestoConTexto[];
 	esperasDormida: number;
 	ultimoFueMudo: boolean;
 	pendientesFrases: number[];
@@ -106,7 +107,7 @@ function siguienteForma(
 	};
 }
 
-function formasDe(gesto: GestoMiga, accesorio: AccesorioMiga): readonly string[] {
+function formasDe(gesto: GestoConTexto, accesorio: AccesorioMiga): readonly string[] {
 	return gesto === 'accesorio' ? M.miga.accesorio[accesorio] : M.miga.gestos[gesto];
 }
 

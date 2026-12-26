@@ -59,20 +59,22 @@
 	style:--tamano-gata={tamano}
 >
 	<g class="gata-entera">
-		<g class="cola">
-			<path
-				d="M40 80 C25 87 14 74 18 58"
-				fill="none"
-				stroke="var(--color-miga-contorno)"
-				stroke-width="9.6"
-			/>
-			<path
-				d="M40 80 C25 87 14 74 18 58"
-				fill="none"
-				stroke="var(--color-miga-pelaje)"
-				stroke-width="6.4"
-			/>
-			<path d="M18.2 59 18 58" fill="none" stroke="var(--color-miga-claro)" stroke-width="6.4" />
+		<g class="cola-viva">
+			<g class="cola">
+				<path
+					d="M40 80 C25 87 14 74 18 58"
+					fill="none"
+					stroke="var(--color-miga-contorno)"
+					stroke-width="9.6"
+				/>
+				<path
+					d="M40 80 C25 87 14 74 18 58"
+					fill="none"
+					stroke="var(--color-miga-pelaje)"
+					stroke-width="6.4"
+				/>
+				<path d="M18.2 59 18 58" fill="none" stroke="var(--color-miga-claro)" stroke-width="6.4" />
+			</g>
 		</g>
 		<g class="cuerpo">
 			<ellipse
@@ -463,6 +465,7 @@
 	}
 
 	.gata-entera,
+	.cola-viva,
 	.cola,
 	.cuerpo,
 	.pata-izquierda,
@@ -517,7 +520,10 @@
 		opacity: 1;
 	}
 
+	/* La postura dormida va en translate y rotate, aparte del transform de los
+	   gestos: así la cabeza sube de a poco aunque el gesto ya haya empezado. */
 	.dormida .cabeza {
-		transform: translateY(8px) rotate(10deg);
+		translate: 0 8px;
+		rotate: 10deg;
 	}
 </style>

@@ -317,14 +317,14 @@ describe('MigaViva', () => {
 		}
 	});
 
-	it('al saludar despierta el gesto de saludar, reemplaza al de entrada y no anuncia nada', async () => {
+	it('al saludar despierta el gesto de bienvenida, reemplaza al de entrada y no anuncia nada', async () => {
 		vi.setSystemTime(new Date(2026, 10, 1, 12, 0, 0));
 		saludar();
 		await render(MigaViva, { escena });
 		await tick();
 		await vi.advanceTimersByTimeAsync(50);
 
-		expect(clasesDeGesto()).toEqual(['gesto-saludar']);
+		expect(clasesDeGesto()).toEqual(['gesto-bienvenida']);
 		expect(region.textContent).toBe('');
 		expect(asertiva.textContent).toBe('');
 		expect(textoDelGlobo()).toBe(escena.estado);
@@ -333,7 +333,7 @@ describe('MigaViva', () => {
 		expect(clasesDeGesto()).not.toContain('gesto-accesorio');
 	});
 
-	it('al saludar de noche se despierta y saluda con la patita', async () => {
+	it('al saludar de noche se despierta y da la bienvenida', async () => {
 		vi.setSystemTime(new Date(2026, 10, 2, 23, 0, 0));
 		saludar();
 		await render(MigaViva, { escena });
@@ -342,7 +342,7 @@ describe('MigaViva', () => {
 
 		expect(document.querySelector('svg.gata')?.classList.contains('dormida')).toBe(false);
 		expect(boton().getAttribute('aria-label')).toBe(nombre);
-		expect(clasesDeGesto()).toEqual(['gesto-saludar']);
+		expect(clasesDeGesto()).toEqual(['gesto-bienvenida']);
 	});
 
 	it('saluda si aparece 500 ms después del saludo', async () => {
@@ -353,7 +353,7 @@ describe('MigaViva', () => {
 		await tick();
 		await vi.advanceTimersByTimeAsync(50);
 
-		expect(clasesDeGesto()).toEqual(['gesto-saludar']);
+		expect(clasesDeGesto()).toEqual(['gesto-bienvenida']);
 		expect(region.textContent).toBe('');
 	});
 
@@ -367,5 +367,65 @@ describe('MigaViva', () => {
 
 		expect(clasesDeGesto()).toEqual([]);
 		expect(region.textContent).toBe('');
+	});
+
+	it('al abrir la música con AudioContext y fetch falsos, MigaViva muestra bienvenida', async () => {
+		vi.stubGlobal(
+			'AudioContext',
+			class {
+				state: AudioContextState = 'running';
+				currentTime = 0;
+				destination = {};
+				createGain() {
+					return {
+						gain: {
+							value: 0,
+							cancelScheduledValues: vi.fn(),
+							setValueAtTime: vi.fn(),
+							linearRampToValueAtTime: vi.fn()
+						},
+						connect: vi.fn()
+					};
+				}
+				createBufferSource() {
+					return {
+						buffer: null,
+						connect: vi.fn(),
+						start: vi.fn(),
+						stop: vi.fn(),
+						onended: null
+					};
+				}
+				async decodeAudioData(datos: unknown) {
+					return { duration: 4, datos };
+				}
+				async resume() {
+					this.state = 'running';
+				}
+				async suspend() {
+					this.state = 'suspended';
+				}
+			}
+		);
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (ruta: string) => ({
+				ok: true,
+				arrayBuffer: async () => ({ duration: ruta.includes('miga-saludo') ? 4 : 24 })
+			}))
+		);
+
+		await render(MigaViva, { escena });
+		await tick();
+		const { musica } = await import('$lib/sonido/musica');
+		musica.abrir();
+		for (let i = 0; i < 20; i++) await Promise.resolve();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(clasesDeGesto()).toEqual(['gesto-bienvenida']);
+		expect(region.textContent).toBe('');
+		expect(asertiva.textContent).toBe('');
+		expect(textoDelGlobo()).toBe(escena.estado);
 	});
 });

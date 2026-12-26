@@ -168,7 +168,7 @@
 		if (vida.dormida) {
 			vida = { ...vida, dormida: false, tocadaDormida: false, esperasDormida: 0 };
 		}
-		mostrarGesto('saludar');
+		mostrarGesto('bienvenida');
 	});
 
 	onDestroy(() => {

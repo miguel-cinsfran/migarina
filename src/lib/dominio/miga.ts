@@ -33,10 +33,13 @@ export const GESTOS_MIGA = [
 	'hacerseBolita',
 	'comerGalleta',
 	'bailar',
-	'dormitar'
+	'dormitar',
+	'bienvenida'
 ] as const;
 
 export type GestoMiga = (typeof GESTOS_MIGA)[number];
+
+export type GestoConTexto = Exclude<GestoMiga, 'bienvenida'>;
 
 export type AccesorioMiga = 'canasta' | 'harina' | 'cuchara' | 'caja' | 'ovillo';
 
@@ -50,8 +53,12 @@ export const ACCESORIO_DE_SECCION: Record<SeccionMiga, AccesorioMiga> = {
 	ajustes: 'ovillo'
 };
 
-export const GESTOS_DE_ESPERA: readonly GestoMiga[] = GESTOS_MIGA.filter(
-	(gesto) => gesto !== 'revolcarse' && gesto !== 'despertar' && gesto !== 'dormitar'
+export const GESTOS_DE_ESPERA: readonly GestoConTexto[] = GESTOS_MIGA.filter(
+	(gesto): gesto is GestoConTexto =>
+		gesto !== 'revolcarse' &&
+		gesto !== 'despertar' &&
+		gesto !== 'dormitar' &&
+		gesto !== 'bienvenida'
 );
 
 const GESTOS_LARGOS = new Set<GestoMiga>([
@@ -61,7 +68,8 @@ const GESTOS_LARGOS = new Set<GestoMiga>([
 	'hacerseBolita',
 	'comerGalleta',
 	'bailar',
-	'dormitar'
+	'dormitar',
+	'bienvenida'
 ]);
 
 export const ENTRADA_MS = 1000;

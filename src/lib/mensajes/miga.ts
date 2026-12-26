@@ -96,7 +96,7 @@ export const TEXTOS_DE_MIGA = {
 		comerGalleta: ['Miga come una galleta.', 'Miga muerde una galleta y deja migas.'],
 		bailar: ['Miga baila.', 'Miga se mece de un lado al otro.'],
 		dormitar: ['Miga duerme y mueve una patita.', 'Miga sueña con galletas.', 'Miga ronca bajito.']
-	} satisfies Record<Exclude<GestoMiga, 'accesorio'>, readonly string[]>,
+	} satisfies Record<Exclude<GestoMiga, 'accesorio' | 'bienvenida'>, readonly string[]>,
 	secciones: {
 		inicio: [
 			{ gesto: 'mirarArriba', texto: 'Miga te estaba esperando.' },
