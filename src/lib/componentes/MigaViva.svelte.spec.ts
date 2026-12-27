@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { tick } from 'svelte';
 import axe from 'axe-core';
+import { avisar, resetearAvisoVisible } from '$lib/a11y/avisar.svelte';
 import { ENTRADA_MS } from '$lib/dominio/miga';
 import { M } from '$lib/mensajes/ui';
 import { AJUSTES } from '$lib/preferencias/ajustes';
-import { escenaDeRecetas } from '$lib/miga/escena';
+import { escenaDePedidos, escenaDeRecetas } from '$lib/miga/escena';
 import { saludar } from '$lib/miga/saludo.svelte';
+import { recordarSueno } from '$lib/miga/sueno';
 import { sonido } from '$lib/sonido/sonido';
 import MigaViva from './MigaViva.svelte';
 
@@ -36,6 +38,8 @@ beforeEach(() => {
 	vi.useFakeTimers();
 	vi.setSystemTime(new Date(2026, 11, 23, 12, 0, 0));
 	localStorage.clear();
+	recordarSueno('despierta');
+	resetearAvisoVisible();
 	vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) =>
 		window.setTimeout(() => cb(Date.now()), 0)
 	);
@@ -68,7 +72,14 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	document.body.innerHTML = '';
 	document.documentElement.removeAttribute('data-movimiento');
+	recordarSueno('despierta');
+	resetearAvisoVisible();
 });
+
+async function avanzarEspera(): Promise<void> {
+	await vi.advanceTimersByTimeAsync(20100);
+	await tick();
+}
 
 describe('MigaViva', () => {
 	it('a las 12 muestra un solo botón con el estado fijo y sin violaciones de accesibilidad', async () => {
@@ -146,6 +157,7 @@ describe('MigaViva', () => {
 	it('a las 23 está dormida, el primer toque no despierta y el segundo despierta pase el tiempo que pase', async () => {
 		vi.spyOn(Math, 'random').mockReturnValue(0);
 		vi.setSystemTime(new Date(2026, 11, 23, 23, 0, 0));
+		recordarSueno('dormida');
 		const reproducir = vi.spyOn(sonido, 'reproducir');
 		await render(MigaViva, { escena });
 
@@ -335,6 +347,7 @@ describe('MigaViva', () => {
 
 	it('al saludar de noche se despierta y da la bienvenida', async () => {
 		vi.setSystemTime(new Date(2026, 10, 2, 23, 0, 0));
+		recordarSueno('dormida');
 		saludar();
 		await render(MigaViva, { escena });
 		await tick();
@@ -427,5 +440,172 @@ describe('MigaViva', () => {
 		expect(region.textContent).toBe('');
 		expect(asertiva.textContent).toBe('');
 		expect(textoDelGlobo()).toBe(escena.estado);
+	});
+
+	it('de noche abre despierta y no se duerme sin avisar', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		vi.setSystemTime(new Date(2026, 11, 23, 23, 0, 0));
+		await render(MigaViva, { escena });
+		await tick();
+
+		expect(boton().getAttribute('aria-label')).toBe(nombre);
+		const dibujo = document.querySelector('svg.gata');
+		expect(dibujo?.classList.contains('dormida')).toBe(false);
+		expect(dibujo?.classList.contains('acostada')).toBe(false);
+		expect(dibujo?.classList.contains('adormilada')).toBe(false);
+		expect(asertiva.textContent).toBe('');
+		expect(region.textContent).toBe('');
+	});
+
+	it('a las 23 los tres pasos hacia el sueño salen a los 20, 40 y 60 segundos por la región urgente y no por la cortés', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0.9);
+		vi.setSystemTime(new Date(2026, 11, 23, 23, 0, 0));
+		await render(MigaViva, { escena });
+		await tick();
+
+		await vi.advanceTimersByTimeAsync(19999);
+		expect(asertiva.textContent).toBe('');
+		expect(document.querySelector('svg.gata')?.classList.contains('adormilada')).toBe(false);
+
+		const pasos = ['adormecerse', 'acostarse', 'dormirse'] as const;
+		for (const [indice, paso] of pasos.entries()) {
+			if (indice > 0) await vi.advanceTimersByTimeAsync(19940);
+			region.textContent = '';
+			asertiva.textContent = '';
+			await vi.advanceTimersByTimeAsync(60);
+			await tick();
+			const texto = M.miga.gestos[paso][1];
+			expect(asertiva.textContent, paso).toBe(texto);
+			expect(region.textContent, paso).toBe('');
+			expect(textoDelGlobo(), paso).toBe(texto);
+			const dibujo = document.querySelector('svg.gata')!;
+			if (indice === 0) {
+				expect(dibujo.classList.contains('adormilada')).toBe(true);
+				expect(dibujo.classList.contains('acostada')).toBe(false);
+				expect(boton().getAttribute('aria-label')).toBe(nombre);
+			} else if (indice === 1) {
+				expect(dibujo.classList.contains('acostada')).toBe(true);
+				expect(dibujo.classList.contains('dormida')).toBe(false);
+				expect(boton().getAttribute('aria-label')).toBe(nombre);
+			} else {
+				expect(dibujo.classList.contains('acostada')).toBe(true);
+				expect(dibujo.classList.contains('dormida')).toBe(true);
+				expect(boton().getAttribute('aria-label')).toBe(dormida);
+			}
+		}
+	});
+
+	it('un toque a los 30 segundos reinicia la cuenta y a los 50 vuelve a salir el primer paso', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		vi.setSystemTime(new Date(2026, 11, 23, 23, 0, 0));
+		await render(MigaViva, { escena });
+		await tick();
+
+		await vi.advanceTimersByTimeAsync(20060);
+		await tick();
+		expect(M.miga.gestos.adormecerse).toContain(asertiva.textContent);
+		expect(clasesDeGesto()).toContain('gesto-adormecerse');
+		expect(document.querySelector('svg.gata')?.classList.contains('adormilada')).toBe(true);
+
+		await vi.advanceTimersByTimeAsync(9940);
+		boton().click();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+		expect(document.querySelector('svg.gata')?.classList.contains('adormilada')).toBe(false);
+		expect(document.querySelector('svg.gata')?.classList.contains('dormida')).toBe(false);
+
+		region.textContent = '';
+		asertiva.textContent = '';
+		await vi.advanceTimersByTimeAsync(19949);
+		expect(asertiva.textContent).toBe('');
+		expect(document.querySelector('svg.gata')?.classList.contains('adormilada')).toBe(false);
+
+		await vi.advanceTimersByTimeAsync(60);
+		await tick();
+		expect(M.miga.gestos.adormecerse).toContain(asertiva.textContent);
+		expect(clasesDeGesto()).toContain('gesto-adormecerse');
+		expect(region.textContent).toBe('');
+		expect(document.querySelector('svg.gata')?.classList.contains('adormilada')).toBe(true);
+	});
+
+	it('el sueño se comparte entre secciones al desmontar y montar', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		vi.setSystemTime(new Date(2026, 11, 23, 23, 0, 0));
+		const otra = escenaDePedidos(null);
+		const nombreOtra = M.miga.boton(otra.estado ?? M.miga.descripcion);
+		const dormidaOtra = M.miga.boton(`${M.miga.dormida} ${otra.estado ?? M.miga.descripcion}`);
+
+		const primera = await render(MigaViva, { escena });
+		for (let i = 0; i < 3; i++) await avanzarEspera();
+		expect(boton().getAttribute('aria-label')).toBe(dormida);
+		await primera.unmount();
+
+		const segunda = await render(MigaViva, { escena: otra });
+		await tick();
+		expect(segunda.container.querySelector('.miga button')?.getAttribute('aria-label')).toBe(
+			dormidaOtra
+		);
+		expect(segunda.container.querySelector('svg.gata')?.classList.contains('dormida')).toBe(true);
+		await segunda.unmount();
+
+		const tercera = await render(MigaViva, { escena });
+		await tick();
+		boton().click();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+		boton().click();
+		await tick();
+		await vi.advanceTimersByTimeAsync(50);
+		expect(boton().getAttribute('aria-label')).toBe(nombre);
+		await tercera.unmount();
+
+		const cuarta = await render(MigaViva, { escena: otra });
+		await tick();
+		expect(cuarta.container.querySelector('.miga button')?.getAttribute('aria-label')).toBe(
+			nombreOtra
+		);
+		expect(cuarta.container.querySelector('svg.gata')?.classList.contains('dormida')).toBe(false);
+		await cuarta.unmount();
+	});
+
+	it('si amanece mientras duerme, en la espera siguiente despierta sola y anuncia por la cortés', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		vi.setSystemTime(new Date(2026, 11, 23, 23, 0, 0));
+		recordarSueno('dormida');
+		await render(MigaViva, { escena });
+		await tick();
+		expect(document.querySelector('svg.gata')?.classList.contains('dormida')).toBe(true);
+
+		region.textContent = '';
+		asertiva.textContent = '';
+		vi.setSystemTime(new Date(2026, 11, 24, 6, 0, 0));
+		await avanzarEspera();
+
+		expect(asertiva.textContent).toBe('');
+		expect(region.textContent).toBe(M.miga.gestos.despertar[0]);
+		expect(boton().getAttribute('aria-label')).toBe(nombre);
+		expect(document.querySelector('svg.gata')?.classList.contains('dormida')).toBe(false);
+		expect(clasesDeGesto()).toContain('gesto-despertar');
+	});
+
+	it('si la app acaba de avisar, Miga no hace ni dice nada en esa espera', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		vi.setSystemTime(new Date(2026, 11, 23, 23, 0, 0));
+		await render(MigaViva, { escena });
+		await tick();
+
+		await vi.advanceTimersByTimeAsync(19500);
+		avisar('Algo pasó.', 'error');
+		await vi.advanceTimersByTimeAsync(60);
+		region.textContent = '';
+		asertiva.textContent = '';
+		await vi.advanceTimersByTimeAsync(500);
+		await tick();
+
+		expect(clasesDeGesto()).toEqual([]);
+		expect(region.textContent).toBe('');
+		expect(asertiva.textContent).toBe('');
+		expect(document.querySelector('svg.gata')?.classList.contains('adormilada')).toBe(false);
+		expect(boton().getAttribute('aria-label')).toBe(nombre);
 	});
 });

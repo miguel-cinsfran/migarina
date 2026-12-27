@@ -1,6 +1,8 @@
 export type SeccionMiga =
 	'inicio' | 'pedidos' | 'ingredientes' | 'recetas' | 'mercancias' | 'compras' | 'ajustes';
 
+export type SuenoDeMiga = 'despierta' | 'adormilada' | 'acostada' | 'dormida';
+
 export const GESTOS_MIGA = [
 	'estirarse',
 	'lamerse',
@@ -34,6 +36,9 @@ export const GESTOS_MIGA = [
 	'comerGalleta',
 	'bailar',
 	'dormitar',
+	'adormecerse',
+	'acostarse',
+	'dormirse',
 	'bienvenida'
 ] as const;
 
@@ -58,6 +63,9 @@ export const GESTOS_DE_ESPERA: readonly GestoConTexto[] = GESTOS_MIGA.filter(
 		gesto !== 'revolcarse' &&
 		gesto !== 'despertar' &&
 		gesto !== 'dormitar' &&
+		gesto !== 'adormecerse' &&
+		gesto !== 'acostarse' &&
+		gesto !== 'dormirse' &&
 		gesto !== 'bienvenida'
 );
 
@@ -69,11 +77,17 @@ const GESTOS_LARGOS = new Set<GestoMiga>([
 	'comerGalleta',
 	'bailar',
 	'dormitar',
-	'bienvenida'
+	'bienvenida',
+	'estirarse',
+	'revolcarse',
+	'adormecerse',
+	'acostarse',
+	'dormirse'
 ]);
 
 export const ENTRADA_MS = 1000;
 export const REPOSO_MS = 8000;
+export const PASO_DEL_SUENO_MS = 20000;
 export const TOQUES_COSQUILLAS = 4;
 export const VENTANA_COSQUILLAS_MS = 2500;
 

@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { tick } from 'svelte';
 import axe from 'axe-core';
-import { REPOSO_MS, duracionDeGesto, type AccesorioMiga, type GestoMiga } from '$lib/dominio/miga';
+import {
+	REPOSO_MS,
+	duracionDeGesto,
+	type AccesorioMiga,
+	type GestoMiga,
+	type SuenoDeMiga
+} from '$lib/dominio/miga';
 import Gata from './Gata.svelte';
 
 const gestos: GestoMiga[] = [
@@ -43,7 +49,10 @@ const gestosNuevos = [
 	['hacerseBolita', 2400],
 	['comerGalleta', 2400],
 	['bailar', 2400],
-	['dormitar', 2400]
+	['dormitar', 2400],
+	['adormecerse', 2400],
+	['acostarse', 2400],
+	['dormirse', 2400]
 ] as const;
 
 const partesNuevas = [
@@ -269,7 +278,7 @@ describe('Gata', () => {
 	});
 
 	it('dormida no deja ver nada del ojo', () => {
-		render(Gata, { dormida: true });
+		render(Gata, { postura: 'dormida' });
 
 		expect(getComputedStyle(document.querySelector('svg.gata .ojos')!).opacity).toBe('0');
 		for (const parte of document.querySelectorAll(
@@ -332,12 +341,24 @@ describe('Gata', () => {
 		}
 	});
 
-	it('dormida y quieta ponen su clase', () => {
-		render(Gata, { dormida: true, quieta: true });
-
-		const dibujo = document.querySelector('svg.gata');
-		expect(dibujo?.classList.contains('dormida')).toBe(true);
-		expect(dibujo?.classList.contains('quieta')).toBe(true);
+	it('cada postura pone sus clases y quieta pone la suya', async () => {
+		const esperadas: Record<SuenoDeMiga, readonly string[]> = {
+			despierta: [],
+			adormilada: ['adormilada'],
+			acostada: ['acostada'],
+			dormida: ['acostada', 'dormida']
+		};
+		for (const [postura, clases] of Object.entries(esperadas)) {
+			const vista = render(Gata, { postura: postura as SuenoDeMiga, quieta: true });
+			const dibujo = document.querySelector('svg.gata')!;
+			for (const clase of ['adormilada', 'acostada', 'dormida']) {
+				expect(dibujo.classList.contains(clase), `${postura} ${clase}`).toBe(
+					clases.includes(clase)
+				);
+			}
+			expect(dibujo.classList.contains('quieta')).toBe(true);
+			await vista.unmount();
+		}
 	});
 
 	it('ningun fill ni stroke del dibujo es un color escrito a mano', () => {
@@ -359,7 +380,7 @@ describe('Gata', () => {
 	});
 
 	it('el movimiento vive solo bajo data-movimiento activo y nunca con quieta', () => {
-		render(Gata, { dormida: true });
+		render(Gata, { postura: 'dormida' });
 
 		const reglas = reglasDelDocumento();
 		expect(
@@ -529,12 +550,23 @@ describe('Gata', () => {
 						);
 					}
 				}
-				const fines = reglasDeGesto(nombre).map((regla) => {
-					const iteraciones = regla.style.animationIterationCount || '1';
-					return (
-						milisegundos(regla.style.animationDelay || '0ms') +
-						milisegundos(regla.style.animationDuration) *
-							(iteraciones === 'infinite' ? Infinity : Number(iteraciones))
+				const fines = reglasDeGesto(nombre).flatMap((regla) => {
+					const duraciones = regla.style.animationDuration
+						.split(',')
+						.map((valor) => milisegundos(valor.trim()));
+					const retrasos = (regla.style.animationDelay || '0ms')
+						.split(',')
+						.map((valor) => milisegundos(valor.trim()));
+					const iteraciones = (regla.style.animationIterationCount || '1')
+						.split(',')
+						.map((valor) => valor.trim());
+					return duraciones.map(
+						(duracionAnimacion, indice) =>
+							retrasos[indice % retrasos.length] +
+							duracionAnimacion *
+								(iteraciones[indice % iteraciones.length] === 'infinite'
+									? Infinity
+									: Number(iteraciones[indice % iteraciones.length]))
 					);
 				});
 				expect(fines.length, `${nombre} no declara animaciones finitas`).toBeGreaterThan(0);
@@ -558,7 +590,7 @@ describe('Gata', () => {
 		}
 	});
 
-	it('con quieta ninguno de los veintiún gestos nuevos anima nada', async () => {
+	it('con quieta ninguno de los gestos nuevos anima nada', async () => {
 		const raiz = document.documentElement;
 		const movimiento = raiz.getAttribute('data-movimiento');
 		raiz.setAttribute('data-movimiento', 'activo');
@@ -596,20 +628,20 @@ describe('Gata', () => {
 		}
 	});
 
-	it('estirarse aplana el cuerpo a mitad de la animación', async () => {
+	it('estirarse estira el cuerpo a mitad de la animación', async () => {
 		const altoEnReposo = await enInstante(
 			'estirarse',
 			0,
 			(dibujo) =>
-				dibujo.querySelector('.gata-entera')!.getBoundingClientRect().height / escalaDe(dibujo)
+				dibujo.querySelector('.cuerpo')!.getBoundingClientRect().height / escalaDe(dibujo)
 		);
 		const altoAMitad = await enInstante(
 			'estirarse',
 			800,
 			(dibujo) =>
-				dibujo.querySelector('.gata-entera')!.getBoundingClientRect().height / escalaDe(dibujo)
+				dibujo.querySelector('.cuerpo')!.getBoundingClientRect().height / escalaDe(dibujo)
 		);
-		expect(altoAMitad).toBeLessThan(altoEnReposo * 0.9);
+		expect(altoAMitad).toBeGreaterThan(altoEnReposo * 1.3);
 	});
 
 	it('amasar levanta una pata al menos 5 unidades por encima de la otra', async () => {
@@ -653,7 +685,7 @@ describe('Gata', () => {
 		['guino', 1600, ['.parpado-derecho']],
 		['estornudar', 1600, ['.parpados']],
 		['hacerseBolita', 2400, ['.parpados']],
-		['estirarse', 1600, ['.parpados']],
+		['estirarse', 2400, ['.parpados']],
 		['ronronear', 1600, ['.ojos-felices']],
 		['mimar', 1600, ['.ojos-felices', '.corazon-uno .corazon', '.corazon-dos .corazon']],
 		['frotarse', 1600, ['.ojos-felices']],
@@ -1048,7 +1080,7 @@ describe('Gata', () => {
 		}
 	});
 
-	it('mirarCola, accesorio, estornudar y perseguirCola van seguidos de principio a fin', () => {
+	it('mirarCola, accesorio y estornudar van seguidos de principio a fin', () => {
 		render(Gata);
 		const mirar = reglaDeAnimacion('mirarCola', '.cola');
 		const accesorio = reglaDeAnimacion('accesorio', '.accesorio');
@@ -1062,14 +1094,148 @@ describe('Gata', () => {
 		expect(estornudo.get('40%')?.transform).toBe('translateY(-2px) rotate(-10deg)');
 		expect(estornudo.get('40%')?.animationTimingFunction).toBe('cubic-bezier(0.5, 0, 0.8, 0.6)');
 		expect(estornudo.get('45%')?.transform).toBe('translateY(4px) rotate(14deg)');
+	});
 
-		const persigue = new Map(fotogramasDe('gata-perseguir-cola'));
-		expect(persigue.get('0%')?.transform).toBe(persigue.get('100%')?.transform);
-		expect(persigue.get('6%')?.transform).toBe(persigue.get('0%')?.transform);
-		expect(persigue.get('16%')?.transform).toContain('scale(-1, 1)');
-		expect(persigue.get('22%')?.transform).toBe(persigue.get('28%')?.transform);
-		expect(persigue.get('44%')?.transform).toBe(persigue.get('50%')?.transform);
-		expect(persigue.get('88%')?.transform).toBe(persigue.get('100%')?.transform);
+	it('perseguir la cola gira el cuerpo sin scaleX y la cara desaparece en cada vuelta', () => {
+		render(Gata);
+		expect(reglaDeAnimacion('perseguirCola', '.gata-entera').style.animationName).toBe(
+			'gata-girar-cuerpo'
+		);
+		const cuerpo = fotogramasDe('gata-girar-cuerpo');
+		for (const [, estilo] of cuerpo) {
+			expect(estilo.transform, `cuerpo deformado: ${estilo.transform}`).not.toMatch(/scale/);
+		}
+		const cara = fotogramasDe('gata-girar-cara');
+		const vueltasSinCara: number[] = [];
+		let enCero = false;
+		for (const [clave, estilo] of cara) {
+			if (Number(estilo.opacity) === 0 && !enCero) {
+				enCero = true;
+				vueltasSinCara.push(Number.parseFloat(clave));
+			} else if (Number(estilo.opacity) === 1) {
+				enCero = false;
+			}
+		}
+		expect(vueltasSinCara.length).toBe(2);
+		expect(cara[0][1].opacity).toBe('1');
+		expect(cara[cara.length - 1][1].opacity).toBe('1');
+	});
+
+	it('estirarse, agacharse y hacerse bolita no escalan la cara', () => {
+		render(Gata);
+		for (const gesto of ['estirarse', 'agacharse', 'hacerseBolita'] as GestoMiga[]) {
+			for (const regla of reglasDeGesto(gesto)) {
+				const selectores = regla.selectorText.split(',');
+				const tocaCara = selectores.some((selector) =>
+					/\.(gata-entera|cabeza|cara|cara-recorte)\s*$/.test(selector.trim())
+				);
+				if (!tocaCara) continue;
+				for (const nombre of regla.style.animationName.split(',')) {
+					for (const [, estilo] of fotogramasDe(nombre.trim())) {
+						expect(
+							estilo.transform,
+							`${gesto} deforma la cara con ${nombre}: ${estilo.transform}`
+						).not.toMatch(/scale/);
+					}
+				}
+			}
+		}
+	});
+
+	it('revolcarse tumba el cuerpo de lado', () => {
+		render(Gata);
+		const entera = new Map(fotogramasDe('gata-revolcarse-entera'));
+		expect(entera.get('24%')?.transform).toContain('rotate(80deg)');
+		expect(entera.get('38%')?.transform).toContain('rotate(98deg)');
+	});
+
+	it('las posturas dibujan la cola enroscada, la cabeza acostada y las transiciones solo con movimiento activo', async () => {
+		const raiz = document.documentElement;
+		const movimiento = raiz.getAttribute('data-movimiento');
+		try {
+			const dormida = render(Gata, { postura: 'dormida' });
+			const dibujo = document.querySelector('svg.gata')!;
+			await tick();
+			expect(opacidadEfectiva(dibujo.querySelector('.cola-enroscada'))).toBe(1);
+			expect(opacidadEfectiva(dibujo.querySelector('.cola-viva'))).toBe(0);
+			const cabeza = dibujo.querySelector('.cabeza')!;
+			expect({
+				translate: getComputedStyle(cabeza).translate,
+				rotate: getComputedStyle(cabeza).rotate
+			}).toEqual({ translate: '0px 24px', rotate: '6deg' });
+			await dormida.unmount();
+
+			const adormilada = render(Gata, { postura: 'adormilada' });
+			const dibujoAdormilada = document.querySelector('svg.gata')!;
+			await tick();
+			expect(dibujoAdormilada.classList.contains('adormilada')).toBe(true);
+			expect(getComputedStyle(dibujoAdormilada.querySelector('.ojos')!).scale).toBe('1 0.55');
+			await adormilada.unmount();
+
+			raiz.setAttribute('data-movimiento', 'activo');
+			const activa = render(Gata, { postura: 'adormilada' });
+			const dibujoActiva = document.querySelector('svg.gata')!;
+			await tick();
+			void getComputedStyle(dibujoActiva.querySelector('.cabeza')!).translate;
+			await activa.rerender({ postura: 'acostada' });
+			await tick();
+			void getComputedStyle(dibujoActiva.querySelector('.cabeza')!).translate;
+			const transiciones = dibujoActiva
+				.getAnimations({ subtree: true })
+				.filter((animacion) => animacion instanceof CSSTransition);
+			expect(transiciones.length).toBeGreaterThan(0);
+			await activa.unmount();
+
+			const quieta = render(Gata, { postura: 'adormilada', quieta: true });
+			const dibujoQuieta = document.querySelector('svg.gata')!;
+			await tick();
+			void getComputedStyle(dibujoQuieta.querySelector('.cabeza')!).translate;
+			await quieta.rerender({ postura: 'acostada', quieta: true });
+			await tick();
+			expect(dibujoQuieta.getAnimations({ subtree: true })).toEqual([]);
+			expect(getComputedStyle(dibujoQuieta.querySelector('.cabeza')!).translate).toBe('0px 24px');
+			await quieta.unmount();
+
+			raiz.setAttribute('data-movimiento', 'quieto');
+			const apagada = render(Gata, { postura: 'adormilada' });
+			const dibujoApagada = document.querySelector('svg.gata')!;
+			await tick();
+			void getComputedStyle(dibujoApagada.querySelector('.cabeza')!).translate;
+			await apagada.rerender({ postura: 'acostada' });
+			await tick();
+			expect(dibujoApagada.getAnimations({ subtree: true })).toEqual([]);
+			expect(getComputedStyle(dibujoApagada.querySelector('.cabeza')!).translate).toBe(
+				'0px 24px'
+			);
+			await apagada.unmount();
+		} finally {
+			if (movimiento === null) raiz.removeAttribute('data-movimiento');
+			else raiz.setAttribute('data-movimiento', movimiento);
+		}
+	});
+
+	it('varias gatas en pantalla no comparten los recortes de cara y cuerpo', async () => {
+		const primera = render(Gata, { postura: 'adormilada' });
+		const segunda = render(Gata, { postura: 'dormida' });
+		const gatas = Array.from(document.querySelectorAll('svg.gata'));
+		expect(gatas).toHaveLength(2);
+		const nombres = gatas.map((gata) => {
+			const recorte = gata.querySelector('clipPath')?.getAttribute('id') ?? '';
+			const estilo = gata.getAttribute('style') ?? '';
+			expect(recorte.endsWith('-cara')).toBe(true);
+			expect(estilo).toContain(`url(#${recorte})`);
+			const cuerpo = recorte.replace(/-cara$/, '-cuerpo');
+			expect(gata.querySelector(`clipPath[id="${cuerpo}"]`)).not.toBeNull();
+			expect(estilo).toContain(`url(#${cuerpo})`);
+			return recorte;
+		});
+		expect(new Set(nombres).size).toBe(2);
+		for (const gata of gatas) {
+			expect(gata.querySelector('.cara-recorte')).not.toBeNull();
+			expect(gata.querySelector('.cuerpo-recorte')).not.toBeNull();
+		}
+		await primera.unmount();
+		await segunda.unmount();
 	});
 
 	it('saltar se agacha para tomar impulso, se aplasta al caer y da un segundo salto más chico', () => {
@@ -1094,13 +1260,13 @@ describe('Gata', () => {
 		expect(cola.get('22%')?.transform).toBe('rotate(40deg)');
 	});
 
-	it('al pasar de dormida a bienvenida y a despertar, la cabeza parte de la postura dormida y a los 1000 ms está derecha', async () => {
+	it('al pasar de dormida a bienvenida y a despertar, la cabeza parte de la postura dormida y se levanta de a poco', async () => {
 		const raiz = document.documentElement;
 		const movimiento = raiz.getAttribute('data-movimiento');
 		raiz.setAttribute('data-movimiento', 'activo');
 		try {
 			for (const gesto of ['bienvenida', 'despertar'] as GestoMiga[]) {
-				const vista = render(Gata, { dormida: true });
+				const vista = render(Gata, { postura: 'dormida' });
 				const dibujo = document.querySelector('svg.gata')!;
 				const cabeza = dibujo.querySelector('.cabeza')!;
 				await tick();
@@ -1109,10 +1275,10 @@ describe('Gata', () => {
 					rotate: getComputedStyle(cabeza).rotate
 				};
 				expect(posturaDormida, 'postura dormida').toEqual({
-					translate: '0px 8px',
-					rotate: '10deg'
+					translate: '0px 24px',
+					rotate: '6deg'
 				});
-				await vista.rerender({ dormida: false, gesto });
+				await vista.rerender({ postura: 'despierta', gesto });
 				void getComputedStyle(cabeza).translate;
 				const animaciones = dibujo.getAnimations({ subtree: true });
 				for (const animacion of animaciones) animacion.pause();
@@ -1124,16 +1290,16 @@ describe('Gata', () => {
 					},
 					`${gesto} en el instante 0`
 				).toEqual(posturaDormida);
-				for (const animacion of animaciones) animacion.currentTime = 1000;
-				expect(getComputedStyle(cabeza).translate, `${gesto} a los 1000 ms`).toBe('none');
-				expect(getComputedStyle(cabeza).rotate, `${gesto} a los 1000 ms`).toBe('none');
+				for (const animacion of animaciones) animacion.currentTime = 1200;
+				expect(getComputedStyle(cabeza).translate, `${gesto} a los 1200 ms`).toBe('none');
+				expect(getComputedStyle(cabeza).rotate, `${gesto} a los 1200 ms`).toBe('none');
 				await vista.unmount();
 			}
 
-			const quieta = render(Gata, { dormida: true, quieta: true });
+			const quieta = render(Gata, { postura: 'dormida', quieta: true });
 			const dibujoQuieta = document.querySelector('svg.gata')!;
 			await tick();
-			await quieta.rerender({ dormida: false, gesto: 'despertar', quieta: true });
+			await quieta.rerender({ postura: 'despierta', gesto: 'despertar', quieta: true });
 			void getComputedStyle(dibujoQuieta.querySelector('.cabeza')!).translate;
 			expect(dibujoQuieta.getAnimations({ subtree: true })).toEqual([]);
 			expect(getComputedStyle(dibujoQuieta.querySelector('.cabeza')!).translate).toBe('none');
@@ -1141,10 +1307,10 @@ describe('Gata', () => {
 			await quieta.unmount();
 
 			raiz.setAttribute('data-movimiento', 'quieto');
-			const apagada = render(Gata, { dormida: true });
+			const apagada = render(Gata, { postura: 'dormida' });
 			const dibujoApagada = document.querySelector('svg.gata')!;
 			await tick();
-			await apagada.rerender({ dormida: false, gesto: 'despertar' });
+			await apagada.rerender({ postura: 'despierta', gesto: 'despertar' });
 			void getComputedStyle(dibujoApagada.querySelector('.cabeza')!).translate;
 			expect(dibujoApagada.getAnimations({ subtree: true })).toEqual([]);
 			expect(getComputedStyle(dibujoApagada.querySelector('.cabeza')!).translate).toBe('none');
@@ -1255,7 +1421,7 @@ describe('reposo de Gata', () => {
 		expect(ojosAbiertos(dibujo)).toBe(true);
 		await vista.unmount();
 
-		const dormida = await render(Gata, { dormida: true });
+		const dormida = await render(Gata, { postura: 'dormida' });
 		await tick();
 		const dibujoDormida = document.querySelector('svg.gata')!;
 		expect(reposoCorriendo(dibujoDormida)).toBeGreaterThan(0);
@@ -1280,7 +1446,7 @@ describe('reposo de Gata', () => {
 		await conGesto.unmount();
 	});
 
-	it('un gesto nuevo o cambiar dormida vuelve a poner el reposo y cuenta los 8 segundos de nuevo', async () => {
+	it('un gesto nuevo o cambiar postura vuelve a poner el reposo y cuenta los 8 segundos de nuevo', async () => {
 		const vista = await render(Gata);
 		await tick();
 		const dibujo = document.querySelector('svg.gata')!;
@@ -1305,7 +1471,7 @@ describe('reposo de Gata', () => {
 		expect(reposoCorriendo(dibujo)).toBe(0);
 		expect(ojosAbiertos(dibujo)).toBe(true);
 
-		await vista.rerender({ dormida: true });
+		await vista.rerender({ postura: 'dormida' });
 		await tick();
 		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
 		await vi.advanceTimersByTimeAsync(REPOSO_MS);
@@ -1313,7 +1479,7 @@ describe('reposo de Gata', () => {
 		expect(reposoCorriendo(dibujo)).toBe(0);
 		expect(ojosCerrados(dibujo)).toBe(true);
 
-		await vista.rerender({ dormida: false });
+		await vista.rerender({ postura: 'despierta' });
 		await tick();
 		expect(reposoCorriendo(dibujo)).toBeGreaterThan(0);
 		await vi.advanceTimersByTimeAsync(REPOSO_MS);

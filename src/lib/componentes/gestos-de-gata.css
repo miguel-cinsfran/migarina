@@ -83,6 +83,35 @@
 	transform-origin: 100px 90px;
 }
 
+.cola-delante {
+	transform-origin: 40px 80px;
+	opacity: 0;
+}
+
+.cola-enroscada {
+	transform-origin: 34px 84px;
+	opacity: 0;
+}
+
+.cara,
+.cara-recorte {
+	transform-origin: 58px 38.5px;
+}
+
+.panza,
+.lomo,
+.cuerpo-recorte {
+	transform-origin: 58px 71px;
+}
+
+.lomo {
+	opacity: 0;
+}
+
+.cascabel {
+	transform-origin: 58px 61px;
+}
+
 :root[data-movimiento='activo'] .gata:not(.quieta) .cuerpo {
 	animation: gata-respirar 4s ease-in-out infinite alternate;
 }
@@ -130,28 +159,48 @@
 		rotate 300ms ease-out;
 }
 
-:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .gata-entera {
-	animation: gata-estirarse 1600ms ease-in-out 1;
+:root[data-movimiento='activo'] .gata:not(.quieta) .cabeza,
+:root[data-movimiento='activo'] .gata:not(.quieta) .cuerpo,
+:root[data-movimiento='activo'] .gata:not(.quieta) .pata-izquierda,
+:root[data-movimiento='activo'] .gata:not(.quieta) .pata-derecha,
+:root[data-movimiento='activo'] .gata:not(.quieta) .ojos {
+	transition:
+		translate 900ms ease-in-out,
+		rotate 900ms ease-in-out,
+		scale 900ms ease-in-out;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta) .cola-viva,
+:root[data-movimiento='activo'] .gata:not(.quieta) .cola-enroscada {
+	transition: opacity 300ms ease-in-out 450ms;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .cola {
-	animation: gata-estirarse-cola 1600ms ease-in-out 1;
+	animation: gata-estirarse-cola 2400ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .pata-izquierda {
-	animation: gata-separar-izquierda 1600ms ease-in-out 1;
+	animation: gata-estirarse-pata-izquierda 2400ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .pata-derecha {
-	animation: gata-separar-derecha 1600ms ease-in-out 1;
+	animation: gata-estirarse-pata-derecha 2400ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .ojos {
-	animation: gata-estirarse-ojos 1600ms ease-in-out 1;
+	animation: gata-estirarse-ojos 2400ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .parpados {
-	animation: gata-estirarse-parpados 1600ms ease-in-out 1;
+	animation: gata-estirarse-parpados 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .cabeza {
+	animation: gata-estirarse-cabeza 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-estirarse .cuerpo {
+	animation: gata-estirarse-cuerpo 2400ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-lamerse .brazo {
@@ -247,23 +296,48 @@
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-accesorio .cabeza {
-	animation: gata-mirar-accesorio 1600ms ease-in-out 1;
+	animation: gata-accesorio-cabeza 1600ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-accesorio .pata-derecha {
-	animation: gata-extender-pata 1600ms ease-in-out 1;
+	animation: gata-accesorio-pata 1600ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-accesorio .accesorio {
-	animation: gata-sacudir 1600ms ease-in-out 1;
+	animation: gata-accesorio-objeto 1600ms ease-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-revolcarse .gata-entera {
-	animation: gata-revolcarse 1600ms ease-in-out 1;
+	animation: gata-revolcarse-entera 2400ms ease-in-out 1;
+	transform-origin: 58px 62px;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-revolcarse .ojos {
-	animation: gata-entrecerrar 1600ms ease-in-out 1;
+	animation: gata-revolcarse-ojos 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-revolcarse .cola {
+	animation: gata-revolcarse-cola 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-revolcarse .pata-izquierda {
+	animation: gata-revolcarse-pata-izquierda 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-revolcarse .pata-derecha {
+	animation: gata-revolcarse-pata-derecha 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-revolcarse .cabeza {
+	animation: gata-revolcarse-cabeza 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-revolcarse .accesorio {
+	animation: gata-revolcarse-objeto 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-revolcarse .ojos-felices {
+	animation: gata-revolcarse-ojos-felices 2400ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .ojos {
@@ -274,14 +348,15 @@
 	animation: gata-cerrar-parpados 1600ms ease-out 1;
 }
 
-:root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .cabeza {
-	transition:
-		translate 720ms ease-in-out 240ms,
-		rotate 720ms ease-in-out 240ms;
-}
-
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .cuerpo {
 	animation: gata-despertar-cuerpo 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .cabeza,
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .cuerpo,
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .pata-izquierda,
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-despertar .pata-derecha {
+	transition-delay: 240ms;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-maullar .cabeza {
@@ -340,6 +415,26 @@
 	animation: gata-sacudirse-orejas 1600ms ease-in-out 1;
 }
 
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-sacudirse .cabeza {
+	animation: gata-sacudirse-cabeza 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-sacudirse .cascabel {
+	animation: gata-sacudirse-cascabel 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-sacudirse .cola {
+	animation: gata-sacudirse-cola 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-sacudirse .ojos {
+	animation: gata-ocultar-ojos 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-sacudirse .parpados {
+	animation: gata-mostrar-parpados-cerrados 1600ms ease-in-out 1;
+}
+
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-mirarArriba .pupilas {
 	animation: gata-mirar-arriba-pupilas 1600ms ease-in-out 1;
 }
@@ -348,8 +443,40 @@
 	animation: gata-mirar-arriba-cabeza 1600ms ease-in-out 1;
 }
 
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mirarArriba .cara {
+	animation: gata-mirar-arriba-cara 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mirarArriba .bigotes {
+	animation: gata-mirar-arriba-cara 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-mirarArriba .orejas {
+	animation: gata-mirar-arriba-orejas 1600ms ease-in-out 1;
+}
+
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-agacharse .gata-entera {
-	animation: gata-agacharse 1600ms ease-in-out 1;
+	animation: gata-agacharse-entera 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-agacharse .cabeza {
+	animation: gata-agacharse-cabeza 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-agacharse .cuerpo {
+	animation: gata-agacharse-cuerpo 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-agacharse .oreja-izquierda {
+	animation: gata-agacharse-oreja-izquierda 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-agacharse .oreja-derecha {
+	animation: gata-agacharse-oreja-derecha 1600ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-agacharse .cola {
+	animation: gata-agacharse-cola 1600ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-ronronear .ojos {
@@ -473,11 +600,59 @@
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .gata-entera {
-	animation: gata-perseguir-cola 2400ms ease-in-out 1;
+	animation: gata-girar-cuerpo 2400ms linear 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .cola {
-	animation: gata-perseguir-cola-cola 2400ms ease-in-out 1;
+	animation:
+		gata-girar-cola 2400ms linear 1,
+		gata-girar-cola-atras 2400ms linear 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .cara {
+	animation: gata-girar-cara 2400ms linear 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .cara-recorte {
+	clip-path: var(--recorte-cara);
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .cuerpo-recorte {
+	clip-path: var(--recorte-cuerpo);
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .panza {
+	animation: gata-girar-panza 2400ms linear 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .lomo {
+	animation: gata-girar-lomo 2400ms linear 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .cascabel {
+	animation: gata-girar-cascabel 2400ms linear 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .bigotes {
+	animation: gata-girar-bigotes 2400ms linear 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .oreja-interior {
+	animation: gata-girar-interior 2400ms linear 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .cola-delante {
+	animation:
+		gata-girar-cola 2400ms linear 1,
+		gata-girar-cola-delante 2400ms linear 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .pata-izquierda {
+	animation: gata-girar-pata-izquierda 2400ms linear 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-perseguirCola .pata-derecha {
+	animation: gata-girar-pata-derecha 2400ms linear 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-cazarMariposa .mariposa {
@@ -501,11 +676,7 @@
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .cabeza {
-	animation: gata-hacerse-bolita-cabeza 2400ms ease-in-out 1;
-}
-
-:root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .gata-entera {
-	animation: gata-hacerse-bolita-cuerpo 2400ms ease-in-out 1;
+	animation: gata-bolita-cabeza 2400ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .ojos {
@@ -517,15 +688,31 @@
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .cola {
-	animation: gata-hacerse-bolita-cola 2400ms ease-in-out 1;
+	animation: gata-bolita-cola 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .cuerpo {
+	animation: gata-bolita-cuerpo 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .cola-enroscada {
+	animation: gata-bolita-cola-enroscada 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .pata-izquierda {
+	animation: gata-bolita-pata-izquierda 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-hacerseBolita .pata-derecha {
+	animation: gata-bolita-pata-derecha 2400ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-comerGalleta .pata-izquierda {
-	animation: gata-comer-galleta-pata-izquierda 2400ms ease-in-out 1;
+	animation: gata-galleta-pata-izquierda 2400ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-comerGalleta .pata-derecha {
-	animation: gata-comer-galleta-pata-derecha 2400ms ease-in-out 1;
+	animation: gata-galleta-pata-derecha 2400ms ease-in-out 1;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-comerGalleta .galleta {
@@ -598,6 +785,51 @@
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormitar .zeta-tres {
 	animation: gata-dormitar-zeta-tres 1200ms ease-in-out 1200ms 1 both;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-acostarse .gata-entera {
+	animation: gata-acostarse 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-adormecerse .cabeza {
+	animation: gata-adormecerse-cabeza 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-adormecerse .ojos {
+	animation: gata-adormecerse-ojos 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-adormecerse .parpados {
+	animation: gata-adormecerse-parpados 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormirse .cuerpo {
+	animation: gata-dormirse-cuerpo 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormirse .cabeza {
+	animation: gata-dormirse-cabeza 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormirse .ojos {
+	animation: gata-dormirse-ojos 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormirse .parpados {
+	animation: gata-dormirse-parpados 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormirse .zetas {
+	animation: gata-dormirse-zetas 2400ms ease-in-out 1;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormirse .zeta-uno {
+	animation: gata-dormitar-zeta-uno 1200ms ease-in-out 1200ms 1 both;
+}
+
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormirse .zeta-dos,
+:root[data-movimiento='activo'] .gata:not(.quieta).gesto-dormirse .zeta-tres {
+	opacity: 0;
 }
 
 :root[data-movimiento='activo'] .gata:not(.quieta).gesto-bienvenida .gata-entera {
@@ -710,82 +942,48 @@
 	}
 }
 
-@keyframes gata-estirarse {
-	0%,
-	100% {
-		transform: scale(1, 1);
-	}
-	35% {
-		transform: scale(0.94, 1.12);
-	}
-	45%,
-	75% {
-		transform: scale(1.14, 0.84);
-	}
-}
-
 @keyframes gata-estirarse-cola {
 	0%,
-	35%,
-	85%,
 	100% {
-		transform: rotate(0deg);
+		transform: translate(0, 0) rotate(0);
 	}
-	45%,
-	75% {
-		transform: rotate(22deg);
+	32% {
+		transform: translate(8px, -24px) rotate(38deg);
+	}
+	46% {
+		transform: translate(8px, -24px) rotate(26deg);
+	}
+	60% {
+		transform: translate(8px, -24px) rotate(40deg);
+	}
+	80% {
+		transform: translate(0, 0) rotate(6deg);
 	}
 }
 
 @keyframes gata-estirarse-ojos {
 	0%,
-	35%,
-	80%,
+	16%,
+	78%,
 	100% {
 		opacity: 1;
 	}
-	42%,
-	72% {
+	24%,
+	70% {
 		opacity: 0;
 	}
 }
 
 @keyframes gata-estirarse-parpados {
 	0%,
-	35%,
-	80%,
+	16%,
+	78%,
 	100% {
 		opacity: 0;
 	}
-	42%,
-	72% {
+	24%,
+	70% {
 		opacity: 1;
-	}
-}
-
-@keyframes gata-separar-izquierda {
-	0%,
-	30%,
-	82%,
-	100% {
-		transform: translateX(0);
-	}
-	45%,
-	75% {
-		transform: translateX(-8px);
-	}
-}
-
-@keyframes gata-separar-derecha {
-	0%,
-	30%,
-	82%,
-	100% {
-		transform: translateX(0);
-	}
-	45%,
-	75% {
-		transform: translateX(8px);
 	}
 }
 
@@ -1055,72 +1253,6 @@
 	}
 }
 
-@keyframes gata-mirar-accesorio {
-	0%,
-	100% {
-		transform: rotate(0deg);
-	}
-	20%,
-	80% {
-		transform: rotate(14deg);
-	}
-}
-
-@keyframes gata-extender-pata {
-	0%,
-	100% {
-		transform: translateX(0);
-	}
-	20%,
-	80% {
-		transform: translateX(10px);
-	}
-}
-
-@keyframes gata-sacudir {
-	0%,
-	100% {
-		transform: rotate(0deg);
-	}
-	12%,
-	48% {
-		transform: rotate(-6deg);
-	}
-	30%,
-	66% {
-		transform: rotate(6deg);
-	}
-	84% {
-		transform: rotate(-3deg);
-	}
-}
-
-@keyframes gata-revolcarse {
-	0%,
-	100% {
-		transform: rotate(0deg);
-	}
-	12.5%,
-	62.5% {
-		transform: rotate(14deg);
-	}
-	37.5%,
-	87.5% {
-		transform: rotate(-14deg);
-	}
-}
-
-@keyframes gata-entrecerrar {
-	0%,
-	100% {
-		transform: scaleY(1);
-	}
-	25%,
-	75% {
-		transform: scaleY(0.4);
-	}
-}
-
 @keyframes gata-abrir-ojos {
 	0%,
 	15% {
@@ -1309,21 +1441,26 @@
 
 @keyframes gata-sacudirse-cuerpo {
 	0%,
+	12%,
+	88%,
 	100% {
-		transform: rotate(0deg);
-	}
-	10%,
-	30%,
-	50%,
-	70%,
-	90% {
-		transform: rotate(-4deg);
+		transform: rotate(0);
 	}
 	20%,
-	40%,
-	60%,
-	80% {
+	36%,
+	52% {
+		transform: rotate(6deg);
+	}
+	28%,
+	44%,
+	60% {
+		transform: rotate(-6deg);
+	}
+	68% {
 		transform: rotate(4deg);
+	}
+	78% {
+		transform: rotate(-2deg);
 	}
 }
 
@@ -1361,25 +1498,16 @@
 @keyframes gata-mirar-arriba-cabeza {
 	0%,
 	100% {
-		transform: translateY(0);
+		transform: translateY(0) rotate(0);
 	}
-	25%,
-	70% {
-		transform: translateY(-3px);
+	25% {
+		transform: translateY(-1px) rotate(-5deg);
 	}
-}
-
-@keyframes gata-agacharse {
-	0%,
-	100% {
-		transform: scaleY(1);
-	}
-	25%,
 	50% {
-		transform: scaleY(0.72);
+		transform: translateY(-1px) rotate(5deg);
 	}
-	70% {
-		transform: scaleY(0.9);
+	75% {
+		transform: translateY(-1px) rotate(0);
 	}
 }
 
@@ -1647,79 +1775,6 @@
 	}
 }
 
-@keyframes gata-perseguir-cola {
-	0%,
-	6% {
-		transform: translateY(0) scale(1, 1);
-	}
-	10% {
-		transform: translateY(0) scale(1.05, 0.93);
-	}
-	16% {
-		transform: translateY(-6px) scale(-1, 1);
-	}
-	22%,
-	28% {
-		transform: translateY(0) scale(-1, 1);
-	}
-	32% {
-		transform: translateY(0) scale(-1.05, 0.93);
-	}
-	38% {
-		transform: translateY(-6px) scale(1, 1);
-	}
-	44%,
-	50% {
-		transform: translateY(0) scale(1, 1);
-	}
-	54% {
-		transform: translateY(0) scale(1.05, 0.93);
-	}
-	60% {
-		transform: translateY(-6px) scale(-1, 1);
-	}
-	66%,
-	72% {
-		transform: translateY(0) scale(-1, 1);
-	}
-	76% {
-		transform: translateY(0) scale(-1.05, 0.93);
-	}
-	82% {
-		transform: translateY(-6px) scale(1, 1);
-	}
-	88%,
-	100% {
-		transform: translateY(0) scale(1, 1);
-	}
-}
-
-@keyframes gata-perseguir-cola-cola {
-	0%,
-	100% {
-		transform: rotate(0deg);
-	}
-	6.25%,
-	18.75%,
-	31.25%,
-	43.75%,
-	56.25%,
-	68.75%,
-	81.25%,
-	93.75% {
-		transform: rotate(14deg);
-	}
-	12.5%,
-	25%,
-	37.5%,
-	50%,
-	62.5%,
-	75%,
-	87.5% {
-		transform: rotate(-14deg);
-	}
-}
-
 @keyframes gata-mariposa {
 	0%,
 	100% {
@@ -1813,61 +1868,6 @@
 	82% {
 		opacity: 0;
 		transform: rotate(0deg);
-	}
-}
-
-@keyframes gata-hacerse-bolita-cabeza {
-	0%,
-	100% {
-		transform: translateY(0);
-	}
-	25%,
-	75% {
-		transform: translateY(14px);
-	}
-}
-
-@keyframes gata-hacerse-bolita-cuerpo {
-	0%,
-	100% {
-		transform: scale(1, 1);
-	}
-	25%,
-	75% {
-		transform: scale(0.9, 0.82);
-	}
-}
-
-@keyframes gata-hacerse-bolita-cola {
-	0%,
-	100% {
-		transform: rotate(0deg);
-	}
-	25%,
-	75% {
-		transform: rotate(115deg);
-	}
-}
-
-@keyframes gata-comer-galleta-pata-izquierda {
-	0%,
-	100% {
-		transform: translate(0, 0);
-	}
-	15%,
-	85% {
-		transform: translate(-10px, -24px);
-	}
-}
-
-@keyframes gata-comer-galleta-pata-derecha {
-	0%,
-	100% {
-		transform: translate(0, 0);
-	}
-	15%,
-	85% {
-		transform: translate(10px, -24px);
 	}
 }
 
@@ -2239,5 +2239,1949 @@
 	31%,
 	93% {
 		opacity: 1;
+	}
+}
+
+@keyframes gata-estirarse-cabeza {
+	0%,
+	100% {
+		transform: translateY(0) rotate(0);
+	}
+	10% {
+		transform: translateY(-3px) rotate(0);
+	}
+	32% {
+		transform: translateY(21px) rotate(-3deg);
+	}
+	60% {
+		transform: translateY(22px) rotate(3deg);
+	}
+	80% {
+		transform: translateY(-4px) rotate(0);
+	}
+}
+
+@keyframes gata-estirarse-cuerpo {
+	0%,
+	100% {
+		transform: scale(1, 1);
+	}
+	10% {
+		transform: scale(0.97, 1.05);
+	}
+	32%,
+	60% {
+		transform: scale(1.06, 1.42);
+	}
+	80% {
+		transform: scale(0.95, 1.08);
+	}
+}
+
+@keyframes gata-estirarse-pata-izquierda {
+	0%,
+	12%,
+	78%,
+	100% {
+		transform: translate(0, 0) scaleX(1);
+	}
+	32% {
+		transform: translate(-8px, 2px) scaleX(1.2);
+	}
+	60% {
+		transform: translate(-11px, 2px) scaleX(1.3);
+	}
+}
+
+@keyframes gata-estirarse-pata-derecha {
+	0%,
+	12%,
+	78%,
+	100% {
+		transform: translate(0, 0) scaleX(1);
+	}
+	32% {
+		transform: translate(8px, 2px) scaleX(1.2);
+	}
+	60% {
+		transform: translate(11px, 2px) scaleX(1.3);
+	}
+}
+
+@keyframes gata-revolcarse-entera {
+	0%,
+	100% {
+		transform: translate(0, 0) rotate(0);
+	}
+	8% {
+		transform: translate(2px, 0) rotate(-8deg);
+	}
+	24% {
+		transform: translate(-17px, 8px) rotate(80deg);
+	}
+	38% {
+		transform: translate(-19px, 6px) rotate(98deg);
+	}
+	52% {
+		transform: translate(-16px, 8px) rotate(76deg);
+	}
+	66% {
+		transform: translate(-19px, 6px) rotate(96deg);
+	}
+	76% {
+		transform: translate(-16px, 8px) rotate(78deg);
+	}
+	92% {
+		transform: translate(0, 0) rotate(-6deg);
+	}
+}
+
+@keyframes gata-revolcarse-cola {
+	0%,
+	100% {
+		transform: rotate(0);
+	}
+	30% {
+		transform: rotate(-20deg);
+	}
+	45% {
+		transform: rotate(14deg);
+	}
+	60% {
+		transform: rotate(-18deg);
+	}
+	75% {
+		transform: rotate(10deg);
+	}
+}
+
+@keyframes gata-revolcarse-pata-izquierda {
+	0%,
+	16%,
+	84%,
+	100% {
+		transform: translate(0, 0);
+	}
+	30%,
+	58% {
+		transform: translate(-4px, -5px);
+	}
+	44%,
+	72% {
+		transform: translate(1px, 2px);
+	}
+}
+
+@keyframes gata-revolcarse-pata-derecha {
+	0%,
+	16%,
+	84%,
+	100% {
+		transform: translate(0, 0);
+	}
+	30%,
+	58% {
+		transform: translate(1px, 2px);
+	}
+	44%,
+	72% {
+		transform: translate(4px, -5px);
+	}
+}
+
+@keyframes gata-revolcarse-cabeza {
+	0%,
+	100% {
+		transform: rotate(0);
+	}
+	24% {
+		transform: rotate(-10deg);
+	}
+	38% {
+		transform: rotate(8deg);
+	}
+	52% {
+		transform: rotate(-10deg);
+	}
+	66% {
+		transform: rotate(8deg);
+	}
+	80% {
+		transform: rotate(-6deg);
+	}
+}
+
+@keyframes gata-revolcarse-objeto {
+	0%,
+	14%,
+	100% {
+		transform: translateX(0) rotate(0);
+	}
+	24%,
+	76% {
+		transform: translateX(10px) rotate(16deg);
+	}
+}
+
+@keyframes gata-revolcarse-ojos {
+	0%,
+	10%,
+	92%,
+	100% {
+		opacity: 1;
+	}
+	15%,
+	87% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-revolcarse-ojos-felices {
+	0%,
+	10%,
+	92%,
+	100% {
+		opacity: 0;
+	}
+	15%,
+	87% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-agacharse-entera {
+	0%,
+	28%,
+	62%,
+	100% {
+		transform: translateX(0);
+	}
+	34%,
+	48% {
+		transform: translateX(-2.5px);
+	}
+	41%,
+	55% {
+		transform: translateX(2.5px);
+	}
+}
+
+@keyframes gata-agacharse-cabeza {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	25%,
+	58% {
+		transform: translateY(19px);
+	}
+	76% {
+		transform: translateY(-5px);
+	}
+	88% {
+		transform: translateY(1px);
+	}
+}
+
+@keyframes gata-agacharse-cuerpo {
+	0%,
+	100% {
+		transform: scale(1, 1);
+	}
+	25%,
+	58% {
+		transform: scale(1.18, 0.66);
+	}
+	76% {
+		transform: scale(0.96, 1.07);
+	}
+}
+
+@keyframes gata-agacharse-oreja-izquierda {
+	0%,
+	70%,
+	100% {
+		transform: rotate(0);
+	}
+	25%,
+	58% {
+		transform: rotate(-22deg);
+	}
+}
+
+@keyframes gata-agacharse-oreja-derecha {
+	0%,
+	70%,
+	100% {
+		transform: rotate(0);
+	}
+	25%,
+	58% {
+		transform: rotate(22deg);
+	}
+}
+
+@keyframes gata-agacharse-cola {
+	0%,
+	100% {
+		transform: rotate(0);
+	}
+	25%,
+	41%,
+	55% {
+		transform: rotate(-14deg);
+	}
+	34%,
+	48% {
+		transform: rotate(12deg);
+	}
+	76% {
+		transform: rotate(8deg);
+	}
+}
+
+@keyframes gata-bolita-cabeza {
+	0%,
+	100% {
+		transform: translate(0, 0) rotate(0);
+	}
+	25%,
+	78% {
+		transform: translate(0, 24px) rotate(6deg);
+	}
+	50% {
+		transform: translate(0, 23px) rotate(6deg);
+	}
+}
+
+@keyframes gata-bolita-cuerpo {
+	0%,
+	100% {
+		transform: scale(1, 1);
+	}
+	25%,
+	78% {
+		transform: scale(1.28, 0.62);
+	}
+	50% {
+		transform: scale(1.3, 0.65);
+	}
+}
+
+@keyframes gata-bolita-cola {
+	0%,
+	100% {
+		transform: rotate(0);
+		opacity: 1;
+	}
+	18%,
+	84% {
+		transform: rotate(-40deg);
+		opacity: 1;
+	}
+	24%,
+	79% {
+		transform: rotate(-52deg);
+		opacity: 0;
+	}
+}
+
+@keyframes gata-bolita-cola-enroscada {
+	0%,
+	16%,
+	87%,
+	100% {
+		opacity: 0;
+		transform: rotate(14deg);
+	}
+	25%,
+	78% {
+		opacity: 1;
+		transform: rotate(0);
+	}
+}
+
+@keyframes gata-bolita-pata-izquierda {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	25%,
+	78% {
+		transform: translate(-3px, 1px);
+	}
+}
+
+@keyframes gata-bolita-pata-derecha {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	25%,
+	78% {
+		transform: translate(5px, 1px);
+	}
+}
+
+@keyframes gata-sacudirse-cabeza {
+	0%,
+	72%,
+	100% {
+		transform: rotate(0);
+	}
+	8%,
+	24%,
+	40% {
+		transform: rotate(-15deg);
+	}
+	16%,
+	32%,
+	48% {
+		transform: rotate(15deg);
+	}
+	56% {
+		transform: rotate(-8deg);
+	}
+	64% {
+		transform: rotate(4deg);
+	}
+}
+
+@keyframes gata-sacudirse-cascabel {
+	0%,
+	8%,
+	92%,
+	100% {
+		transform: rotate(0);
+	}
+	16%,
+	32%,
+	48%,
+	64% {
+		transform: rotate(34deg);
+	}
+	24%,
+	40%,
+	56%,
+	72% {
+		transform: rotate(-34deg);
+	}
+	82% {
+		transform: rotate(14deg);
+	}
+}
+
+@keyframes gata-sacudirse-cola {
+	0%,
+	30%,
+	100% {
+		transform: rotate(0);
+	}
+	42%,
+	58%,
+	74% {
+		transform: rotate(16deg);
+	}
+	50%,
+	66%,
+	82% {
+		transform: rotate(-14deg);
+	}
+	92% {
+		transform: rotate(6deg);
+	}
+}
+
+@keyframes gata-mirar-arriba-cara {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	25%,
+	75% {
+		transform: translateY(-6px);
+	}
+}
+
+@keyframes gata-mirar-arriba-orejas {
+	0%,
+	100% {
+		transform: translateY(0) scaleY(1);
+	}
+	25%,
+	75% {
+		transform: translateY(2.5px) scaleY(0.86);
+	}
+}
+
+@keyframes gata-accesorio-cabeza {
+	0%,
+	100% {
+		transform: translate(0, 0) rotate(0);
+	}
+	20%,
+	75% {
+		transform: translate(5px, 3px) rotate(15deg);
+	}
+}
+
+@keyframes gata-accesorio-pata {
+	0%,
+	88%,
+	100% {
+		transform: translate(0, 0);
+	}
+	22% {
+		transform: translate(17px, -9px);
+	}
+	30% {
+		transform: translate(17px, -9px);
+	}
+	42% {
+		transform: translate(8px, -5px);
+	}
+	56% {
+		transform: translate(18px, -9px);
+	}
+	64% {
+		transform: translate(18px, -9px);
+	}
+}
+
+@keyframes gata-accesorio-objeto {
+	0%,
+	20%,
+	100% {
+		transform: translateX(0) rotate(0);
+	}
+	27% {
+		transform: translateX(3px) rotate(9deg);
+	}
+	36% {
+		transform: translateX(1px) rotate(-5deg);
+	}
+	44%,
+	53% {
+		transform: translateX(0) rotate(0);
+	}
+	61% {
+		transform: translateX(4px) rotate(11deg);
+	}
+	72% {
+		transform: translateX(1px) rotate(-6deg);
+	}
+	84% {
+		transform: translateX(0) rotate(3deg);
+	}
+}
+
+@keyframes gata-galleta-pata-izquierda {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	12% {
+		transform: translate(-3px, -26px) scale(0.9);
+	}
+	45% {
+		transform: translate(-1px, -26px) scale(0.9);
+	}
+	78%,
+	86% {
+		transform: translate(1px, -26px) scale(0.9);
+	}
+}
+
+@keyframes gata-galleta-pata-derecha {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	12% {
+		transform: translate(3px, -26px) scale(0.9);
+	}
+	45% {
+		transform: translate(1px, -26px) scale(0.9);
+	}
+	78%,
+	86% {
+		transform: translate(-1px, -26px) scale(0.9);
+	}
+}
+
+@keyframes gata-acostarse {
+	0%,
+	42%,
+	100% {
+		transform: translateX(0);
+	}
+	52%,
+	76% {
+		transform: translateX(-2px);
+	}
+	64%,
+	88% {
+		transform: translateX(2px);
+	}
+}
+
+@keyframes gata-adormecerse-cabeza {
+	0%,
+	100% {
+		transform: translateY(0) rotate(0);
+	}
+	34% {
+		transform: translateY(6px) rotate(9deg);
+	}
+	42% {
+		transform: translateY(-3px) rotate(-3deg);
+	}
+	52% {
+		transform: translateY(-2px) rotate(-2deg);
+	}
+	84% {
+		transform: translateY(7px) rotate(10deg);
+	}
+}
+
+@keyframes gata-adormecerse-ojos {
+	0%,
+	18%,
+	44%,
+	58%,
+	100% {
+		opacity: 1;
+	}
+	28%,
+	38%,
+	72%,
+	90% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-adormecerse-parpados {
+	0%,
+	18%,
+	44%,
+	58%,
+	100% {
+		opacity: 0;
+	}
+	28%,
+	38%,
+	72%,
+	90% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-dormirse-cuerpo {
+	0%,
+	100% {
+		transform: scaleY(1);
+	}
+	30% {
+		transform: scaleY(1.14);
+	}
+	60% {
+		transform: scaleY(0.97);
+	}
+}
+
+@keyframes gata-dormirse-cabeza {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	30% {
+		transform: translateY(-3px);
+	}
+	60% {
+		transform: translateY(1px);
+	}
+}
+
+@keyframes gata-dormirse-ojos {
+	0%,
+	20% {
+		opacity: 1;
+	}
+	50%,
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes gata-dormirse-parpados {
+	0%,
+	20% {
+		opacity: 0;
+	}
+	50%,
+	100% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-dormirse-zetas {
+	0%,
+	48% {
+		opacity: 0;
+	}
+	55%,
+	100% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-girar-cara {
+	0.000% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	3.125% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	6.250% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	9.375% {
+		opacity: 1;
+		transform: translateX(0.21px) scaleX(1);
+	}
+	12.500% {
+		opacity: 1;
+		transform: translateX(2.2px) scaleX(0.994);
+	}
+	15.625% {
+		opacity: 1;
+		transform: translateX(6.24px) scaleX(0.955);
+	}
+	18.750% {
+		opacity: 1;
+		transform: translateX(11.85px) scaleX(0.826);
+	}
+	21.875% {
+		opacity: 1;
+		transform: translateX(17.66px) scaleX(0.541);
+	}
+	25.000% {
+		opacity: 1;
+		transform: translateX(20.95px) scaleX(0.071);
+	}
+	28.125% {
+		opacity: 0;
+		transform: translateX(21px) scaleX(0.04);
+	}
+	31.250% {
+		opacity: 0;
+		transform: translateX(21px) scaleX(0.04);
+	}
+	34.375% {
+		opacity: 0;
+		transform: translateX(-21px) scaleX(0.04);
+	}
+	37.500% {
+		opacity: 0;
+		transform: translateX(-21px) scaleX(0.04);
+	}
+	40.625% {
+		opacity: 0;
+		transform: translateX(-21px) scaleX(0.04);
+	}
+	43.750% {
+		opacity: 1;
+		transform: translateX(-19.56px) scaleX(0.364);
+	}
+	46.875% {
+		opacity: 1;
+		transform: translateX(-11.85px) scaleX(0.826);
+	}
+	50.000% {
+		opacity: 1;
+		transform: translateX(-0px) scaleX(1);
+	}
+	53.125% {
+		opacity: 1;
+		transform: translateX(11.85px) scaleX(0.826);
+	}
+	56.250% {
+		opacity: 1;
+		transform: translateX(19.56px) scaleX(0.364);
+	}
+	59.375% {
+		opacity: 0;
+		transform: translateX(21px) scaleX(0.04);
+	}
+	62.500% {
+		opacity: 0;
+		transform: translateX(21px) scaleX(0.04);
+	}
+	65.625% {
+		opacity: 0;
+		transform: translateX(21px) scaleX(0.04);
+	}
+	68.750% {
+		opacity: 0;
+		transform: translateX(-21px) scaleX(0.04);
+	}
+	71.875% {
+		opacity: 0;
+		transform: translateX(-21px) scaleX(0.04);
+	}
+	75.000% {
+		opacity: 1;
+		transform: translateX(-20.95px) scaleX(0.071);
+	}
+	78.125% {
+		opacity: 1;
+		transform: translateX(-17.66px) scaleX(0.541);
+	}
+	81.250% {
+		opacity: 1;
+		transform: translateX(-11.85px) scaleX(0.826);
+	}
+	84.375% {
+		opacity: 1;
+		transform: translateX(-6.24px) scaleX(0.955);
+	}
+	87.500% {
+		opacity: 1;
+		transform: translateX(-2.2px) scaleX(0.994);
+	}
+	90.625% {
+		opacity: 1;
+		transform: translateX(-0.21px) scaleX(1);
+	}
+	93.750% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	96.875% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	100.000% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+}
+
+@keyframes gata-girar-panza {
+	0.000% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	3.125% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	6.250% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	9.375% {
+		opacity: 1;
+		transform: translateX(0.18px) scaleX(1);
+	}
+	12.500% {
+		opacity: 1;
+		transform: translateX(1.89px) scaleX(0.994);
+	}
+	15.625% {
+		opacity: 1;
+		transform: translateX(5.35px) scaleX(0.955);
+	}
+	18.750% {
+		opacity: 1;
+		transform: translateX(10.16px) scaleX(0.826);
+	}
+	21.875% {
+		opacity: 1;
+		transform: translateX(15.14px) scaleX(0.541);
+	}
+	25.000% {
+		opacity: 1;
+		transform: translateX(17.95px) scaleX(0.071);
+	}
+	28.125% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	31.250% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	34.375% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	37.500% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	40.625% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	43.750% {
+		opacity: 1;
+		transform: translateX(-16.77px) scaleX(0.364);
+	}
+	46.875% {
+		opacity: 1;
+		transform: translateX(-10.15px) scaleX(0.826);
+	}
+	50.000% {
+		opacity: 1;
+		transform: translateX(-0px) scaleX(1);
+	}
+	53.125% {
+		opacity: 1;
+		transform: translateX(10.15px) scaleX(0.826);
+	}
+	56.250% {
+		opacity: 1;
+		transform: translateX(16.77px) scaleX(0.364);
+	}
+	59.375% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	62.500% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	65.625% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	68.750% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	71.875% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	75.000% {
+		opacity: 1;
+		transform: translateX(-17.95px) scaleX(0.071);
+	}
+	78.125% {
+		opacity: 1;
+		transform: translateX(-15.14px) scaleX(0.541);
+	}
+	81.250% {
+		opacity: 1;
+		transform: translateX(-10.16px) scaleX(0.826);
+	}
+	84.375% {
+		opacity: 1;
+		transform: translateX(-5.35px) scaleX(0.955);
+	}
+	87.500% {
+		opacity: 1;
+		transform: translateX(-1.89px) scaleX(0.994);
+	}
+	90.625% {
+		opacity: 1;
+		transform: translateX(-0.18px) scaleX(1);
+	}
+	93.750% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	96.875% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	100.000% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+}
+
+@keyframes gata-girar-lomo {
+	0.000% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	3.125% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	6.250% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	9.375% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	12.500% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	15.625% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	18.750% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	21.875% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	25.000% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	28.125% {
+		opacity: 1;
+		transform: translateX(-15.65px) scaleX(0.494);
+	}
+	31.250% {
+		opacity: 1;
+		transform: translateX(-7.9px) scaleX(0.898);
+	}
+	34.375% {
+		opacity: 1;
+		transform: translateX(2.6px) scaleX(0.99);
+	}
+	37.500% {
+		opacity: 1;
+		transform: translateX(12.19px) scaleX(0.736);
+	}
+	40.625% {
+		opacity: 1;
+		transform: translateX(17.54px) scaleX(0.225);
+	}
+	43.750% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	46.875% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	50.000% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	53.125% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	56.250% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	59.375% {
+		opacity: 1;
+		transform: translateX(-17.54px) scaleX(0.225);
+	}
+	62.500% {
+		opacity: 1;
+		transform: translateX(-12.19px) scaleX(0.736);
+	}
+	65.625% {
+		opacity: 1;
+		transform: translateX(-2.6px) scaleX(0.99);
+	}
+	68.750% {
+		opacity: 1;
+		transform: translateX(7.9px) scaleX(0.898);
+	}
+	71.875% {
+		opacity: 1;
+		transform: translateX(15.65px) scaleX(0.494);
+	}
+	75.000% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	78.125% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	81.250% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	84.375% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	87.500% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	90.625% {
+		opacity: 0;
+		transform: translateX(18px) scaleX(0.04);
+	}
+	93.750% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	96.875% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+	100.000% {
+		opacity: 0;
+		transform: translateX(-18px) scaleX(0.04);
+	}
+}
+
+@keyframes gata-girar-cascabel {
+	0.000% {
+		opacity: 1;
+		transform: translate(0px, -0px) scaleX(1);
+	}
+	3.125% {
+		opacity: 1;
+		transform: translate(0px, -0px) scaleX(1);
+	}
+	6.250% {
+		opacity: 1;
+		transform: translate(0px, -0px) scaleX(1);
+	}
+	9.375% {
+		opacity: 1;
+		transform: translate(0.11px, -0px) scaleX(1);
+	}
+	12.500% {
+		opacity: 1;
+		transform: translate(1.15px, -0.03px) scaleX(0.996);
+	}
+	15.625% {
+		opacity: 1;
+		transform: translate(3.27px, -0.23px) scaleX(0.968);
+	}
+	18.750% {
+		opacity: 1;
+		transform: translate(6.21px, -0.87px) scaleX(0.878);
+	}
+	21.875% {
+		opacity: 1;
+		transform: translate(9.25px, -2.29px) scaleX(0.679);
+	}
+	25.000% {
+		opacity: 1;
+		transform: translate(10.97px, -4.64px) scaleX(0.35);
+	}
+	28.125% {
+		opacity: 0;
+		transform: translate(11px, -5px) scaleX(0.3);
+	}
+	31.250% {
+		opacity: 0;
+		transform: translate(11px, -5px) scaleX(0.3);
+	}
+	34.375% {
+		opacity: 0;
+		transform: translate(-11px, -5px) scaleX(0.3);
+	}
+	37.500% {
+		opacity: 0;
+		transform: translate(-11px, -5px) scaleX(0.3);
+	}
+	40.625% {
+		opacity: 0;
+		transform: translate(-11px, -5px) scaleX(0.3);
+	}
+	43.750% {
+		opacity: 1;
+		transform: translate(-10.25px, -3.18px) scaleX(0.554);
+	}
+	46.875% {
+		opacity: 1;
+		transform: translate(-6.21px, -0.87px) scaleX(0.878);
+	}
+	50.000% {
+		opacity: 1;
+		transform: translate(-0px, -0px) scaleX(1);
+	}
+	53.125% {
+		opacity: 1;
+		transform: translate(6.21px, -0.87px) scaleX(0.878);
+	}
+	56.250% {
+		opacity: 1;
+		transform: translate(10.25px, -3.18px) scaleX(0.554);
+	}
+	59.375% {
+		opacity: 0;
+		transform: translate(11px, -5px) scaleX(0.3);
+	}
+	62.500% {
+		opacity: 0;
+		transform: translate(11px, -5px) scaleX(0.3);
+	}
+	65.625% {
+		opacity: 0;
+		transform: translate(11px, -5px) scaleX(0.3);
+	}
+	68.750% {
+		opacity: 0;
+		transform: translate(-11px, -5px) scaleX(0.3);
+	}
+	71.875% {
+		opacity: 0;
+		transform: translate(-11px, -5px) scaleX(0.3);
+	}
+	75.000% {
+		opacity: 1;
+		transform: translate(-10.97px, -4.64px) scaleX(0.35);
+	}
+	78.125% {
+		opacity: 1;
+		transform: translate(-9.25px, -2.29px) scaleX(0.679);
+	}
+	81.250% {
+		opacity: 1;
+		transform: translate(-6.21px, -0.87px) scaleX(0.878);
+	}
+	84.375% {
+		opacity: 1;
+		transform: translate(-3.27px, -0.23px) scaleX(0.968);
+	}
+	87.500% {
+		opacity: 1;
+		transform: translate(-1.15px, -0.03px) scaleX(0.996);
+	}
+	90.625% {
+		opacity: 1;
+		transform: translate(-0.11px, -0px) scaleX(1);
+	}
+	93.750% {
+		opacity: 1;
+		transform: translate(0px, -0px) scaleX(1);
+	}
+	96.875% {
+		opacity: 1;
+		transform: translate(0px, -0px) scaleX(1);
+	}
+	100.000% {
+		opacity: 1;
+		transform: translate(0px, -0px) scaleX(1);
+	}
+}
+
+@keyframes gata-girar-bigotes {
+	0.000% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	3.125% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	6.250% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	9.375% {
+		opacity: 1;
+		transform: translateX(0.1px) scaleX(1);
+	}
+	12.500% {
+		opacity: 1;
+		transform: translateX(1.05px) scaleX(0.996);
+	}
+	15.625% {
+		opacity: 1;
+		transform: translateX(2.97px) scaleX(0.968);
+	}
+	18.750% {
+		opacity: 1;
+		transform: translateX(5.64px) scaleX(0.878);
+	}
+	21.875% {
+		opacity: 0.87;
+		transform: translateX(8.41px) scaleX(0.679);
+	}
+	25.000% {
+		opacity: 0.11;
+		transform: translateX(9.97px) scaleX(0.35);
+	}
+	28.125% {
+		opacity: 0;
+		transform: translateX(10px) scaleX(0.3);
+	}
+	31.250% {
+		opacity: 0;
+		transform: translateX(10px) scaleX(0.3);
+	}
+	34.375% {
+		opacity: 0;
+		transform: translateX(-10px) scaleX(0.3);
+	}
+	37.500% {
+		opacity: 0;
+		transform: translateX(-10px) scaleX(0.3);
+	}
+	40.625% {
+		opacity: 0;
+		transform: translateX(-10px) scaleX(0.3);
+	}
+	43.750% {
+		opacity: 0.58;
+		transform: translateX(-9.32px) scaleX(0.554);
+	}
+	46.875% {
+		opacity: 1;
+		transform: translateX(-5.64px) scaleX(0.878);
+	}
+	50.000% {
+		opacity: 1;
+		transform: translateX(-0px) scaleX(1);
+	}
+	53.125% {
+		opacity: 1;
+		transform: translateX(5.64px) scaleX(0.878);
+	}
+	56.250% {
+		opacity: 0.58;
+		transform: translateX(9.32px) scaleX(0.554);
+	}
+	59.375% {
+		opacity: 0;
+		transform: translateX(10px) scaleX(0.3);
+	}
+	62.500% {
+		opacity: 0;
+		transform: translateX(10px) scaleX(0.3);
+	}
+	65.625% {
+		opacity: 0;
+		transform: translateX(10px) scaleX(0.3);
+	}
+	68.750% {
+		opacity: 0;
+		transform: translateX(-10px) scaleX(0.3);
+	}
+	71.875% {
+		opacity: 0;
+		transform: translateX(-10px) scaleX(0.3);
+	}
+	75.000% {
+		opacity: 0.11;
+		transform: translateX(-9.97px) scaleX(0.35);
+	}
+	78.125% {
+		opacity: 0.87;
+		transform: translateX(-8.41px) scaleX(0.679);
+	}
+	81.250% {
+		opacity: 1;
+		transform: translateX(-5.64px) scaleX(0.878);
+	}
+	84.375% {
+		opacity: 1;
+		transform: translateX(-2.97px) scaleX(0.968);
+	}
+	87.500% {
+		opacity: 1;
+		transform: translateX(-1.05px) scaleX(0.996);
+	}
+	90.625% {
+		opacity: 1;
+		transform: translateX(-0.1px) scaleX(1);
+	}
+	93.750% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	96.875% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+	100.000% {
+		opacity: 1;
+		transform: translateX(0px) scaleX(1);
+	}
+}
+
+@keyframes gata-girar-interior {
+	0.000% {
+		opacity: 1;
+	}
+	3.125% {
+		opacity: 1;
+	}
+	6.250% {
+		opacity: 1;
+	}
+	9.375% {
+		opacity: 1;
+	}
+	12.500% {
+		opacity: 1;
+	}
+	15.625% {
+		opacity: 1;
+	}
+	18.750% {
+		opacity: 1;
+	}
+	21.875% {
+		opacity: 1;
+	}
+	25.000% {
+		opacity: 0.18;
+	}
+	28.125% {
+		opacity: 0;
+	}
+	31.250% {
+		opacity: 0;
+	}
+	34.375% {
+		opacity: 0;
+	}
+	37.500% {
+		opacity: 0;
+	}
+	40.625% {
+		opacity: 0;
+	}
+	43.750% {
+		opacity: 0.91;
+	}
+	46.875% {
+		opacity: 1;
+	}
+	50.000% {
+		opacity: 1;
+	}
+	53.125% {
+		opacity: 1;
+	}
+	56.250% {
+		opacity: 0.91;
+	}
+	59.375% {
+		opacity: 0;
+	}
+	62.500% {
+		opacity: 0;
+	}
+	65.625% {
+		opacity: 0;
+	}
+	68.750% {
+		opacity: 0;
+	}
+	71.875% {
+		opacity: 0;
+	}
+	75.000% {
+		opacity: 0.18;
+	}
+	78.125% {
+		opacity: 1;
+	}
+	81.250% {
+		opacity: 1;
+	}
+	84.375% {
+		opacity: 1;
+	}
+	87.500% {
+		opacity: 1;
+	}
+	90.625% {
+		opacity: 1;
+	}
+	93.750% {
+		opacity: 1;
+	}
+	96.875% {
+		opacity: 1;
+	}
+	100.000% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-girar-cola {
+	0.000% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	3.125% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	6.250% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	9.375% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	12.500% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	15.625% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	18.750% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	21.875% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	25.000% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	28.125% {
+		transform: translateX(2.35px) rotate(5.9deg);
+	}
+	31.250% {
+		transform: translateX(10.1px) rotate(25.2deg);
+	}
+	34.375% {
+		transform: translateX(20.6px) rotate(51.5deg);
+	}
+	37.500% {
+		transform: translateX(30.19px) rotate(75.5deg);
+	}
+	40.625% {
+		transform: translateX(35.54px) rotate(88.8deg);
+	}
+	43.750% {
+		transform: translateX(34.77px) rotate(86.9deg);
+	}
+	46.875% {
+		transform: translateX(28.15px) rotate(70.4deg);
+	}
+	50.000% {
+		transform: translateX(18px) rotate(45deg);
+	}
+	53.125% {
+		transform: translateX(7.85px) rotate(19.6deg);
+	}
+	56.250% {
+		transform: translateX(1.23px) rotate(3.1deg);
+	}
+	59.375% {
+		transform: translateX(0.46px) rotate(1.2deg);
+	}
+	62.500% {
+		transform: translateX(5.81px) rotate(14.5deg);
+	}
+	65.625% {
+		transform: translateX(15.4px) rotate(38.5deg);
+	}
+	68.750% {
+		transform: translateX(25.9px) rotate(64.8deg);
+	}
+	71.875% {
+		transform: translateX(33.65px) rotate(84.1deg);
+	}
+	75.000% {
+		transform: translateX(35.82px) rotate(89.5deg);
+	}
+	78.125% {
+		transform: translateX(25.46px) rotate(63.6deg);
+	}
+	81.250% {
+		transform: translateX(11.47px) rotate(28.7deg);
+	}
+	84.375% {
+		transform: translateX(3.18px) rotate(7.9deg);
+	}
+	87.500% {
+		transform: translateX(0.4px) rotate(1deg);
+	}
+	90.625% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	93.750% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	96.875% {
+		transform: translateX(0px) rotate(0deg);
+	}
+	100.000% {
+		transform: translateX(0px) rotate(0deg);
+	}
+}
+
+@keyframes gata-girar-cuerpo {
+	0.000% {
+		transform: translateY(0) rotate(0deg);
+	}
+	3.125% {
+		transform: translateY(0) rotate(0deg);
+	}
+	6.250% {
+		transform: translateY(0) rotate(0deg);
+	}
+	9.375% {
+		transform: translateY(-0.04px) rotate(0.02deg);
+	}
+	12.500% {
+		transform: translateY(-0.47px) rotate(0.26deg);
+	}
+	15.625% {
+		transform: translateY(-1.34px) rotate(0.75deg);
+	}
+	18.750% {
+		transform: translateY(-2.54px) rotate(1.48deg);
+	}
+	21.875% {
+		transform: translateY(-3.78px) rotate(2.39deg);
+	}
+	25.000% {
+		transform: translateY(-4.49px) rotate(3.41deg);
+	}
+	28.125% {
+		transform: translateY(-3.91px) rotate(4.32deg);
+	}
+	31.250% {
+		transform: translateY(-1.98px) rotate(4.87deg);
+	}
+	34.375% {
+		transform: translateY(-0.65px) rotate(4.99deg);
+	}
+	37.500% {
+		transform: translateY(-3.05px) rotate(4.66deg);
+	}
+	40.625% {
+		transform: translateY(-4.38px) rotate(3.91deg);
+	}
+	43.750% {
+		transform: translateY(-4.19px) rotate(2.82deg);
+	}
+	46.875% {
+		transform: translateY(-2.54px) rotate(1.48deg);
+	}
+	50.000% {
+		transform: translateY(-0px) rotate(0deg);
+	}
+	53.125% {
+		transform: translateY(-2.54px) rotate(-1.48deg);
+	}
+	56.250% {
+		transform: translateY(-4.19px) rotate(-2.82deg);
+	}
+	59.375% {
+		transform: translateY(-4.38px) rotate(-3.91deg);
+	}
+	62.500% {
+		transform: translateY(-3.05px) rotate(-4.66deg);
+	}
+	65.625% {
+		transform: translateY(-0.65px) rotate(-4.99deg);
+	}
+	68.750% {
+		transform: translateY(-1.98px) rotate(-4.87deg);
+	}
+	71.875% {
+		transform: translateY(-3.91px) rotate(-4.32deg);
+	}
+	75.000% {
+		transform: translateY(-4.49px) rotate(-3.41deg);
+	}
+	78.125% {
+		transform: translateY(-3.78px) rotate(-2.39deg);
+	}
+	81.250% {
+		transform: translateY(-2.54px) rotate(-1.48deg);
+	}
+	84.375% {
+		transform: translateY(-1.34px) rotate(-0.75deg);
+	}
+	87.500% {
+		transform: translateY(-0.47px) rotate(-0.26deg);
+	}
+	90.625% {
+		transform: translateY(-0.04px) rotate(-0.02deg);
+	}
+	93.750% {
+		transform: translateY(0) rotate(0deg);
+	}
+	96.875% {
+		transform: translateY(0) rotate(0deg);
+	}
+	100.000% {
+		transform: translateY(0) rotate(0deg);
+	}
+}
+
+@keyframes gata-girar-pata-izquierda {
+	0.000% {
+		transform: translate(-0px, 0px);
+	}
+	3.125% {
+		transform: translate(-0px, 0px);
+	}
+	6.250% {
+		transform: translate(-0px, 0px);
+	}
+	9.375% {
+		transform: translate(-0.05px, -0.03px);
+	}
+	12.500% {
+		transform: translate(-0.52px, -0.31px);
+	}
+	15.625% {
+		transform: translate(-1.49px, -0.89px);
+	}
+	18.750% {
+		transform: translate(-2.82px, -1.69px);
+	}
+	21.875% {
+		transform: translate(-4.2px, -2.52px);
+	}
+	25.000% {
+		transform: translate(-4.99px, -2.99px);
+	}
+	28.125% {
+		transform: translate(-4.35px, -2.61px);
+	}
+	31.250% {
+		transform: translate(-2.2px, -1.32px);
+	}
+	34.375% {
+		transform: translate(0.72px, 0px);
+	}
+	37.500% {
+		transform: translate(3.39px, 0px);
+	}
+	40.625% {
+		transform: translate(4.87px, 0px);
+	}
+	43.750% {
+		transform: translate(4.66px, 0px);
+	}
+	46.875% {
+		transform: translate(2.82px, 0px);
+	}
+	50.000% {
+		transform: translate(0px, 0px);
+	}
+	53.125% {
+		transform: translate(-2.82px, -1.69px);
+	}
+	56.250% {
+		transform: translate(-4.66px, -2.79px);
+	}
+	59.375% {
+		transform: translate(-4.87px, -2.92px);
+	}
+	62.500% {
+		transform: translate(-3.39px, -2.03px);
+	}
+	65.625% {
+		transform: translate(-0.72px, -0.43px);
+	}
+	68.750% {
+		transform: translate(2.2px, 0px);
+	}
+	71.875% {
+		transform: translate(4.35px, 0px);
+	}
+	75.000% {
+		transform: translate(4.99px, 0px);
+	}
+	78.125% {
+		transform: translate(4.2px, 0px);
+	}
+	81.250% {
+		transform: translate(2.82px, 0px);
+	}
+	84.375% {
+		transform: translate(1.49px, 0px);
+	}
+	87.500% {
+		transform: translate(0.52px, 0px);
+	}
+	90.625% {
+		transform: translate(0.05px, 0px);
+	}
+	93.750% {
+		transform: translate(0px, 0px);
+	}
+	96.875% {
+		transform: translate(0px, 0px);
+	}
+	100.000% {
+		transform: translate(0px, 0px);
+	}
+}
+
+@keyframes gata-girar-pata-derecha {
+	0.000% {
+		transform: translate(0px, 0px);
+	}
+	3.125% {
+		transform: translate(0px, 0px);
+	}
+	6.250% {
+		transform: translate(0px, 0px);
+	}
+	9.375% {
+		transform: translate(0.05px, 0px);
+	}
+	12.500% {
+		transform: translate(0.52px, 0px);
+	}
+	15.625% {
+		transform: translate(1.49px, 0px);
+	}
+	18.750% {
+		transform: translate(2.82px, 0px);
+	}
+	21.875% {
+		transform: translate(4.2px, 0px);
+	}
+	25.000% {
+		transform: translate(4.99px, 0px);
+	}
+	28.125% {
+		transform: translate(4.35px, 0px);
+	}
+	31.250% {
+		transform: translate(2.2px, 0px);
+	}
+	34.375% {
+		transform: translate(-0.72px, -0.43px);
+	}
+	37.500% {
+		transform: translate(-3.39px, -2.03px);
+	}
+	40.625% {
+		transform: translate(-4.87px, -2.92px);
+	}
+	43.750% {
+		transform: translate(-4.66px, -2.79px);
+	}
+	46.875% {
+		transform: translate(-2.82px, -1.69px);
+	}
+	50.000% {
+		transform: translate(-0px, -0px);
+	}
+	53.125% {
+		transform: translate(2.82px, 0px);
+	}
+	56.250% {
+		transform: translate(4.66px, 0px);
+	}
+	59.375% {
+		transform: translate(4.87px, 0px);
+	}
+	62.500% {
+		transform: translate(3.39px, 0px);
+	}
+	65.625% {
+		transform: translate(0.72px, 0px);
+	}
+	68.750% {
+		transform: translate(-2.2px, -1.32px);
+	}
+	71.875% {
+		transform: translate(-4.35px, -2.61px);
+	}
+	75.000% {
+		transform: translate(-4.99px, -2.99px);
+	}
+	78.125% {
+		transform: translate(-4.2px, -2.52px);
+	}
+	81.250% {
+		transform: translate(-2.82px, -1.69px);
+	}
+	84.375% {
+		transform: translate(-1.49px, -0.89px);
+	}
+	87.500% {
+		transform: translate(-0.52px, -0.31px);
+	}
+	90.625% {
+		transform: translate(-0.05px, -0.03px);
+	}
+	93.750% {
+		transform: translate(-0px, -0px);
+	}
+	96.875% {
+		transform: translate(-0px, -0px);
+	}
+	100.000% {
+		transform: translate(-0px, -0px);
+	}
+}
+
+@keyframes gata-girar-cola-atras {
+	0% {
+		opacity: 1;
+	}
+	25.35% {
+		opacity: 1;
+	}
+	25.40% {
+		opacity: 0;
+	}
+	41.80% {
+		opacity: 0;
+	}
+	41.85% {
+		opacity: 1;
+	}
+	58.15% {
+		opacity: 1;
+	}
+	58.20% {
+		opacity: 0;
+	}
+	74.60% {
+		opacity: 0;
+	}
+	74.65% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 1;
+	}
+}
+
+@keyframes gata-girar-cola-delante {
+	0% {
+		opacity: 0;
+	}
+	25.35% {
+		opacity: 0;
+	}
+	25.40% {
+		opacity: 1;
+	}
+	41.80% {
+		opacity: 1;
+	}
+	41.85% {
+		opacity: 0;
+	}
+	58.15% {
+		opacity: 0;
+	}
+	58.20% {
+		opacity: 1;
+	}
+	74.60% {
+		opacity: 1;
+	}
+	74.65% {
+		opacity: 0;
+	}
+	100% {
+		opacity: 0;
 	}
 }

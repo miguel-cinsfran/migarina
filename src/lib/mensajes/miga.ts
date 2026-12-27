@@ -95,7 +95,10 @@ export const TEXTOS_DE_MIGA = {
 		hacerseBolita: ['Miga se hace una bolita.', 'Miga se enrosca con la cola.'],
 		comerGalleta: ['Miga come una galleta.', 'Miga muerde una galleta y deja migas.'],
 		bailar: ['Miga baila.', 'Miga se mece de un lado al otro.'],
-		dormitar: ['Miga duerme y mueve una patita.', 'Miga sueña con galletas.', 'Miga ronca bajito.']
+		dormitar: ['Miga duerme y mueve una patita.', 'Miga sueña con galletas.', 'Miga ronca bajito.'],
+		adormecerse: ['Miga se va quedando dormida.', 'Miga tiene sueño y cierra los ojitos.'],
+		acostarse: ['Miga se acuesta.', 'Miga se acurruca para dormir.'],
+		dormirse: ['Miga se duerme.', 'Miga se quedó dormida.']
 	} satisfies Record<Exclude<GestoMiga, 'accesorio' | 'bienvenida'>, readonly string[]>,
 	secciones: {
 		inicio: [

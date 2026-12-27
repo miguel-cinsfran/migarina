@@ -1,15 +1,19 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { anunciarPolite } from '$lib/a11y/live-region';
+	import { huboAvisoReciente } from '$lib/a11y/avisar.svelte';
+	import { anunciarAssertive, anunciarPolite } from '$lib/a11y/live-region';
 	import { hayMovimiento } from '$lib/aspecto/movimiento';
 	import {
 		ENTRADA_MS,
+		PASO_DEL_SUENO_MS,
 		duracionDeGesto,
+		esDeNoche,
 		esperaHastaElProximo,
 		type GestoMiga
 	} from '$lib/dominio/miga';
 	import { M } from '$lib/mensajes/ui';
 	import { saludoDesde } from '$lib/miga/saludo.svelte';
+	import { recordarSueno, suenoAlEntrar } from '$lib/miga/sueno';
 	import { AJUSTES } from '$lib/preferencias/ajustes';
 	import { type Evento } from '$lib/sonido/eventos';
 	import { sonido } from '$lib/sonido/sonido';
@@ -19,14 +23,15 @@
 		alTocar,
 		textoDeMiga,
 		vidaInicial,
-		type SonidoDeMiga
+		type SonidoDeMiga,
+		type VidaMiga
 	} from '$lib/miga/vida';
 	import type { EscenaMiga } from '$lib/miga/escena';
 	import Gata from './Gata.svelte';
 
 	let { escena }: { escena: EscenaMiga } = $props();
 
-	let vida = $state(vidaInicial(Date.now()));
+	let vida = $state(vidaInicial(suenoAlEntrar(Date.now())));
 	let gesto = $state<GestoMiga | null>(null);
 	let textoGlobo = $state<string | null>(null);
 	let aLaVista = $state(true);
@@ -88,8 +93,17 @@
 		});
 	}
 
+	function cambiarVida(nueva: VidaMiga): void {
+		vida = nueva;
+		recordarSueno(nueva.sueno);
+	}
+
 	function programarEspera(): void {
 		if (AJUSTES.miga.movimiento.leer() !== 'sola') return;
+		const demora =
+			esDeNoche(Date.now()) && vida.sueno !== 'dormida'
+				? PASO_DEL_SUENO_MS
+				: esperaHastaElProximo();
 		temporizadorEspera = setTimeout(() => {
 			temporizadorEspera = undefined;
 			if (
@@ -97,24 +111,31 @@
 				hayMovimiento() &&
 				aLaVista &&
 				!document.hidden &&
-				!escribiendo()
+				!escribiendo() &&
+				!huboAvisoReciente()
 			) {
-				const reaccion = alEsperar(vida, escena.accesorio, AJUSTES.miga.anunciarGestos.leer());
-				vida = reaccion.vida;
+				const reaccion = alEsperar(
+					vida,
+					escena.accesorio,
+					AJUSTES.miga.anunciarGestos.leer(),
+					esDeNoche(Date.now())
+				);
+				cambiarVida(reaccion.vida);
 				if (reaccion.gesto !== null) mostrarGesto(reaccion.gesto);
 				if (reaccion.anuncio !== null) {
-					anunciarPolite(reaccion.anuncio);
+					if (reaccion.urgente) anunciarAssertive(reaccion.anuncio);
+					else anunciarPolite(reaccion.anuncio);
 					mostrarGlobo(reaccion.anuncio);
 				}
 			}
 			programarEspera();
-		}, esperaHastaElProximo());
+		}, demora);
 	}
 
 	function tocar(): void {
 		const seMueve = AJUSTES.miga.movimiento.leer() !== 'quieta';
 		const reaccion = alTocar(vida, escena, Date.now(), puedeSonar(), seMueve);
-		vida = reaccion.vida;
+		cambiarVida(reaccion.vida);
 		if (seMueve && reaccion.gesto !== null) mostrarGesto(reaccion.gesto);
 		if (reaccion.sonido !== null) reproducir(reaccion.sonido);
 		if (reaccion.anuncio !== null) {
@@ -165,10 +186,13 @@
 			clearTimeout(temporizadorEntrada);
 			temporizadorEntrada = undefined;
 		}
-		if (vida.dormida) {
-			vida = { ...vida, dormida: false, tocadaDormida: false, esperasDormida: 0 };
-		}
+		cambiarVida({ ...vida, sueno: 'despierta', tocadaDormida: false, esperasDormida: 0 });
 		mostrarGesto('bienvenida');
+		if (temporizadorEspera !== undefined) {
+			clearTimeout(temporizadorEspera);
+			temporizadorEspera = undefined;
+		}
+		programarEspera();
 	});
 
 	onDestroy(() => {
@@ -187,7 +211,7 @@
 			tamano="5.5rem"
 			{gesto}
 			accesorio={escena.accesorio}
-			dormida={vida.dormida}
+			postura={vida.sueno}
 			quieta={AJUSTES.miga.movimiento.leer() === 'quieta'}
 		/>
 		<span class="globo" aria-hidden="true">

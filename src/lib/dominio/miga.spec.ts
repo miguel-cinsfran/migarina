@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
 	GESTOS_DE_ESPERA,
+	GESTOS_MIGA,
+	PASO_DEL_SUENO_MS,
 	type GestoMiga,
 	duracionDeGesto,
 	esCosquilla,
@@ -21,6 +23,11 @@ describe('gestos de espera de Miga', () => {
 		const azar = () => 0;
 		expect(GESTOS_DE_ESPERA).toHaveLength(29);
 		expect(GESTOS_DE_ESPERA).not.toContain('bienvenida');
+		for (const gesto of ['adormecerse', 'acostarse', 'dormirse']) {
+			expect(GESTOS_MIGA).toContain(gesto);
+			expect(GESTOS_DE_ESPERA).not.toContain(gesto);
+		}
+		expect(PASO_DEL_SUENO_MS).toBe(20000);
 		let pendientes: GestoMiga[] = [...GESTOS_DE_ESPERA].reverse();
 		let ultimo: GestoMiga | null = null;
 		const salida: string[] = [];
@@ -61,13 +68,18 @@ describe('duración y ritmo de espera', () => {
 		'comerGalleta',
 		'bailar',
 		'dormitar',
-		'bienvenida'
+		'bienvenida',
+		'estirarse',
+		'revolcarse',
+		'adormecerse',
+		'acostarse',
+		'dormirse'
 	] as const)('dura 2400 ms %s', (gesto) => {
 		expect(duracionDeGesto(gesto)).toBe(2400);
 	});
 
 	it('dura 1600 ms los demás gestos', () => {
-		expect(duracionDeGesto('estirarse')).toBe(1600);
+		expect(duracionDeGesto('cabezada')).toBe(1600);
 		expect(duracionDeGesto('maullar')).toBe(1600);
 		expect(duracionDeGesto('accesorio')).toBe(1600);
 	});

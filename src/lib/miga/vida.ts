@@ -2,11 +2,11 @@ import {
 	GESTOS_DE_ESPERA,
 	VENTANA_COSQUILLAS_MS,
 	esCosquilla,
-	esDeNoche,
 	siguienteGesto,
 	type AccesorioMiga,
 	type GestoConTexto,
-	type GestoMiga
+	type GestoMiga,
+	type SuenoDeMiga
 } from '$lib/dominio/miga';
 import { M } from '$lib/mensajes/ui';
 import type { EscenaMiga } from './escena';
@@ -28,7 +28,7 @@ export type SonidoDeMiga =
 
 export interface VidaMiga {
 	toques: number[];
-	dormida: boolean;
+	sueno: SuenoDeMiga;
 	tocadaDormida: boolean;
 	ultimoGesto: GestoConTexto | null;
 	pendientes: GestoConTexto[];
@@ -44,6 +44,7 @@ export interface ReaccionMiga {
 	gesto: GestoMiga | null;
 	sonido: SonidoDeMiga | null;
 	anuncio: string | null;
+	urgente: boolean;
 }
 
 const SONIDO_DE_GESTO: Partial<Record<GestoMiga, SonidoDeMiga>> = {
@@ -69,10 +70,10 @@ const SONIDO_DE_GESTO: Partial<Record<GestoMiga, SonidoDeMiga>> = {
 	maullar: 'maullido'
 };
 
-export function vidaInicial(ahora: number): VidaMiga {
+export function vidaInicial(sueno: SuenoDeMiga): VidaMiga {
 	return {
 		toques: [],
-		dormida: esDeNoche(ahora),
+		sueno,
 		tocadaDormida: false,
 		ultimoGesto: null,
 		pendientes: [],
@@ -86,11 +87,11 @@ export function vidaInicial(ahora: number): VidaMiga {
 
 export function textoDeMiga(vida: VidaMiga, escena: EscenaMiga): string {
 	const estado = escena.estado ?? M.miga.descripcion;
-	return vida.dormida ? `${M.miga.dormida} ${estado}` : estado;
+	return vida.sueno === 'dormida' ? `${M.miga.dormida} ${estado}` : estado;
 }
 
 export function alEntrar(vida: VidaMiga): GestoMiga | null {
-	return vida.dormida ? null : 'accesorio';
+	return vida.sueno === 'despierta' ? 'accesorio' : null;
 }
 
 function siguienteForma(
@@ -120,14 +121,14 @@ export function alTocar(
 	azar: () => number = Math.random
 ): ReaccionMiga {
 	const toques = [...vida.toques, ahora].filter((marca) => ahora - marca <= VENTANA_COSQUILLAS_MS);
-	if (vida.dormida) {
+	if (vida.sueno === 'dormida') {
 		if (vida.tocadaDormida) {
 			const forma = siguienteForma(M.miga.gestos.despertar, vida, 'despertar', azar);
 			return {
 				vida: {
 					...vida,
 					toques,
-					dormida: false,
+					sueno: 'despierta',
 					tocadaDormida: false,
 					esperasDormida: 0,
 					ultimoFueMudo: false,
@@ -135,7 +136,8 @@ export function alTocar(
 				},
 				gesto: 'despertar',
 				sonido: 'despierta',
-				anuncio: forma.texto
+				anuncio: forma.texto,
+				urgente: false
 			};
 		}
 		const forma = siguienteForma(M.miga.gestos.dormitar, vida, 'dormitar', azar);
@@ -149,38 +151,60 @@ export function alTocar(
 			},
 			gesto: 'dormitar',
 			sonido: SONIDO_DE_GESTO['dormitar'] ?? 'toque',
-			anuncio: forma.texto
+			anuncio: forma.texto,
+			urgente: false
 		};
 	}
-	if (esCosquilla(toques, ahora)) {
-		const forma = siguienteForma(M.miga.gestos.revolcarse, vida, 'revolcarse', azar);
+	if (vida.sueno === 'acostada') {
+		const forma = siguienteForma(M.miga.gestos.despertar, vida, 'despertar', azar);
 		return {
-			vida: { ...vida, toques: [], ultimoFueMudo: false, formas: forma.formas },
+			vida: {
+				...vida,
+				toques,
+				sueno: 'despierta',
+				tocadaDormida: false,
+				esperasDormida: 0,
+				ultimoFueMudo: false,
+				formas: forma.formas
+			},
+			gesto: 'despertar',
+			sonido: 'despierta',
+			anuncio: forma.texto,
+			urgente: false
+		};
+	}
+	const base: VidaMiga = vida.sueno === 'adormilada' ? { ...vida, sueno: 'despierta' } : vida;
+	if (esCosquilla(toques, ahora)) {
+		const forma = siguienteForma(M.miga.gestos.revolcarse, base, 'revolcarse', azar);
+		return {
+			vida: { ...base, toques: [], ultimoFueMudo: false, formas: forma.formas },
 			gesto: 'revolcarse',
 			sonido: 'cosquillas',
-			anuncio: forma.texto
+			anuncio: forma.texto,
+			urgente: false
 		};
 	}
-	if (puedeSonar && !vida.ultimoFueMudo && azar() < 0.3) {
+	if (puedeSonar && !base.ultimoFueMudo && azar() < 0.3) {
 		return {
-			vida: { ...vida, toques, ultimoFueMudo: true },
+			vida: { ...base, toques, ultimoFueMudo: true },
 			gesto: 'maullar',
 			sonido: 'maullido',
-			anuncio: null
+			anuncio: null,
+			urgente: false
 		};
 	}
 	const azarFrase = azar();
 	if (!seMueve || azarFrase < 0.35) {
 		const paso = siguienteGesto(
 			escena.frases.map((_frase, indice) => indice),
-			vida.pendientesFrases,
-			vida.ultimaFrase,
+			base.pendientesFrases,
+			base.ultimaFrase,
 			azar
 		);
 		const frase = escena.frases[paso.elegido];
 		return {
 			vida: {
-				...vida,
+				...base,
 				toques,
 				ultimoFueMudo: false,
 				pendientesFrases: paso.pendientes,
@@ -188,15 +212,16 @@ export function alTocar(
 			},
 			gesto: seMueve ? frase.gesto : null,
 			sonido: SONIDO_DE_GESTO[frase.gesto] ?? 'toque',
-			anuncio: frase.texto
+			anuncio: frase.texto,
+			urgente: false
 		};
 	}
-	const paso = siguienteGesto(GESTOS_DE_ESPERA, vida.pendientes, vida.ultimoGesto, azar);
+	const paso = siguienteGesto(GESTOS_DE_ESPERA, base.pendientes, base.ultimoGesto, azar);
 	const gesto = paso.elegido;
-	const forma = siguienteForma(formasDe(gesto, escena.accesorio), vida, gesto, azar);
+	const forma = siguienteForma(formasDe(gesto, escena.accesorio), base, gesto, azar);
 	return {
 		vida: {
-			...vida,
+			...base,
 			toques,
 			ultimoFueMudo: false,
 			pendientes: paso.pendientes,
@@ -205,7 +230,8 @@ export function alTocar(
 		},
 		gesto,
 		sonido: SONIDO_DE_GESTO[gesto] ?? 'toque',
-		anuncio: forma.texto
+		anuncio: forma.texto,
+		urgente: false
 	};
 }
 
@@ -213,12 +239,29 @@ export function alEsperar(
 	vida: VidaMiga,
 	accesorio: AccesorioMiga,
 	anunciar: boolean,
+	deNoche: boolean,
 	azar: () => number = Math.random
 ): Omit<ReaccionMiga, 'sonido'> {
-	if (vida.dormida) {
+	if (!deNoche && vida.sueno !== 'despierta') {
+		const forma = siguienteForma(M.miga.gestos.despertar, vida, 'despertar', azar);
+		return {
+			vida: {
+				...vida,
+				sueno: 'despierta',
+				tocadaDormida: false,
+				esperasDormida: 0,
+				ultimoGesto: 'despertar',
+				formas: forma.formas
+			},
+			gesto: 'despertar',
+			anuncio: anunciar ? forma.texto : null,
+			urgente: false
+		};
+	}
+	if (vida.sueno === 'dormida') {
 		const esperasDormida = vida.esperasDormida + 1;
 		if (esperasDormida % 3 !== 0) {
-			return { vida: { ...vida, esperasDormida }, gesto: null, anuncio: null };
+			return { vida: { ...vida, esperasDormida }, gesto: null, anuncio: null, urgente: false };
 		}
 		const forma = siguienteForma(M.miga.gestos.dormitar, vida, 'dormitar', azar);
 		return {
@@ -229,7 +272,52 @@ export function alEsperar(
 				formas: forma.formas
 			},
 			gesto: 'dormitar',
-			anuncio: anunciar ? forma.texto : null
+			anuncio: anunciar ? forma.texto : null,
+			urgente: false
+		};
+	}
+	if (vida.sueno === 'acostada') {
+		const forma = siguienteForma(M.miga.gestos.dormirse, vida, 'dormirse', azar);
+		return {
+			vida: {
+				...vida,
+				sueno: 'dormida',
+				esperasDormida: 0,
+				tocadaDormida: false,
+				ultimoGesto: 'dormirse',
+				formas: forma.formas
+			},
+			gesto: 'dormirse',
+			anuncio: anunciar ? forma.texto : null,
+			urgente: true
+		};
+	}
+	if (vida.sueno === 'adormilada') {
+		const forma = siguienteForma(M.miga.gestos.acostarse, vida, 'acostarse', azar);
+		return {
+			vida: {
+				...vida,
+				sueno: 'acostada',
+				ultimoGesto: 'acostarse',
+				formas: forma.formas
+			},
+			gesto: 'acostarse',
+			anuncio: anunciar ? forma.texto : null,
+			urgente: true
+		};
+	}
+	if (deNoche) {
+		const forma = siguienteForma(M.miga.gestos.adormecerse, vida, 'adormecerse', azar);
+		return {
+			vida: {
+				...vida,
+				sueno: 'adormilada',
+				ultimoGesto: 'adormecerse',
+				formas: forma.formas
+			},
+			gesto: 'adormecerse',
+			anuncio: anunciar ? forma.texto : null,
+			urgente: true
 		};
 	}
 	const paso = siguienteGesto(GESTOS_DE_ESPERA, vida.pendientes, vida.ultimoGesto, azar);
@@ -243,6 +331,7 @@ export function alEsperar(
 			formas: forma.formas
 		},
 		gesto,
-		anuncio: anunciar ? forma.texto : null
+		anuncio: anunciar ? forma.texto : null,
+		urgente: false
 	};
 }
