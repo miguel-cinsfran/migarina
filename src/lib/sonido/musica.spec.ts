@@ -643,6 +643,17 @@ describe('otra app sonando', () => {
 		expect(entorno.alSaludar).toHaveBeenCalledOnce();
 	});
 
+	it('cuando termina el saludo a solas suspende el contexto', async () => {
+		const entorno = montar({ suenaOtraApp: () => Promise.resolve(true) });
+		entorno.musica.abrir();
+		await dejarCorrer();
+		expect(entorno.contexto.suspend).not.toHaveBeenCalled();
+
+		entorno.fuentes[0].onended?.();
+
+		expect(entorno.contexto.suspend).toHaveBeenCalledOnce();
+	});
+
 	it('sin saludo y con otra app sonando no crea el contexto', async () => {
 		memoria.datos.set('mostrar-miga', '0');
 		const entorno = montar({ suenaOtraApp: () => Promise.resolve(true) });

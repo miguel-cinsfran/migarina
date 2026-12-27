@@ -331,8 +331,9 @@ export function crearMusica({
 			try {
 				fuenteSaludo.buffer = null;
 			} catch {
-				return;
+				// Un búfer que no se suelta no impide seguir.
 			}
+			if (!conCancion) suspender(ctx);
 		};
 		try {
 			fuenteSaludo.start(cuando);
