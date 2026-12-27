@@ -33,7 +33,8 @@ La primera versión pública.
 - Busca versiones nuevas una vez al día. Se puede elegir que avise, que se
   instale sola o que no busque.
 - Miga, una gata que acompaña en cada pestaña, con sonidos que se pueden
-  bajar o apagar. También se puede ocultar.
+  bajar o apagar. De noche se va quedando dormida, y lo avisa. También se puede
+  ocultar.
 - Música de fondo: una guarania, boleros y bossa nova en orden al azar. Miga
   saluda al abrir la app. No empieza si ya suena otra app. Se regula o se apaga en
   Configuración, Música.
