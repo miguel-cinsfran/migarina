@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { Capacitor } from '@capacitor/core';
 	import { avisar } from '$lib/a11y/avisar.svelte';
 	import { anunciarPolite } from '$lib/a11y/live-region';
+	import { intentarCopiaAutomatica, leerUltimaCopia } from '$lib/datos/copia-automatica';
 	import {
 		armarExportacion,
 		aplicarImportacion,
@@ -13,16 +15,34 @@
 	import type { Exportacion } from '$lib/datos/esquema';
 	import { db } from '$lib/datos/db';
 	import { fechaLarga } from '$lib/interfaz/fechas';
+	import { AJUSTES } from '$lib/preferencias/ajustes';
 	import { sonido } from '$lib/sonido/sonido';
 	import { M } from '$lib/mensajes/ui';
+	import FilaInterruptor from './FilaInterruptor.svelte';
 
+	const esNativo = Capacitor.isNativePlatform();
 	let procesando = $state(false);
 	let entradaArchivo = $state<HTMLInputElement | null>(null);
 	let archivoParaImportar = $state<Exportacion | null>(null);
 	let contenidoArchivo = $state<string | null>(null);
 	let sinCopia = $state(false);
+	let automatica = $state(AJUSTES.respaldo.automatica.leer());
+	let ultima = $state<number | null>(leerUltimaCopia());
 
 	let { mostrarTitulo = true }: { mostrarTitulo?: boolean } = $props();
+
+	onMount(() => {
+		automatica = AJUSTES.respaldo.automatica.leer();
+		ultima = leerUltimaCopia();
+	});
+
+	async function cambiarAutomatica(valor: boolean) {
+		automatica = valor;
+		AJUSTES.respaldo.automatica.guardar(valor);
+		if (!valor) return;
+		await intentarCopiaAutomatica(db);
+		ultima = leerUltimaCopia();
+	}
 
 	async function exportar() {
 		procesando = true;
@@ -140,6 +160,21 @@
 	<button type="button" class="boton-secundario" onclick={exportar} aria-busy={procesando}
 		>{M.respaldo.botonExportar}</button
 	>
+	{#if esNativo}
+		<div class="bloque">
+			<FilaInterruptor
+				nombre={M.respaldo.automatica}
+				detalle={M.respaldo.automaticaDetalle}
+				activado={automatica}
+				alCambiar={cambiarAutomatica}
+			/>
+		</div>
+		{#if ultima !== null}
+			<p>{M.respaldo.ultimaAutomatica(fechaLarga(ultima))}</p>
+		{:else if automatica}
+			<p>{M.respaldo.sinAutomatica}</p>
+		{/if}
+	{/if}
 	<div class="importar">
 		<label for="archivo-respaldo" id="archivo-respaldo-etiqueta" aria-hidden="true"
 			>{M.respaldo.etiquetaArchivo}</label

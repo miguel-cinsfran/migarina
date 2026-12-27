@@ -1,4 +1,5 @@
 import '../../app.css';
+import { Capacitor } from '@capacitor/core';
 import { page } from 'vitest/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -9,22 +10,32 @@ import { VERSION_EXPORTE } from '$lib/datos/esquema';
 import { M } from '$lib/mensajes/ui';
 import { esperar } from '$lib/pruebas/esperar';
 import { nombreDeArchivo } from '$lib/datos/respaldo';
+import { fechaLarga } from '$lib/interfaz/fechas';
 import Respaldo from './Respaldo.svelte';
 
 const dobles = vi.hoisted(() => ({
 	guardarCopiaPrevia: vi.fn(),
 	aplicarImportacion: vi.fn(),
 	guardarArchivo: vi.fn(),
+	intentarCopiaAutomatica: vi.fn(),
+	leerUltimaCopia: vi.fn(),
 	anunciarPolite: vi.fn(),
 	anunciarConFocoQuieto: vi.fn(),
 	anunciarAssertive: vi.fn()
 }));
+
+const esNativa = vi.spyOn(Capacitor, 'isNativePlatform');
 
 vi.mock('$lib/datos/respaldo', async (importOriginal) => ({
 	...(await importOriginal<typeof import('$lib/datos/respaldo')>()),
 	guardarCopiaPrevia: dobles.guardarCopiaPrevia,
 	aplicarImportacion: dobles.aplicarImportacion,
 	guardarArchivo: dobles.guardarArchivo
+}));
+
+vi.mock('$lib/datos/copia-automatica', () => ({
+	intentarCopiaAutomatica: dobles.intentarCopiaAutomatica,
+	leerUltimaCopia: dobles.leerUltimaCopia
 }));
 
 vi.mock('$lib/a11y/live-region', () => ({
@@ -107,6 +118,10 @@ describe('Respaldo', () => {
 	beforeEach(() => {
 		resetearAvisoVisible();
 		vi.clearAllMocks();
+		localStorage.clear();
+		esNativa.mockReturnValue(false);
+		dobles.intentarCopiaAutomatica.mockResolvedValue(undefined);
+		dobles.leerUltimaCopia.mockReturnValue(null);
 		orden = [];
 		dobles.guardarCopiaPrevia.mockImplementation(async () => {
 			orden.push('copia');
@@ -267,5 +282,102 @@ describe('Respaldo', () => {
 		await esperar(() =>
 			expect(obtenerAvisoVisible()?.mensaje).toBe(M.respaldo.respaldoEnDocumentos(nombre))
 		);
+	});
+
+	it('en el teléfono muestra el interruptor encendido con su detalle, sin copia y en orden', async () => {
+		esNativa.mockReturnValue(true);
+		render(Respaldo);
+
+		const interruptor = page.getByRole('switch', {
+			name: M.respaldo.automatica,
+			exact: true
+		});
+		await expect.element(interruptor).toHaveAttribute('aria-checked', 'true');
+		await expect.element(interruptor).toHaveAccessibleDescription(M.respaldo.automaticaDetalle);
+		const fecha = page.getByText(M.respaldo.sinAutomatica, { exact: true });
+		await expect.element(fecha).toBeInTheDocument();
+
+		const ordenDeLectura = [
+			page.getByText(M.respaldo.descripcion, { exact: true }).element(),
+			page.getByRole('button', { name: M.respaldo.botonExportar }).element(),
+			interruptor.element(),
+			fecha.element(),
+			document.querySelector('#archivo-respaldo') as HTMLElement
+		];
+		for (let indice = 1; indice < ordenDeLectura.length; indice += 1) {
+			expect(
+				ordenDeLectura[indice - 1].compareDocumentPosition(ordenDeLectura[indice]) &
+					Node.DOCUMENT_POSITION_FOLLOWING
+			).toBeTruthy();
+		}
+		expect((await axe.run(document.body)).violations).toEqual([]);
+	});
+
+	it('muestra la última copia y al apagar el interruptor no guarda ni la borra', async () => {
+		esNativa.mockReturnValue(true);
+		const ultima = new Date(2026, 11, 20, 12, 0, 0).getTime();
+		dobles.leerUltimaCopia.mockReturnValue(ultima);
+		render(Respaldo);
+
+		const interruptor = page.getByRole('switch', {
+			name: M.respaldo.automatica,
+			exact: true
+		});
+		const texto = M.respaldo.ultimaAutomatica(fechaLarga(ultima));
+		await expect.element(page.getByText(texto, { exact: true })).toBeInTheDocument();
+
+		await interruptor.click();
+
+		await expect.element(interruptor).toHaveAttribute('aria-checked', 'false');
+		expect(localStorage.getItem('copia-automatica')).toBe('0');
+		expect(dobles.intentarCopiaAutomatica).not.toHaveBeenCalled();
+		await expect.element(page.getByText(texto, { exact: true })).toBeInTheDocument();
+	});
+
+	it('al encenderlo intenta guardar y actualiza la fecha cuando termina, sin mover el foco', async () => {
+		esNativa.mockReturnValue(true);
+		localStorage.setItem('copia-automatica', '0');
+		let resolver!: () => void;
+		dobles.intentarCopiaAutomatica.mockImplementation(
+			() =>
+				new Promise<void>((resolverIntento) => {
+					resolver = resolverIntento;
+				})
+		);
+		render(Respaldo);
+
+		const interruptor = page.getByRole('switch', {
+			name: M.respaldo.automatica,
+			exact: true
+		});
+		await expect.element(interruptor).toHaveAttribute('aria-checked', 'false');
+		expect(page.getByText(M.respaldo.sinAutomatica, { exact: true }).query()).toBeNull();
+
+		await interruptor.click();
+		await expect.element(interruptor).toHaveAttribute('aria-checked', 'true');
+		expect(localStorage.getItem('copia-automatica')).toBe('1');
+		expect(dobles.intentarCopiaAutomatica).toHaveBeenCalledOnce();
+		await expect
+			.element(page.getByText(M.respaldo.sinAutomatica, { exact: true }))
+			.toBeInTheDocument();
+		expect(document.activeElement).toBe(interruptor.element());
+
+		const ultima = new Date(2026, 11, 20, 12, 0, 0).getTime();
+		dobles.leerUltimaCopia.mockReturnValue(ultima);
+		resolver();
+		const texto = M.respaldo.ultimaAutomatica(fechaLarga(ultima));
+		await expect.element(page.getByText(texto, { exact: true })).toBeInTheDocument();
+		expect(document.activeElement).toBe(interruptor.element());
+	});
+
+	it('en el navegador no muestra el interruptor ni copias automáticas', () => {
+		esNativa.mockReturnValue(false);
+		dobles.leerUltimaCopia.mockReturnValue(new Date(2026, 11, 20, 12, 0, 0).getTime());
+		render(Respaldo);
+
+		expect(page.getByRole('switch', { name: M.respaldo.automatica }).query()).toBeNull();
+		expect(document.body.textContent).not.toContain(M.respaldo.automatica);
+		expect(document.body.textContent).not.toContain(M.respaldo.automaticaDetalle);
+		expect(document.body.textContent).not.toContain(M.respaldo.sinAutomatica);
 	});
 });

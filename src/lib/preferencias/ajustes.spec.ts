@@ -40,7 +40,8 @@ describe('fábricas de preferencias', () => {
 			[AJUSTES.miga.sonidos, 'miga-sonidos', true],
 			[AJUSTES.miga.volumen, 'miga-volumen', 1],
 			[AJUSTES.miga.anunciarGestos, 'miga-anunciar-gestos', true],
-			[AJUSTES.miga.movimiento, 'miga-movimiento', 'sola']
+			[AJUSTES.miga.movimiento, 'miga-movimiento', 'sola'],
+			[AJUSTES.respaldo.automatica, 'copia-automatica', true]
 		] as const;
 		for (const [ajuste, clave, fabrica] of tabla) {
 			expect(ajuste.clave).toBe(clave);
@@ -55,6 +56,7 @@ describe('fábricas de preferencias', () => {
 			'anunciarGestos',
 			'movimiento'
 		]);
+		expect(Object.keys(AJUSTES.respaldo)).toEqual(['automatica']);
 	});
 
 	it('las preferencias viejas de Miga se ignoran', () => {

@@ -59,5 +59,8 @@ export const AJUSTES = {
 	actualizaciones: {
 		modo: opcion('actualizaciones-modo', ['avisar', 'instalar', 'nunca'], 'avisar'),
 		soloWifi: interruptor('actualizaciones-solo-wifi', true)
+	},
+	respaldo: {
+		automatica: interruptor('copia-automatica', true)
 	}
 } as const;

@@ -45,6 +45,7 @@ const navegar = (pathname: string, search = '') => {
 };
 
 const vigilar = vi.hoisted(() => vi.fn(() => vi.fn()));
+const vigilarCopias = vi.hoisted(() => vi.fn(() => vi.fn()));
 const vigilarActualizaciones = vi.hoisted(() =>
 	vi.fn((libre: () => boolean) => vi.fn(() => libre))
 );
@@ -65,6 +66,7 @@ vi.mock('$lib/recordatorios/recordatorios', () => ({
 	vigilarRecordatorios: vigilar,
 	escucharToquesDeAvisos: abrirDesdeAviso
 }));
+vi.mock('$lib/datos/copia-automatica', () => ({ vigilarCopias }));
 vi.mock('$lib/actualizacion/vigilar', () => ({ vigilarActualizaciones }));
 vi.mock('$app/navigation', async (importOriginal) => ({
 	...(await importOriginal<typeof import('$app/navigation')>()),
@@ -90,6 +92,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	reproducir.mockClear();
 	vigilar.mockClear();
+	vigilarCopias.mockClear();
 	vigilarActualizaciones.mockClear();
 	abrirDesdeAviso.mockClear();
 	cortarEscucha.mockClear();
@@ -182,6 +185,16 @@ describe('+layout.svelte', () => {
 		await vista.unmount();
 		expect(cortarVigilia).toHaveBeenCalledOnce();
 		expect(cortarEscucha).toHaveBeenCalledOnce();
+	});
+
+	it('vigila la copia automática al montar y la suelta al desmontar', async () => {
+		const cortarCopias = vi.fn();
+		vigilarCopias.mockReturnValueOnce(cortarCopias);
+		const vista = render(Layout, { children });
+
+		expect(vigilarCopias).toHaveBeenCalledOnce();
+		await vista.unmount();
+		expect(cortarCopias).toHaveBeenCalledOnce();
 	});
 
 	it('abre con goto el destino del aviso tocado', () => {

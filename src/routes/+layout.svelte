@@ -36,6 +36,7 @@
 	import { vigilarActualizaciones } from '$lib/actualizacion/vigilar';
 	import { temporizador } from '$lib/cocina/temporizador.svelte';
 	import { escucharToquesDeAvisos, vigilarRecordatorios } from '$lib/recordatorios/recordatorios';
+	import { vigilarCopias } from '$lib/datos/copia-automatica';
 	import { iniciarToques } from '$lib/interfaz/toque';
 
 	let { children } = $props();
@@ -91,6 +92,7 @@
 		aplicarMovimiento();
 		const dejarMovimiento = iniciarEscuchaMovimiento();
 		const dejarDeVigilar = vigilarRecordatorios();
+		const dejarDeVigilarCopias = vigilarCopias();
 		const dejarDeVigilarActualizaciones = vigilarActualizaciones(
 			() => esRutaDePestana(page.url.pathname) && temporizador.estado !== 'corriendo'
 		);
@@ -169,6 +171,7 @@
 			dejarDeEscuchar();
 			dejarMovimiento();
 			dejarDeVigilar();
+			dejarDeVigilarCopias();
 			dejarDeVigilarActualizaciones();
 			dejarDeEscucharAvisos();
 			quitarAtras?.();

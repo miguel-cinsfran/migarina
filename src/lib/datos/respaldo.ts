@@ -34,7 +34,7 @@ export async function armarExportacion(
 	});
 }
 
-function añoMesDía(fecha: Date): string {
+export function añoMesDía(fecha: Date): string {
 	const año = fecha.getFullYear();
 	const mes = String(fecha.getMonth() + 1).padStart(2, '0');
 	const día = String(fecha.getDate()).padStart(2, '0');
@@ -142,7 +142,7 @@ export async function aplicarImportacion(
 	);
 }
 
-async function escribirArchivo(
+export async function escribirArchivo(
 	archivo: Exportacion,
 	nombre: string,
 	compartir: boolean
@@ -183,17 +183,21 @@ export function guardarArchivo(
 	return escribirArchivo(archivo, nombre, true);
 }
 
-export async function guardarCopiaPrevia(
-	base: BaseDeDatos = basePredeterminada,
-	ahora = Date.now()
-): Promise<string | null> {
+export async function hayDatos(base: BaseDeDatos = basePredeterminada): Promise<boolean> {
 	const [ingredientes, recetas, mercancias, pedidos] = await Promise.all([
 		base.ingredientes.count(),
 		base.recetas.count(),
 		base.mercancias.count(),
 		base.pedidos.count()
 	]);
-	if (ingredientes + recetas + mercancias + pedidos === 0) return null;
+	return ingredientes + recetas + mercancias + pedidos > 0;
+}
+
+export async function guardarCopiaPrevia(
+	base: BaseDeDatos = basePredeterminada,
+	ahora = Date.now()
+): Promise<string | null> {
+	if (!(await hayDatos(base))) return null;
 	const nombre = nombreDeCopiaPrevia(ahora);
 	await escribirArchivo(await armarExportacion(base, ahora), nombre, false);
 	return nombre;
