@@ -519,6 +519,32 @@ describe('+layout.svelte', () => {
 		expect(musica.abrir).not.toHaveBeenCalled();
 	});
 
+	it('una transición que el navegador saltea no deja un error sin atender', async () => {
+		render(Layout, { children });
+		const sinAtender = vi.fn((evento: PromiseRejectionEvent) => evento.preventDefault());
+		window.addEventListener('unhandledrejection', sinAtender);
+		const iniciar = vi.spyOn(document, 'startViewTransition').mockImplementation(
+			() =>
+				({
+					ready: Promise.reject(new DOMException('Transition was skipped', 'AbortError'))
+				}) as unknown as ViewTransition
+		);
+		const alIr = alNavegar.mock.calls.at(-1)![0] as (navegacion: unknown) => unknown;
+
+		void alIr({
+			from: { url: new URL('http://localhost/pedidos') },
+			to: { url: new URL('http://localhost/pedidos/p1') },
+			type: 'link',
+			complete: Promise.resolve()
+		});
+		await new Promise((listo) => setTimeout(listo, 50));
+		window.removeEventListener('unhandledrejection', sinAtender);
+
+		expect(iniciar).toHaveBeenCalledOnce();
+		expect(sinAtender).not.toHaveBeenCalled();
+		iniciar.mockRestore();
+	});
+
 	it('no añade violaciones de accesibilidad en la raíz', async () => {
 		navegar('/');
 		render(Layout, { children });

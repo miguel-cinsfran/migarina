@@ -77,10 +77,12 @@
 		if (sentido === 'ninguna' || !document.startViewTransition || !hayMovimiento()) return;
 		document.documentElement.dataset.sentidoTransicion = sentido;
 		return new Promise<void>((resolver) => {
-			document.startViewTransition(async () => {
+			const transicion = document.startViewTransition(async () => {
 				resolver();
 				await navegacion.complete.catch(() => undefined);
 			});
+			// Con otra navegación encima, el navegador saltea esta animación y rechaza.
+			transicion.ready.catch(() => undefined);
 		});
 	});
 
