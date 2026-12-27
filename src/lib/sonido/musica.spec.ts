@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AJUSTES } from '$lib/preferencias/ajustes';
 import { crearMusica } from './musica';
+import { suenaOtraApp } from './otra-app';
+
+vi.mock('./otra-app', () => ({ suenaOtraApp: vi.fn(() => Promise.resolve(false)) }));
 
 interface ParametroFalso {
 	value: number;
@@ -69,6 +72,7 @@ interface Opciones {
 	ahora?: () => number;
 	alSaludar?: () => void;
 	resume?: (contexto: ContextoFalso) => void | Promise<void>;
+	suenaOtraApp?: () => Promise<boolean>;
 }
 
 function montar(opciones: Opciones = {}) {
@@ -126,12 +130,14 @@ function montar(opciones: Opciones = {}) {
 	});
 	const crearContexto = vi.fn(() => contexto as unknown as AudioContext);
 	const alSaludar = vi.fn(opciones.alSaludar ?? (() => undefined));
+	const suenaOtraApp = vi.fn(opciones.suenaOtraApp ?? (() => Promise.resolve(false)));
 	const musica = crearMusica({
 		crearContexto,
 		traer,
 		azar: opciones.azar ?? (() => 0),
 		ahora: opciones.ahora ?? (() => Date.now()),
-		alSaludar
+		alSaludar,
+		suenaOtraApp
 	});
 
 	function retardar(ruta: string): () => void {
@@ -173,6 +179,7 @@ function montar(opciones: Opciones = {}) {
 		traer,
 		crearContexto,
 		alSaludar,
+		suenaOtraApp,
 		musica,
 		retardar,
 		encendido,
@@ -223,10 +230,10 @@ describe('abrir con saludo de Miga', () => {
 		const entorno = montar({ duracionDe: (ruta) => (ruta.includes('miga-saludo') ? 4 : 24.05) });
 
 		entorno.musica.abrir();
-		expect(entorno.traer).toHaveBeenCalledTimes(2);
+		expect(entorno.traer).toHaveBeenCalledExactlyOnceWith('/sonidos/miga-saludo-1.mp3');
+		await dejarCorrer();
 		expect(entorno.traer.mock.calls.map(([ruta]) => ruta)).toContain('/sonidos/miga-saludo-1.mp3');
 		expect(entorno.traer.mock.calls.map(([ruta]) => ruta)).toContain('/musica/guarania-c-1.ogg');
-		await dejarCorrer();
 
 		const saludo = entorno.fuentes.find((fuente) => entorno.rutaDe(fuente).includes('miga-saludo'));
 		const cancion = entorno.fuentes.find((fuente) => entorno.rutaDe(fuente).includes('/musica/'));
@@ -275,8 +282,9 @@ describe('cuándo hay saludo', () => {
 		const entorno = montar();
 
 		entorno.musica.abrir();
-		expect(entorno.traer).toHaveBeenCalledExactlyOnceWith('/musica/guarania-c-1.ogg');
+		expect(entorno.traer).not.toHaveBeenCalled();
 		await dejarCorrer();
+		expect(entorno.traer.mock.calls[0]).toEqual(['/musica/guarania-c-1.ogg']);
 
 		expect(entorno.traer.mock.calls.some(([ruta]) => String(ruta).includes('miga-saludo'))).toBe(
 			false
@@ -616,5 +624,253 @@ describe('política de reproducción', () => {
 		ventana.disparar('keydown');
 		await dejarCorrer();
 		expect(intentos).toBe(antes);
+	});
+});
+describe('otra app sonando', () => {
+	it('al abrir con otra app sonando no pide ningún trozo y el saludo suena y avisa', async () => {
+		const entorno = montar({
+			suenaOtraApp: () => Promise.resolve(true),
+			duracionDe: (ruta) => (ruta.includes('miga-saludo') ? 4 : 24.05)
+		});
+
+		entorno.musica.abrir();
+		await dejarCorrer();
+
+		expect(entorno.traer.mock.calls.map(([ruta]) => ruta)).toEqual(['/sonidos/miga-saludo-1.mp3']);
+		expect(entorno.fuentes).toHaveLength(1);
+		expect(entorno.rutaDe(entorno.fuentes[0])).toContain('miga-saludo');
+		expect(entorno.fuentes[0].start).toHaveBeenCalledExactlyOnceWith(0.05);
+		expect(entorno.alSaludar).toHaveBeenCalledOnce();
+	});
+
+	it('sin saludo y con otra app sonando no crea el contexto', async () => {
+		memoria.datos.set('mostrar-miga', '0');
+		const entorno = montar({ suenaOtraApp: () => Promise.resolve(true) });
+
+		entorno.musica.abrir();
+		await dejarCorrer();
+
+		expect(entorno.crearContexto).not.toHaveBeenCalled();
+		expect(entorno.traer).not.toHaveBeenCalled();
+		expect(entorno.fuentes).toHaveLength(0);
+		expect(entorno.alSaludar).not.toHaveBeenCalled();
+	});
+
+	it('al volver con otra app sonando sigue en pausa y al volver sin ella continúa donde iba', async () => {
+		memoria.datos.set('mostrar-miga', '0');
+		let reloj = 1000;
+		let sonando = false;
+		const entorno = montar({
+			ahora: () => reloj,
+			suenaOtraApp: () => Promise.resolve(sonando)
+		});
+		entorno.musica.abrir();
+		await dejarCorrer();
+		entorno.contexto.currentTime = 5;
+		vi.useFakeTimers();
+
+		entorno.musica.pausar();
+		await vi.advanceTimersByTimeAsync(300);
+		expect(entorno.contexto.suspend).toHaveBeenCalledOnce();
+
+		reloj += 20 * 60 * 1000;
+		sonando = true;
+		entorno.musica.volver();
+		await dejarCorrer();
+		expect(entorno.contexto.resume).not.toHaveBeenCalled();
+		expect(entorno.traer).toHaveBeenCalledTimes(2);
+		expect(entorno.encendido().gain.linearRampToValueAtTime).not.toHaveBeenCalledWith(1, 5.8);
+
+		reloj = 1000 + 29 * 60 * 1000;
+		sonando = false;
+		entorno.musica.volver();
+		await dejarCorrer();
+		expect(entorno.contexto.resume).toHaveBeenCalledOnce();
+		expect(entorno.encendido().gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(1, 5.8);
+		expect(entorno.traer).toHaveBeenCalledTimes(2);
+	});
+
+	it('si nunca empezó ninguna canción, al volver sin otra app empieza una sin saludo', async () => {
+		memoria.datos.set('mostrar-miga', '0');
+		let reloj = 1000;
+		let sonando = true;
+		const entorno = montar({
+			ahora: () => reloj,
+			suenaOtraApp: () => Promise.resolve(sonando)
+		});
+		entorno.musica.abrir();
+		await dejarCorrer();
+		expect(entorno.traer).not.toHaveBeenCalled();
+
+		entorno.musica.pausar();
+		reloj += 5000;
+		sonando = false;
+		entorno.musica.volver();
+		await dejarCorrer();
+
+		expect(entorno.alSaludar).not.toHaveBeenCalled();
+		const pedidas = entorno.traer.mock.calls.map(([ruta]) => ruta);
+		expect(pedidas[0]).toBe('/musica/guarania-c-1.ogg');
+		expect(pedidas.some((ruta) => String(ruta).includes('miga-saludo'))).toBe(false);
+		const cancion = entorno.fuentes.find((fuente) => entorno.rutaDe(fuente).includes('/musica/'));
+		expect(cancion?.start).toHaveBeenCalledExactlyOnceWith(0.05);
+	});
+
+	it('encender desde Configuración hace sonar la música aunque suene otra app y no pregunta', async () => {
+		memoria.datos.set('musica-activada', '0');
+		const entorno = montar({ suenaOtraApp: () => Promise.resolve(true) });
+
+		entorno.musica.activar(true);
+		expect(entorno.suenaOtraApp).not.toHaveBeenCalled();
+		expect(entorno.traer).toHaveBeenCalledExactlyOnceWith('/musica/guarania-c-1.ogg');
+		await dejarCorrer();
+
+		const cancion = entorno.fuentes.find((fuente) => entorno.rutaDe(fuente).includes('/musica/'));
+		expect(cancion?.start).toHaveBeenCalledExactlyOnceWith(0.05);
+	});
+
+	it('la respuesta que llega después de pausar no reanuda nada', async () => {
+		memoria.datos.set('mostrar-miga', '0');
+		let reloj = 1000;
+		let resolver!: (sonando: boolean) => void;
+		let llamadas = 0;
+		const entorno = montar({
+			ahora: () => reloj,
+			suenaOtraApp: () => {
+				llamadas += 1;
+				if (llamadas === 1) return Promise.resolve(false);
+				return new Promise<boolean>((listo) => {
+					resolver = listo;
+				});
+			}
+		});
+		entorno.musica.abrir();
+		await dejarCorrer();
+		vi.useFakeTimers();
+		entorno.musica.pausar();
+		await vi.advanceTimersByTimeAsync(300);
+		expect(entorno.contexto.suspend).toHaveBeenCalledOnce();
+
+		reloj += 5000;
+		entorno.musica.volver();
+		entorno.musica.pausar();
+		resolver(false);
+		await dejarCorrer();
+
+		expect(entorno.contexto.resume).not.toHaveBeenCalled();
+		expect(
+			entorno.encendido().gain.linearRampToValueAtTime.mock.calls.some(([valor]) => valor === 1)
+		).toBe(false);
+	});
+
+	it('si la pausa duró menos de 2 segundos, volver no pregunta y reanuda', async () => {
+		memoria.datos.set('mostrar-miga', '0');
+		let reloj = 1000;
+		let llamadas = 0;
+		const entorno = montar({
+			ahora: () => reloj,
+			suenaOtraApp: () => {
+				llamadas += 1;
+				return Promise.resolve(false);
+			}
+		});
+		entorno.musica.abrir();
+		await dejarCorrer();
+		vi.useFakeTimers();
+		entorno.contexto.currentTime = 5;
+		entorno.musica.pausar();
+		await vi.advanceTimersByTimeAsync(300);
+		expect(entorno.contexto.suspend).toHaveBeenCalledOnce();
+		reloj += 1000;
+		entorno.musica.volver();
+		await dejarCorrer();
+
+		expect(llamadas).toBe(1);
+		expect(entorno.contexto.resume).toHaveBeenCalledOnce();
+		expect(entorno.encendido().gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(1, 5.8);
+	});
+
+	it('volver a los 30 minutos con otra app sonando deja oír el saludo', async () => {
+		let reloj = 1000;
+		let sonando = false;
+		const entorno = montar({ ahora: () => reloj, suenaOtraApp: () => Promise.resolve(sonando) });
+		entorno.musica.abrir();
+		await dejarCorrer();
+		vi.useFakeTimers();
+		entorno.musica.pausar();
+		await vi.advanceTimersByTimeAsync(300);
+		expect(entorno.encendido().gain.value).toBe(0);
+
+		reloj += 30 * 60 * 1000;
+		sonando = true;
+		entorno.musica.volver();
+		await dejarCorrer();
+
+		expect(entorno.alSaludar).toHaveBeenCalledTimes(2);
+		expect(entorno.encendido().gain.value).toBe(1);
+	});
+
+	it('la música callada por otra app no arranca al salir y volver enseguida', async () => {
+		memoria.datos.set('mostrar-miga', '0');
+		let reloj = 1000;
+		let sonando = false;
+		const entorno = montar({ ahora: () => reloj, suenaOtraApp: () => Promise.resolve(sonando) });
+		entorno.musica.abrir();
+		await dejarCorrer();
+		vi.useFakeTimers();
+		entorno.musica.pausar();
+		await vi.advanceTimersByTimeAsync(300);
+		reloj += 5000;
+		sonando = true;
+		entorno.musica.volver();
+		await dejarCorrer();
+
+		entorno.musica.pausar();
+		await vi.advanceTimersByTimeAsync(300);
+		reloj += 1000;
+		entorno.musica.volver();
+		await dejarCorrer();
+
+		expect(entorno.contexto.resume).not.toHaveBeenCalled();
+	});
+
+	it('si nunca empezó ninguna canción pregunta también al volver enseguida', async () => {
+		memoria.datos.set('mostrar-miga', '0');
+		let reloj = 1000;
+		const entorno = montar({ ahora: () => reloj, suenaOtraApp: () => Promise.resolve(true) });
+		entorno.musica.abrir();
+		await dejarCorrer();
+		entorno.musica.pausar();
+		reloj += 1000;
+		entorno.musica.volver();
+		await dejarCorrer();
+
+		expect(entorno.traer).not.toHaveBeenCalled();
+	});
+
+	it('de fábrica le pregunta al teléfono', async () => {
+		memoria.datos.set('mostrar-miga', '0');
+		vi.mocked(suenaOtraApp).mockResolvedValueOnce(true);
+		const crearContexto = vi.fn(() => null);
+
+		crearMusica({ crearContexto }).abrir();
+		await dejarCorrer();
+
+		expect(suenaOtraApp).toHaveBeenCalledOnce();
+		expect(crearContexto).not.toHaveBeenCalled();
+	});
+
+	it('si la consulta rechaza, abre como hoy', async () => {
+		const entorno = montar({ suenaOtraApp: () => Promise.reject(new Error('falló')) });
+
+		entorno.musica.abrir();
+		await dejarCorrer();
+
+		const pedidas = entorno.traer.mock.calls.map(([ruta]) => ruta);
+		expect(pedidas).toContain('/sonidos/miga-saludo-1.mp3');
+		expect(pedidas).toContain('/musica/guarania-c-1.ogg');
+		expect(entorno.alSaludar).toHaveBeenCalledOnce();
+		const cancion = entorno.fuentes.find((fuente) => entorno.rutaDe(fuente).includes('/musica/'));
+		expect(cancion?.start).toHaveBeenCalledExactlyOnceWith(1.05);
 	});
 });

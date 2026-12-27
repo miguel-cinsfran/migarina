@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ActualizadorPlugin.class);
+        registerPlugin(AudioPlugin.class);
         super.onCreate(savedInstanceState);
         getBridge().getWebView().setOnHoverListener((vista, evento) -> {
             if (evento.getActionMasked() == MotionEvent.ACTION_HOVER_EXIT) {

@@ -13,6 +13,7 @@ import {
 } from './audio-web';
 import { CANCIONES, PASO, SOLAPE, proximaCancion, rutaDeTrozo, type Cancion } from './canciones';
 import { rutasDeMiga } from './eventos';
+import { suenaOtraApp as consultarOtraApp } from './otra-app';
 
 interface Dependencias {
 	crearContexto?: () => AudioContext | null;
@@ -20,7 +21,10 @@ interface Dependencias {
 	azar?: () => number;
 	ahora?: () => number;
 	alSaludar?: () => void;
+	suenaOtraApp?: () => Promise<boolean>;
 }
+
+type MarcaSaludo = { saludado: boolean };
 
 interface EstadoArranque {
 	intento: number;
@@ -44,6 +48,7 @@ const ESPERA_APAGADO_MS = 400;
 const DURACION_VUELTA = 0.8;
 const DURACION_VOLUMEN = 0.05;
 const INACTIVIDAD_MS = 30 * 60 * 1000;
+const PAUSA_CORTA_MS = 2000;
 
 function contextoDelNavegador(): AudioContext | null {
 	if (typeof AudioContext === 'undefined') return null;
@@ -55,13 +60,16 @@ export function crearMusica({
 	traer = fetch,
 	azar = Math.random,
 	ahora = Date.now,
-	alSaludar = () => undefined
+	alSaludar = () => undefined,
+	suenaOtraApp = consultarOtraApp
 }: Dependencias = {}) {
 	let contexto: AudioContext | null = null;
 	let gananciaEncendido: GainNode | null = null;
 	let gananciaVolumen: GainNode | null = null;
 	let estado: EstadoArranque | null = null;
 	let intentoActual = 0;
+	let intentoConsulta = 0;
+	let conCancion = false;
 	let abierto = false;
 	let pausada = false;
 	let horaPausa = 0;
@@ -145,7 +153,7 @@ export function crearMusica({
 		};
 	}
 
-	function avisarSaludo(ctx: AudioContext, intento: number, arranque: EstadoArranque | null) {
+	function avisarSaludo(ctx: AudioContext, intento: number, arranque: MarcaSaludo | null) {
 		if (intento !== intentoActual) return;
 		if (!estaCorriendo(ctx)) return;
 		quitarOyentes();
@@ -162,7 +170,7 @@ export function crearMusica({
 	function reanudarContexto(
 		ctx: AudioContext,
 		intento: number,
-		arranque: EstadoArranque | null,
+		arranque: MarcaSaludo | null,
 		haySaludo: boolean
 	) {
 		if (pausada) return;
@@ -294,20 +302,52 @@ export function crearMusica({
 		);
 	}
 
-	function arrancar(conSaludo: boolean) {
-		intentoActual += 1;
-		const intento = intentoActual;
-		cancelarTemporizadores();
-		quitarOyentes();
-		detenerFuentes(fuentesActivas);
-		pausada = false;
-		abierto = true;
-		const ctx = asegurarContexto();
-		if (!ctx) return;
-		if (gananciaEncendido) fijar(ctx, gananciaEncendido.gain, 1);
+	function preguntarOtraApp(): Promise<boolean> {
+		try {
+			return Promise.resolve(suenaOtraApp()).then(
+				(suena) => suena === true,
+				() => false
+			);
+		} catch {
+			return Promise.resolve(false);
+		}
+	}
+
+	function programarSaludo(ctx: AudioContext, saludo: AudioBuffer, nivel: number, cuando: number) {
+		const gananciaSaludo = ctx.createGain();
+		try {
+			gananciaSaludo.gain.value = nivel;
+		} catch {
+			// La ganancia conserva su valor de fábrica si no acepta asignación.
+		}
+		if (gananciaEncendido) gananciaSaludo.connect(gananciaEncendido);
+		const fuenteSaludo = ctx.createBufferSource();
+		fuenteSaludo.buffer = saludo;
+		fuenteSaludo.connect(gananciaSaludo);
+		const registro: RegistroDeFuente = { fuente: fuenteSaludo, ganancia: gananciaSaludo };
+		fuentesActivas.add(registro);
+		fuenteSaludo.onended = () => {
+			fuentesActivas.delete(registro);
+			try {
+				fuenteSaludo.buffer = null;
+			} catch {
+				return;
+			}
+		};
+		try {
+			fuenteSaludo.start(cuando);
+		} catch {
+			// Sin fuente de saludo, la canción sigue sola.
+		}
+	}
+
+	function iniciarConCancion(intento: number, volumen: number, carga: Promise<AudioBuffer | null>) {
 		const nombre = proximaCancion(azar);
 		const cancion = CANCIONES.find((elemento) => elemento.nombre === nombre);
 		if (!cancion) return;
+		const ctx = asegurarContexto();
+		if (!ctx) return;
+		if (gananciaEncendido) fijar(ctx, gananciaEncendido.gain, 1);
 		const arranque: EstadoArranque = {
 			intento,
 			cancion,
@@ -320,20 +360,9 @@ export function crearMusica({
 			saludado: false
 		};
 		estado = arranque;
-		const volumenMiga = AJUSTES.miga.volumen.leer();
-		const correspondeSaludo =
-			conSaludo && migaSeMuestra() && AJUSTES.miga.sonidos.leer() && volumenMiga > 0;
-		const variantesDeSaludo = rutasDeMiga['miga-saludo'];
-		const rutaSaludo = correspondeSaludo
-			? variantesDeSaludo[
-					Math.min(Math.floor(azar() * variantesDeSaludo.length), variantesDeSaludo.length - 1)
-				]
-			: null;
+		conCancion = true;
 		const cargaTrozo = cargarBuffer(ctx, traer, rutaDeTrozo(cancion, 0));
-		const cargaSaludo = rutaSaludo
-			? cargarBuffer(ctx, traer, rutaSaludo)
-			: Promise.resolve(null);
-		void Promise.all([cargaTrozo, cargaSaludo]).then(([trozo, saludo]) => {
+		void Promise.all([cargaTrozo, carga]).then(([trozo, saludo]) => {
 			if (intento !== intentoActual) return;
 			if (estado !== arranque) return;
 			if (!trozo) {
@@ -343,36 +372,56 @@ export function crearMusica({
 			const t = ctx.currentTime + ESPERA_SALUDO;
 			const haySaludo = saludo !== null;
 			const inicioCancion = haySaludo ? t + Math.max(0, saludo!.duration / 2 - 1) : t;
-			if (haySaludo) {
-				const gananciaSaludo = ctx.createGain();
-				try {
-					gananciaSaludo.gain.value = volumenMiga;
-				} catch {
-					// La ganancia conserva su valor de fábrica si no acepta asignación.
-				}
-				if (gananciaEncendido) gananciaSaludo.connect(gananciaEncendido);
-				const fuenteSaludo = ctx.createBufferSource();
-				fuenteSaludo.buffer = saludo;
-				fuenteSaludo.connect(gananciaSaludo);
-				const registro: RegistroDeFuente = { fuente: fuenteSaludo, ganancia: gananciaSaludo };
-				fuentesActivas.add(registro);
-				fuenteSaludo.onended = () => {
-					fuentesActivas.delete(registro);
-					try {
-						fuenteSaludo.buffer = null;
-					} catch {
-						return;
-					}
-				};
-				try {
-					fuenteSaludo.start(t);
-				} catch {
-					// Sin fuente de saludo, la canción sigue sola.
-				}
-			}
+			if (saludo) programarSaludo(ctx, saludo, volumen, t);
 			programarTrozo(arranque, inicioCancion, trozo, false);
 			encolarSiguiente(arranque);
 			reanudarContexto(ctx, intento, arranque, haySaludo);
+		});
+	}
+
+	function arrancar(conSaludo: boolean) {
+		intentoActual += 1;
+		const intento = intentoActual;
+		intentoConsulta += 1;
+		const consulta = intentoConsulta;
+		cancelarTemporizadores();
+		quitarOyentes();
+		detenerFuentes(fuentesActivas);
+		pausada = false;
+		abierto = true;
+		estado = null;
+		conCancion = false;
+		const volumenMiga = AJUSTES.miga.volumen.leer();
+		const correspondeSaludo =
+			conSaludo && migaSeMuestra() && AJUSTES.miga.sonidos.leer() && volumenMiga > 0;
+		const variantesDeSaludo = rutasDeMiga['miga-saludo'];
+		const rutaSaludo = correspondeSaludo
+			? variantesDeSaludo[
+					Math.min(Math.floor(azar() * variantesDeSaludo.length), variantesDeSaludo.length - 1)
+				]
+			: null;
+		if (!conSaludo) {
+			iniciarConCancion(intento, volumenMiga, Promise.resolve(null));
+			return;
+		}
+		const ctxSaludo = rutaSaludo ? asegurarContexto() : null;
+		const cargaSaludo = ctxSaludo
+			? cargarBuffer(ctxSaludo, traer, rutaSaludo!)
+			: Promise.resolve(null);
+		void preguntarOtraApp().then((otraApp) => {
+			if (consulta !== intentoConsulta) return;
+			if (otraApp) {
+				if (!ctxSaludo) return;
+				void cargaSaludo.then((saludo) => {
+					if (consulta !== intentoConsulta || !saludo) return;
+					const ctx = ctxSaludo;
+					if (gananciaEncendido) fijar(ctx, gananciaEncendido.gain, 1);
+					programarSaludo(ctx, saludo, volumenMiga, ctx.currentTime + ESPERA_SALUDO);
+					reanudarContexto(ctx, intento, { saludado: false }, true);
+				});
+				return;
+			}
+			iniciarConCancion(intento, volumenMiga, cargaSaludo);
 		});
 	}
 
@@ -381,10 +430,20 @@ export function crearMusica({
 		arrancar(true);
 	}
 
-	function pausar() {
-		if (!contexto || !gananciaEncendido) return;
+	// La hora es la de la primera pausa: si otra app dejó la música callada, salir
+	// otra vez no la cuenta como recién pausada.
+	function marcarPausa() {
+		if (!pausada) horaPausa = ahora();
 		pausada = true;
-		horaPausa = ahora();
+	}
+
+	function pausar() {
+		intentoConsulta += 1;
+		if (!contexto || !gananciaEncendido) {
+			if (abierto) marcarPausa();
+			return;
+		}
+		marcarPausa();
 		rampa(contexto, gananciaEncendido.gain, 0, DURACION_PAUSA);
 		cancelarSuspension();
 		temporizadorSuspension = setTimeout(() => {
@@ -394,14 +453,26 @@ export function crearMusica({
 		}, ESPERA_SUSPENSION_MS);
 	}
 
+	function reanudar() {
+		cancelarSuspension();
+		pausada = false;
+		const ctx = contexto;
+		if (!conCancion || !ctx) {
+			arrancar(false);
+			return;
+		}
+		if (gananciaEncendido) rampa(ctx, gananciaEncendido.gain, 1, DURACION_VUELTA);
+		reanudarContexto(ctx, intentoActual, estado, false);
+	}
+
 	function volver() {
+		intentoConsulta += 1;
 		if (!abierto) {
 			abrir();
 			return;
 		}
 		if (!pausada) return;
 		if (!AJUSTES.musica.activada.leer()) return;
-		cancelarSuspension();
 		if (ahora() - horaPausa >= INACTIVIDAD_MS) {
 			pausada = false;
 			detenerFuentes(fuentesActivas);
@@ -409,18 +480,21 @@ export function crearMusica({
 			abrir();
 			return;
 		}
-		pausada = false;
-		const ctx = contexto;
-		if (!ctx) {
-			abrir();
+		const consulta = intentoConsulta;
+		if (conCancion && ahora() - horaPausa < PAUSA_CORTA_MS) {
+			reanudar();
 			return;
 		}
-		if (gananciaEncendido) rampa(ctx, gananciaEncendido.gain, 1, DURACION_VUELTA);
-		reanudarContexto(ctx, intentoActual, estado, false);
+		void preguntarOtraApp().then((otraApp) => {
+			if (consulta !== intentoConsulta) return;
+			if (otraApp) return;
+			reanudar();
+		});
 	}
 
 	function activar(valor: boolean) {
 		AJUSTES.musica.activada.guardar(valor);
+		intentoConsulta += 1;
 		if (!valor) {
 			intentoActual += 1;
 			quitarOyentes();

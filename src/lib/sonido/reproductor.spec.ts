@@ -309,3 +309,62 @@ describe('reproductor de audio', () => {
 		await vi.advanceTimersByTimeAsync(0);
 	});
 });
+function documentoFalso() {
+	const oyentes = new Map<string, Set<() => void>>();
+	const documento = {
+		visibilityState: 'visible' as DocumentVisibilityState,
+		addEventListener: vi.fn((tipo: string, oyente: () => void) => {
+			if (!oyentes.has(tipo)) oyentes.set(tipo, new Set());
+			oyentes.get(tipo)!.add(oyente);
+		}),
+		removeEventListener: vi.fn((tipo: string, oyente: () => void) => {
+			oyentes.get(tipo)?.delete(oyente);
+		}),
+		disparar(tipo: string) {
+			for (const oyente of [...(oyentes.get(tipo) ?? [])]) oyente();
+		}
+	};
+	vi.stubGlobal('document', documento);
+	return documento;
+}
+
+describe('página oculta', () => {
+	it('con la página oculta y nada sonando suspende en seguida', async () => {
+		vi.useFakeTimers();
+		const documento = documentoFalso();
+		const { contexto, reproductor } = montar();
+		reproductor.cargar('/sonidos/uno.mp3');
+		expect(documento.addEventListener).toHaveBeenCalledWith(
+			'visibilitychange',
+			expect.any(Function)
+		);
+
+		documento.visibilityState = 'hidden';
+		documento.disparar('visibilitychange');
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(contexto.suspend).toHaveBeenCalledOnce();
+	});
+
+	it('con la página oculta y algo sonando suspende cuando termina el último', async () => {
+		vi.useFakeTimers();
+		const documento = documentoFalso();
+		const { contexto, fuentes, reproductor } = montar();
+		const sonido = reproductor.cargar('/sonidos/uno.mp3');
+		await sonido?.reproducir(0.5);
+
+		documento.visibilityState = 'hidden';
+		documento.disparar('visibilitychange');
+		await vi.advanceTimersByTimeAsync(0);
+		expect(contexto.suspend).not.toHaveBeenCalled();
+
+		fuentes[0].onended?.();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(contexto.suspend).toHaveBeenCalledOnce();
+
+		documento.visibilityState = 'visible';
+		await sonido?.reproducir(0.5);
+		expect(contexto.resume).toHaveBeenCalledOnce();
+		expect(fuentes).toHaveLength(2);
+	});
+});

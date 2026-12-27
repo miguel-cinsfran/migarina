@@ -54,6 +54,16 @@ export function crearReproductorDeAudio({
 		}, INACTIVIDAD);
 	}
 
+	function estaOculta(): boolean {
+		return typeof document !== 'undefined' && document.visibilityState === 'hidden';
+	}
+
+	function alCambiarVisibilidad() {
+		if (!estaOculta() || sonando > 0) return;
+		cancelarInactividad();
+		suspender();
+	}
+
 	function estaCorriendo(ctx: AudioContext): boolean {
 		return !suspendiendo && ctx.state === 'running';
 	}
@@ -104,7 +114,12 @@ export function crearReproductorDeAudio({
 				} catch {
 					return null;
 				}
-				if (contexto) programarInactividad();
+				if (contexto) {
+					programarInactividad();
+					if (typeof document !== 'undefined') {
+						document.addEventListener('visibilitychange', alCambiarVisibilidad);
+					}
+				}
 			}
 			const ctx = contexto;
 			if (!ctx) return null;
@@ -141,7 +156,14 @@ export function crearReproductorDeAudio({
 						fuente.onended = () => {
 							if (ultimaFuente === fuente) ultimaFuente = null;
 							sonando = Math.max(0, sonando - 1);
-							if (sonando === 0) programarInactividad();
+							if (sonando === 0) {
+								if (estaOculta()) {
+									cancelarInactividad();
+									suspender();
+								} else {
+									programarInactividad();
+								}
+							}
 						};
 						sonando += 1;
 						fuente.start();
