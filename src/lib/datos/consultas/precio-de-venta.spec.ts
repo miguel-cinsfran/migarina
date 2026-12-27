@@ -228,6 +228,8 @@ describe('precio de venta elegido', () => {
 		const id = await crearMercancia(base, 'Tazas', null);
 		await registrarCompra(base, id, 10, 1500, [{ concepto: 'Pasaje', montoCentavos: 2000 }]);
 		await guardarPrecioDeMercancia(base, id, { recargoPorciento: null, precioFijoCentavos: 3500 });
+		// Dos compras del mismo milisegundo empatan y cualquiera sale como la última.
+		await base.compras.toCollection().modify({ fecha: 1 });
 
 		await registrarCompra(base, id, 10, 1800, [{ concepto: 'Pasaje', montoCentavos: 2000 }]);
 		const [item] = await listarMercanciasConCosto(base);
