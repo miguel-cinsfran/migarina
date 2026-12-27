@@ -1,4 +1,4 @@
-import { createRawSnippet, tick } from 'svelte';
+import { createRawSnippet } from 'svelte';
 import { page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -89,11 +89,10 @@ describe('BuscadorDeLista', () => {
 	it('al escribir azu quedan solo los que coinciden', async () => {
 		render(BuscadorDeLista, propiedades(nueve));
 		await page.getByRole('searchbox', { name: etiqueta }).fill('azu');
-		await tick();
 
-		expect([...document.querySelectorAll('li')].map((fila) => fila.textContent)).toEqual([
-			'Azúcar morena'
-		]);
+		await expect
+			.poll(() => [...document.querySelectorAll('li')].map((fila) => fila.textContent))
+			.toEqual(['Azúcar morena']);
 	});
 
 	it('anuncia la cantidad 700 ms después de la última tecla', async () => {
