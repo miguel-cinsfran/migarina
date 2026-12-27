@@ -28,11 +28,13 @@ La primera versión pública.
 - «Cocinar» muestra los ingredientes para tachar, los pasos uno por uno y
   un temporizador que avisa con la pantalla apagada.
 - Recordatorios de entregas, cobros y respaldo.
-- Respaldo de todos los datos en un archivo que se puede volver a cargar.
+- Respaldo de todos los datos en un archivo que se puede volver a cargar. Además
+  se guarda sola una copia por semana en Documentos, y quedan las últimas cuatro.
 - Busca versiones nuevas una vez al día. Se puede elegir que avise, que se
   instale sola o que no busque.
 - Miga, una gata que acompaña en cada pestaña, con sonidos que se pueden
   bajar o apagar. También se puede ocultar.
 - Música de fondo: una guarania, boleros y bossa nova en orden al azar. Miga
-  saluda al abrir la app. Se regula o se apaga en Configuración, Música.
+  saluda al abrir la app. No empieza si ya suena otra app. Se regula o se apaga en
+  Configuración, Música.
 - Tema claro, oscuro y de alto contraste.
