@@ -1,6 +1,16 @@
 import { migaSeMuestra } from '$lib/miga/presencia';
 import { saludar } from '$lib/miga/saludo.svelte';
 import { AJUSTES } from '$lib/preferencias/ajustes';
+import {
+	cargarBuffer,
+	detenerFuentes,
+	estaCorriendo,
+	fijar,
+	rampa,
+	rampaEn,
+	suspender,
+	type RegistroDeFuente
+} from './audio-web';
 import { CANCIONES, PASO, SOLAPE, proximaCancion, rutaDeTrozo, type Cancion } from './canciones';
 import { rutasDeMiga } from './eventos';
 
@@ -10,11 +20,6 @@ interface Dependencias {
 	azar?: () => number;
 	ahora?: () => number;
 	alSaludar?: () => void;
-}
-
-interface RegistroDeFuente {
-	fuente: AudioBufferSourceNode;
-	ganancia: GainNode;
 }
 
 interface EstadoArranque {
@@ -91,45 +96,6 @@ export function crearMusica({
 		return contexto;
 	}
 
-	function rampa(param: AudioParam, objetivo: number, duracion: number) {
-		if (!contexto) return;
-		const cuando = contexto.currentTime;
-		try {
-			param.cancelScheduledValues(cuando);
-			param.setValueAtTime(param.value, cuando);
-			param.linearRampToValueAtTime(objetivo, cuando + duracion);
-		} catch {
-			return;
-		}
-	}
-
-	function fijar(param: AudioParam, valor: number) {
-		if (!contexto) return;
-		const cuando = contexto.currentTime;
-		try {
-			param.cancelScheduledValues(cuando);
-			param.setValueAtTime(valor, cuando);
-		} catch {
-			return;
-		}
-	}
-
-	function rampaEn(
-		param: AudioParam,
-		desde: number,
-		hasta: number,
-		cuando: number,
-		duracion: number
-	) {
-		try {
-			param.cancelScheduledValues(cuando);
-			param.setValueAtTime(desde, cuando);
-			param.linearRampToValueAtTime(hasta, cuando + duracion);
-		} catch {
-			return;
-		}
-	}
-
 	function cancelarSuspension() {
 		if (temporizadorSuspension !== null) {
 			clearTimeout(temporizadorSuspension);
@@ -179,10 +145,6 @@ export function crearMusica({
 		};
 	}
 
-	function estaCorriendo(ctx: AudioContext): boolean {
-		return ctx.state === 'running';
-	}
-
 	function avisarSaludo(ctx: AudioContext, intento: number, arranque: EstadoArranque | null) {
 		if (intento !== intentoActual) return;
 		if (!estaCorriendo(ctx)) return;
@@ -227,38 +189,6 @@ export function crearMusica({
 		if (estaCorriendo(ctx)) quitarOyentes();
 	}
 
-	async function cargarBuffer(ctx: AudioContext, ruta: string): Promise<AudioBuffer | null> {
-		try {
-			const respuesta = await traer(ruta);
-			if (!respuesta.ok) return null;
-			const datos = await respuesta.arrayBuffer();
-			return await ctx.decodeAudioData(datos);
-		} catch {
-			return null;
-		}
-	}
-
-	function detenerFuentes() {
-		for (const registro of [...fuentesActivas]) {
-			fuentesActivas.delete(registro);
-			try {
-				registro.fuente.onended = null;
-			} catch {
-				continue;
-			}
-			try {
-				registro.fuente.stop();
-			} catch {
-				continue;
-			}
-			try {
-				registro.fuente.buffer = null;
-			} catch {
-				continue;
-			}
-		}
-	}
-
 	function encolarTrozo(
 		arranque: EstadoArranque,
 		cancion: Cancion,
@@ -273,7 +203,7 @@ export function crearMusica({
 			if (arranque.fallido) return;
 			const ctx = contexto;
 			if (!ctx || !gananciaVolumen) return;
-			const buffer = await cargarBuffer(ctx, rutaDeTrozo(cancion, indice));
+			const buffer = await cargarBuffer(ctx, traer, rutaDeTrozo(cancion, indice));
 			if (intento !== intentoActual) return;
 			if (arranque.fallido) return;
 			if (!buffer) {
@@ -369,12 +299,12 @@ export function crearMusica({
 		const intento = intentoActual;
 		cancelarTemporizadores();
 		quitarOyentes();
-		detenerFuentes();
+		detenerFuentes(fuentesActivas);
 		pausada = false;
 		abierto = true;
 		const ctx = asegurarContexto();
 		if (!ctx) return;
-		if (gananciaEncendido) fijar(gananciaEncendido.gain, 1);
+		if (gananciaEncendido) fijar(ctx, gananciaEncendido.gain, 1);
 		const nombre = proximaCancion(azar);
 		const cancion = CANCIONES.find((elemento) => elemento.nombre === nombre);
 		if (!cancion) return;
@@ -399,8 +329,10 @@ export function crearMusica({
 					Math.min(Math.floor(azar() * variantesDeSaludo.length), variantesDeSaludo.length - 1)
 				]
 			: null;
-		const cargaTrozo = cargarBuffer(ctx, rutaDeTrozo(cancion, 0));
-		const cargaSaludo = rutaSaludo ? cargarBuffer(ctx, rutaSaludo) : Promise.resolve(null);
+		const cargaTrozo = cargarBuffer(ctx, traer, rutaDeTrozo(cancion, 0));
+		const cargaSaludo = rutaSaludo
+			? cargarBuffer(ctx, traer, rutaSaludo)
+			: Promise.resolve(null);
 		void Promise.all([cargaTrozo, cargaSaludo]).then(([trozo, saludo]) => {
 			if (intento !== intentoActual) return;
 			if (estado !== arranque) return;
@@ -444,14 +376,6 @@ export function crearMusica({
 		});
 	}
 
-	function suspender(ctx: AudioContext) {
-		try {
-			void Promise.resolve(ctx.suspend()).catch(() => undefined);
-		} catch {
-			return;
-		}
-	}
-
 	function abrir() {
 		if (!AJUSTES.musica.activada.leer()) return;
 		arrancar(true);
@@ -461,7 +385,7 @@ export function crearMusica({
 		if (!contexto || !gananciaEncendido) return;
 		pausada = true;
 		horaPausa = ahora();
-		rampa(gananciaEncendido.gain, 0, DURACION_PAUSA);
+		rampa(contexto, gananciaEncendido.gain, 0, DURACION_PAUSA);
 		cancelarSuspension();
 		temporizadorSuspension = setTimeout(() => {
 			temporizadorSuspension = null;
@@ -480,7 +404,7 @@ export function crearMusica({
 		cancelarSuspension();
 		if (ahora() - horaPausa >= INACTIVIDAD_MS) {
 			pausada = false;
-			detenerFuentes();
+			detenerFuentes(fuentesActivas);
 			quitarOyentes();
 			abrir();
 			return;
@@ -491,7 +415,7 @@ export function crearMusica({
 			abrir();
 			return;
 		}
-		if (gananciaEncendido) rampa(gananciaEncendido.gain, 1, DURACION_VUELTA);
+		if (gananciaEncendido) rampa(ctx, gananciaEncendido.gain, 1, DURACION_VUELTA);
 		reanudarContexto(ctx, intentoActual, estado, false);
 	}
 
@@ -504,14 +428,14 @@ export function crearMusica({
 			cancelarApagado();
 			pausada = false;
 			if (contexto && gananciaEncendido) {
-				rampa(gananciaEncendido.gain, 0, DURACION_APAGADO);
+				rampa(contexto, gananciaEncendido.gain, 0, DURACION_APAGADO);
 				temporizadorApagado = setTimeout(() => {
 					temporizadorApagado = null;
-					detenerFuentes();
+					detenerFuentes(fuentesActivas);
 					if (contexto) suspender(contexto);
 				}, ESPERA_APAGADO_MS);
 			} else {
-				detenerFuentes();
+				detenerFuentes(fuentesActivas);
 			}
 			return;
 		}
@@ -522,7 +446,9 @@ export function crearMusica({
 
 	function cambiarVolumen(valor: number) {
 		AJUSTES.musica.volumen.guardar(valor);
-		if (contexto && gananciaVolumen) rampa(gananciaVolumen.gain, valor, DURACION_VOLUMEN);
+		if (contexto && gananciaVolumen) {
+			rampa(contexto, gananciaVolumen.gain, valor, DURACION_VOLUMEN);
+		}
 	}
 
 	return {
