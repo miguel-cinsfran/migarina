@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onDestroy, tick } from 'svelte';
 	import { formatear } from '$lib/dominio/dinero';
 	import { interpretarEntero, interpretarMonto } from '$lib/dominio/entrada';
 	import type { Moneda, Presentacion, PresentacionDeLinea } from '$lib/dominio/tipos';
@@ -44,6 +44,9 @@
 	let errores = $state<Record<string, string>>({});
 	let guardando = $state(false);
 	let referenciaProducto = $state<HTMLSelectElement>();
+	let quieto = $state(false);
+	let pausa: ReturnType<typeof setTimeout> | undefined;
+	onDestroy(() => clearTimeout(pausa));
 
 	const ayudaPrecioId = 'precio-de-pedido-ayuda';
 
@@ -76,6 +79,14 @@
 				: M.pedidos.ayudaPrecio
 	);
 
+	// Los errores empujan el botón hacia abajo: sin esta pausa, un segundo toque
+	// rápido en el mismo lugar cae en el campo del precio.
+	function ignorarToques() {
+		quieto = true;
+		clearTimeout(pausa);
+		pausa = setTimeout(() => (quieto = false), 400);
+	}
+
 	async function agregar(evento: SubmitEvent) {
 		evento.preventDefault();
 		if (guardando) return;
@@ -91,6 +102,7 @@
 			nuevos.precio = M.pedidos.errorPrecioRequerido;
 		errores = nuevos;
 		if (Object.keys(nuevos).length > 0 || cantidadInterpretada === null) {
+			ignorarToques();
 			alFallar?.();
 			await tick();
 			if (errores.producto) referenciaProducto?.focus();
@@ -113,6 +125,7 @@
 			else await alAgregar(tipo, refId, cantidadInterpretada as number, precioInterpretado);
 		} catch {
 			errores = { producto: M.pedidos.errorAgregar };
+			ignorarToques();
 			alFallar?.();
 			await tick();
 			referenciaProducto?.focus();
@@ -136,7 +149,7 @@
 	{#if recetas.length === 0 && mercancias.length === 0}
 		<p>{M.pedidos.sinProductos}</p>
 	{:else}
-		<form novalidate onsubmit={agregar} aria-label={titulo ? undefined : textoBoton}>
+		<form class:quieto novalidate onsubmit={agregar} aria-label={titulo ? undefined : textoBoton}>
 			<div class="campo">
 				<label for="producto-de-pedido" id="producto-de-pedido-etiqueta" aria-hidden="true"
 					>{M.pedidos.etiquetaProducto}</label
@@ -212,6 +225,9 @@
 	.campo {
 		display: grid;
 		gap: 0.75rem;
+	}
+	.quieto {
+		pointer-events: none;
 	}
 	h2,
 	p {

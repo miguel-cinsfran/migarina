@@ -1,3 +1,4 @@
+import '../../app.css';
 import { page } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -100,6 +101,20 @@ describe('AgregarAlPedido', () => {
 
 		await expect.poll(() => alAgregar.mock.calls.length).toBe(1);
 		expect(alAgregar).toHaveBeenCalledWith('mercancia', 'platos', 2, 4550);
+	});
+
+	it('un segundo toque rápido con los campos vacíos no cae en ningún campo', async () => {
+		render(AgregarAlPedido, base());
+		const boton = page.getByRole('button', { name: 'Agregar' }).element();
+		const zona = boton.getBoundingClientRect();
+		const x = zona.x + zona.width / 2;
+		const y = zona.y + 8;
+		const bajoElDedo = () => document.elementFromPoint(x, y)?.closest('input, select, button');
+		await page.getByRole('button', { name: 'Agregar' }).click();
+		await expect.element(page.getByText('Escribe un número entero')).toBeInTheDocument();
+
+		expect(bajoElDedo()).toBeNull();
+		await expect.poll(bajoElDedo).not.toBeNull();
 	});
 
 	it('usa campo de texto y no deshabilita agregar', async () => {
