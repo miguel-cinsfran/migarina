@@ -237,14 +237,7 @@ describe('toques en Miga', () => {
 	});
 
 	it('adormilada despierta al tocarla y sigue por las ramas normales', () => {
-		const reaccion = alTocar(
-			vidaInicial('adormilada'),
-			escena,
-			noche,
-			false,
-			true,
-			() => 0
-		);
+		const reaccion = alTocar(vidaInicial('adormilada'), escena, noche, false, true, () => 0);
 		expect(reaccion.vida.sueno).toBe('despierta');
 		expect(reaccion.gesto).toBe(escena.frases[0].gesto);
 		expect(reaccion.anuncio).toBe(escena.frases[0].texto);

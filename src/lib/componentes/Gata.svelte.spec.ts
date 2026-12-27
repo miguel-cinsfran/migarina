@@ -632,14 +632,12 @@ describe('Gata', () => {
 		const altoEnReposo = await enInstante(
 			'estirarse',
 			0,
-			(dibujo) =>
-				dibujo.querySelector('.cuerpo')!.getBoundingClientRect().height / escalaDe(dibujo)
+			(dibujo) => dibujo.querySelector('.cuerpo')!.getBoundingClientRect().height / escalaDe(dibujo)
 		);
 		const altoAMitad = await enInstante(
 			'estirarse',
 			800,
-			(dibujo) =>
-				dibujo.querySelector('.cuerpo')!.getBoundingClientRect().height / escalaDe(dibujo)
+			(dibujo) => dibujo.querySelector('.cuerpo')!.getBoundingClientRect().height / escalaDe(dibujo)
 		);
 		expect(altoAMitad).toBeGreaterThan(altoEnReposo * 1.3);
 	});
@@ -1204,9 +1202,7 @@ describe('Gata', () => {
 			await apagada.rerender({ postura: 'acostada' });
 			await tick();
 			expect(dibujoApagada.getAnimations({ subtree: true })).toEqual([]);
-			expect(getComputedStyle(dibujoApagada.querySelector('.cabeza')!).translate).toBe(
-				'0px 24px'
-			);
+			expect(getComputedStyle(dibujoApagada.querySelector('.cabeza')!).translate).toBe('0px 24px');
 			await apagada.unmount();
 		} finally {
 			if (movimiento === null) raiz.removeAttribute('data-movimiento');
