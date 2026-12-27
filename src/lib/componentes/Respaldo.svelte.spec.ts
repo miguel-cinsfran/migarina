@@ -25,6 +25,11 @@ const dobles = vi.hoisted(() => ({
 }));
 
 const esNativa = vi.spyOn(Capacitor, 'isNativePlatform');
+const permisos = vi.hoisted(() => vi.fn());
+vi.mock('@capacitor/filesystem', async (importOriginal) => ({
+	...(await importOriginal<typeof import('@capacitor/filesystem')>()),
+	Filesystem: { checkPermissions: permisos }
+}));
 
 vi.mock('$lib/datos/respaldo', async (importOriginal) => ({
 	...(await importOriginal<typeof import('$lib/datos/respaldo')>()),
@@ -120,6 +125,7 @@ describe('Respaldo', () => {
 		vi.clearAllMocks();
 		localStorage.clear();
 		esNativa.mockReturnValue(false);
+		permisos.mockResolvedValue({ publicStorage: 'granted' });
 		dobles.intentarCopiaAutomatica.mockResolvedValue(undefined);
 		dobles.leerUltimaCopia.mockReturnValue(null);
 		orden = [];
@@ -368,6 +374,25 @@ describe('Respaldo', () => {
 		const texto = M.respaldo.ultimaAutomatica(fechaLarga(ultima));
 		await expect.element(page.getByText(texto, { exact: true })).toBeInTheDocument();
 		expect(document.activeElement).toBe(interruptor.element());
+	});
+
+	it('en Android 10 o anterior avisa que no puede guardar y no ofrece la copia automática', async () => {
+		esNativa.mockReturnValue(true);
+		permisos.mockResolvedValue({ publicStorage: 'prompt' });
+		render(Respaldo);
+
+		await expect.element(page.getByText(M.respaldo.androidViejo)).toBeInTheDocument();
+		expect(page.getByRole('switch', { name: M.respaldo.automatica }).query()).toBeNull();
+		expect((await axe.run(document.body)).violations).toEqual([]);
+	});
+
+	it('desde Android 11 no muestra el aviso de Android viejo', async () => {
+		esNativa.mockReturnValue(true);
+		render(Respaldo);
+
+		await expect.element(page.getByRole('switch', { name: M.respaldo.automatica })).toBeVisible();
+		expect(permisos).toHaveBeenCalled();
+		expect(page.getByText(M.respaldo.androidViejo).query()).toBeNull();
 	});
 
 	it('en el navegador no muestra el interruptor ni copias automáticas', () => {

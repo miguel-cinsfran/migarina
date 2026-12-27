@@ -30,8 +30,8 @@ versiones nuevas, una vez al día. Esa búsqueda se puede desactivar.
 
 ## Instalación
 
-Hace falta Android 7 o posterior. El archivo `.apk` de la última versión se
-descarga y se abre en el teléfono.
+Hace falta Android 7 o posterior, y Android 11 para guardar respaldos en el
+teléfono. El archivo `.apk` de la última versión se descarga y se abre en él.
 Android pide permiso para instalar apps desde el navegador o el
 gestor de archivos que se use. Las versiones siguientes se instalan desde la
 propia app.

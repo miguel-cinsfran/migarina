@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { Capacitor } from '@capacitor/core';
+	import { Filesystem } from '@capacitor/filesystem';
 	import { avisar } from '$lib/a11y/avisar.svelte';
 	import { anunciarPolite } from '$lib/a11y/live-region';
 	import { intentarCopiaAutomatica, leerUltimaCopia } from '$lib/datos/copia-automatica';
@@ -26,6 +27,7 @@
 	let archivoParaImportar = $state<Exportacion | null>(null);
 	let contenidoArchivo = $state<string | null>(null);
 	let sinCopia = $state(false);
+	let androidViejo = $state(false);
 	let automatica = $state(AJUSTES.respaldo.automatica.leer());
 	let ultima = $state<number | null>(leerUltimaCopia());
 
@@ -34,6 +36,12 @@
 	onMount(() => {
 		automatica = AJUSTES.respaldo.automatica.leer();
 		ultima = leerUltimaCopia();
+		if (!esNativo) return;
+		// Desde Android 11 responde siempre que sí, sin preguntar nada.
+		Filesystem.checkPermissions().then(
+			(permiso) => (androidViejo = permiso.publicStorage !== 'granted'),
+			() => undefined
+		);
 	});
 
 	async function cambiarAutomatica(valor: boolean) {
@@ -160,7 +168,9 @@
 	<button type="button" class="boton-secundario" onclick={exportar} aria-busy={procesando}
 		>{M.respaldo.botonExportar}</button
 	>
-	{#if esNativo}
+	{#if androidViejo}
+		<p class="aviso">{M.respaldo.androidViejo}</p>
+	{:else if esNativo}
 		<div class="bloque">
 			<FilaInterruptor
 				nombre={M.respaldo.automatica}

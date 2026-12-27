@@ -7,6 +7,8 @@ export const TEXTOS_DE_RESPALDO = {
 	titulo: 'Respaldo',
 	descripcion: 'Guarda una copia de tus datos en un archivo o recupera una copia anterior.',
 	botonExportar: 'Exportar respaldo',
+	androidViejo:
+		'Este teléfono tiene Android 10 o anterior. La app no puede guardar copias en Documentos.',
 	automatica: 'Copia automática',
 	automaticaDetalle: 'Una por semana en Documentos. Quedan las últimas cuatro.',
 	ultimaAutomatica: (fecha: string) => `Última copia automática: ${fecha}.`,
