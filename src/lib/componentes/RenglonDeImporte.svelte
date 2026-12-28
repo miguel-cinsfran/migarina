@@ -12,12 +12,15 @@
 		destacado?: boolean;
 		tono?: 'precio' | 'neutro';
 	} = $props();
+
+	// Los dos puntos separan la frase que se oye; a la vista ya separa la columna.
+	let etiquetaVisible = $derived(etiqueta.replace(/:$/, ''));
 </script>
 
 <p class:destacado class:tono-precio={tono === 'precio'}>
 	<span class="texto-encima">{texto ?? `${etiqueta} ${importe}`}</span>
 	<span class="visible" aria-hidden="true">
-		<span class="etiqueta">{etiqueta}</span>
+		<span class="etiqueta">{etiquetaVisible}</span>
 		<span class="cifra">{importe}</span>
 	</span>
 </p>

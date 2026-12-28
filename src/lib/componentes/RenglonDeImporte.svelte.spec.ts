@@ -68,7 +68,7 @@ describe('RenglonDeImporte', () => {
 		const visual = parrafo.querySelector('[aria-hidden="true"]') as HTMLElement;
 		expect(visual).toBeTruthy();
 		expect(visual.querySelector('.cifra')?.textContent).toBe('$850.00');
-		expect(visual.querySelector('.etiqueta')?.textContent).toBe('Costo de la tanda:');
+		expect(visual.querySelector('.etiqueta')?.textContent).toBe('Costo de la tanda');
 		vista.unmount();
 
 		const conTexto = render(RenglonDeImporte, {
