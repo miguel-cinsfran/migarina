@@ -16,7 +16,7 @@ const HUELLA = 'a'.repeat(64);
 const PUBLICADA: Publicada = {
 	version: '0.9.0',
 	novedades: ['Una mejora', 'Otra mejora'],
-	url: 'https://github.com/miguel-cinsfran/migarina-descargas/releases/download/v0.9.0/migarina.apk',
+	url: 'https://github.com/miguel-cinsfran/migarina/releases/download/v0.9.0/migarina.apk',
 	sha256: HUELLA,
 	tamano: 4900000
 };
