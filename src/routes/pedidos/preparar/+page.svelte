@@ -69,7 +69,7 @@
 		display: flex;
 		min-height: 56px;
 		align-items: center;
-		padding: 0.65rem 0.85rem;
+		padding: 0.7rem 0.9rem;
 		color: var(--color-text-primary);
 		font: inherit;
 		text-align: left;

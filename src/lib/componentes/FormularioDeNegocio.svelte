@@ -102,7 +102,7 @@
 	form,
 	.campo {
 		display: grid;
-		gap: 0.75rem;
+		gap: 1rem;
 	}
 
 	.campo {

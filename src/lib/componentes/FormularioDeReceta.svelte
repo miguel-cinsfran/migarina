@@ -12,7 +12,6 @@
 	import AvisoDeBorrador from './AvisoDeBorrador.svelte';
 	import CampoNumerico from './CampoNumerico.svelte';
 	import FilaInterruptor from './FilaInterruptor.svelte';
-	import Mas from './iconos/Mas.svelte';
 
 	let {
 		onGuardado,
@@ -279,8 +278,7 @@
 		</div>
 	</div>
 	<button type="submit" class="boton-principal"
-		>{#if esEdicion}{M.comun.botonGuardarCambios}{:else}<Mas tamano="1.25em" />{M.recetas
-				.botonGuardar}{/if}</button
+		>{esEdicion ? M.comun.botonGuardarCambios : M.recetas.botonGuardar}</button
 	>
 </form>
 

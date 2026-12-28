@@ -104,4 +104,7 @@
 		display: grid;
 		gap: 0.75rem;
 	}
+	form {
+		gap: 1rem;
+	}
 </style>

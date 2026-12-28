@@ -1,3 +1,4 @@
+import '../../app.css';
 import { page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -5,6 +6,7 @@ import axe from 'axe-core';
 import { resetearAvisoVisible } from '$lib/a11y/avisar.svelte';
 import { NombreRepetido } from '$lib/datos/consultas/comun';
 import type { Moneda } from '$lib/dominio/tipos';
+import { M } from '$lib/mensajes/ui';
 import { leerTexto } from '$lib/preferencias/guardadas';
 import { sonido } from '$lib/sonido/sonido';
 import FormularioDeCompra from './FormularioDeCompra.svelte';
@@ -30,6 +32,37 @@ describe('FormularioDeCompra', () => {
 		expect(document.querySelectorAll('input[inputmode="numeric"][type="text"]')).toHaveLength(1);
 		expect(document.querySelectorAll('input[inputmode="decimal"][type="text"]')).toHaveLength(2);
 		await expect.element(page.getByRole('button', { name: 'Guardar compra' })).not.toBeDisabled();
+	});
+
+	it('quita el más de guardar y lo pone en agregar gasto', async () => {
+		const vista = render(FormularioDeCompra, { moneda, onGuardado: () => undefined });
+		expect(
+			page.getByRole('button', { name: 'Guardar compra' }).element().querySelector('svg')
+		).toBeNull();
+		const agregar = page.getByRole('button', { name: 'Agregar gasto' }).element();
+		expect(agregar.querySelector('svg[data-gesto="mas"]')).not.toBeNull();
+		await vista.unmount();
+
+		render(FormularioDeCompra, {
+			moneda,
+			onGuardado: () => undefined,
+			onCancelado: () => undefined
+		});
+		expect(
+			page.getByRole('button', { name: 'Guardar compra' }).element().querySelector('svg')
+		).toBeNull();
+	});
+
+	it('agrupa los gastos del viaje sin recuadro', async () => {
+		render(FormularioDeCompra, { moneda, onGuardado: () => undefined });
+		const grupo = page
+			.getByRole('group', { name: M.mercancias.gastosViaje })
+			.element() as HTMLElement;
+		const estilo = getComputedStyle(grupo);
+		expect(estilo.borderTopWidth).toBe('0px');
+		expect(estilo.borderRightWidth).toBe('0px');
+		expect(estilo.borderBottomWidth).toBe('0px');
+		expect(estilo.borderLeftWidth).toBe('0px');
 	});
 
 	it('agrega otro renglón y enfoca su concepto', async () => {

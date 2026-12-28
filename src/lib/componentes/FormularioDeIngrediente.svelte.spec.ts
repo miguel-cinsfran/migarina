@@ -40,6 +40,14 @@ describe('FormularioDeIngrediente', () => {
 			.not.toBeDisabled();
 	});
 
+	it('el botón de guardar no lleva ícono', () => {
+		render(FormularioDeIngrediente, { moneda, onGuardado: () => undefined });
+
+		expect(
+			page.getByRole('button', { name: 'Guardar ingrediente' }).element().querySelector('svg')
+		).toBeNull();
+	});
+
 	it('pide el teclado con coma para el precio y la cantidad', async () => {
 		render(FormularioDeIngrediente, { moneda, onGuardado: () => undefined });
 

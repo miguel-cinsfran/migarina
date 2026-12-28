@@ -22,7 +22,9 @@
 <div class="pantalla">
 	<BotonVolver destino="/compras" seccion={M.barra.nombres.compras} />
 	<h1 tabindex="-1">{M.barra.nombres.ingredientes}</h1>
-	<p>{M.ingredientes.descripcion}</p>
+	{#if ingredientesVivos.valor?.length === 0}
+		<p>{M.ingredientes.descripcion}</p>
+	{/if}
 	<a
 		class="boton-principal"
 		href={resolve('/ingredientes/nuevo')}

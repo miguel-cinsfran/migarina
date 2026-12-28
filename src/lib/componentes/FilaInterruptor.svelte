@@ -50,7 +50,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem;
-		padding: 0.65rem 0.85rem;
+		padding: 0.7rem 0.9rem;
 		border-radius: 0;
 		background: transparent;
 		color: var(--color-text-primary);

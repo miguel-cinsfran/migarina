@@ -315,7 +315,7 @@
 			</div>
 		{/each}
 		<button bind:this={botonAgregar} type="button" class="boton-secundario" onclick={agregarGasto}
-			>{M.comun.botonAgregarGasto}</button
+			><Mas tamano="1.25em" />{M.comun.botonAgregarGasto}</button
 		>
 	</fieldset>
 	{#if onCancelado}
@@ -323,14 +323,10 @@
 			<button type="button" class="boton-secundario" onclick={onCancelado}
 				>{M.comun.botonCancelar}</button
 			>
-			<button type="submit" class="boton-principal"
-				><Mas tamano="1.25em" />{M.mercancias.botonGuardarCompra}</button
-			>
+			<button type="submit" class="boton-principal">{M.mercancias.botonGuardarCompra}</button>
 		</div>
 	{:else}
-		<button type="submit" class="boton-principal"
-			><Mas tamano="1.25em" />{M.mercancias.botonGuardarCompra}</button
-		>
+		<button type="submit" class="boton-principal">{M.mercancias.botonGuardarCompra}</button>
 	{/if}
 </form>
 
@@ -347,9 +343,13 @@
 		margin: 0;
 	}
 	fieldset {
-		padding: 0.9rem;
-		border: 1px solid var(--color-borde);
-		border-radius: var(--radio-tarjeta);
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+	legend {
+		padding: 0;
+		margin-bottom: 0.5rem;
 	}
 	legend,
 	label {

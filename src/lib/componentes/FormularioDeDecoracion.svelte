@@ -6,7 +6,6 @@
 	import { guardarConNombre } from '$lib/interfaz/guardar-con-nombre';
 	import { M } from '$lib/mensajes/ui';
 	import CampoNumerico from './CampoNumerico.svelte';
-	import Mas from './iconos/Mas.svelte';
 
 	let {
 		moneda,
@@ -104,17 +103,18 @@
 			mensajeError={errorPrecio}
 		/>
 	</div>
-	<button type="submit" class="boton-principal"
-		>{#if !inicial}<Mas tamano="1.25em" />{/if}{textoBoton}</button
-	>
+	<button type="submit" class="boton-principal">{textoBoton}</button>
 </form>
 
 <style>
 	form,
-	.campos,
+	.campos {
+		display: grid;
+		gap: 1rem;
+	}
 	.campo {
 		display: grid;
-		gap: 0.75rem;
+		gap: 0.35rem;
 	}
 	label {
 		font-weight: 600;

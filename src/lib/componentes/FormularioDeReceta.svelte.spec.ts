@@ -22,6 +22,13 @@ describe('FormularioDeReceta', () => {
 		await expect.element(page.getByRole('button', { name: 'Guardar receta' })).not.toBeDisabled();
 	});
 
+	it('el botón de guardar no lleva ícono', () => {
+		render(FormularioDeReceta, { onGuardado: () => undefined });
+		expect(
+			page.getByRole('button', { name: 'Guardar receta' }).element().querySelector('svg')
+		).toBeNull();
+	});
+
 	it('no pide el recargo propio en el formulario de datos', () => {
 		render(FormularioDeReceta, { onGuardado: () => undefined });
 		expect(document.getElementById('recargo')).toBeNull();

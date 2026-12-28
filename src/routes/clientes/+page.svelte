@@ -19,7 +19,9 @@
 <div class="pantalla">
 	<BotonVolver destino="/pedidos" seccion={M.barra.nombres.pedidos} />
 	<h1 tabindex="-1">{M.clientes.titulo}</h1>
-	<p>{M.clientes.descripcion}</p>
+	{#if clientesVivos.valor?.length === 0}
+		<p>{M.clientes.descripcion}</p>
+	{/if}
 	<a
 		class="boton-principal"
 		href={resolve('/clientes/nuevo')}

@@ -224,7 +224,15 @@
 	form,
 	.campo {
 		display: grid;
+	}
+	section {
 		gap: 0.75rem;
+	}
+	form {
+		gap: 1rem;
+	}
+	.campo {
+		gap: 0.35rem;
 	}
 	.quieto {
 		pointer-events: none;

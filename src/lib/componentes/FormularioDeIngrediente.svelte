@@ -10,7 +10,6 @@
 	import { M } from '$lib/mensajes/ui';
 	import AvisoDeBorrador from './AvisoDeBorrador.svelte';
 	import CampoNumerico from './CampoNumerico.svelte';
-	import Mas from './iconos/Mas.svelte';
 
 	let {
 		moneda,
@@ -158,7 +157,7 @@
 		/>
 	</div>
 	<button type="submit" class="boton-principal" disabled={guardando}
-		><Mas tamano="1.25em" />{M.ingredientes.botonGuardar}</button
+		>{M.ingredientes.botonGuardar}</button
 	>
 </form>
 

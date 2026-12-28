@@ -9,6 +9,7 @@ import { M } from '$lib/mensajes/ui';
 import Etiqueta from './iconos/Etiqueta.svelte';
 import Olla from './iconos/Olla.svelte';
 import FilaDeAjuste from './FilaDeAjuste.svelte';
+import FilaDeLista from './FilaDeLista.svelte';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn(() => Promise.resolve()) }));
 
@@ -164,6 +165,30 @@ describe('FilaDeAjuste', () => {
 		document.body.appendChild(sonda);
 		expect(getComputedStyle(icono).color).toBe(getComputedStyle(sonda).color);
 		sonda.remove();
+	});
+
+	it('con ícono el texto empieza donde el de FilaDeLista con dibujo', () => {
+		const bloque = document.createElement('ul');
+		bloque.className = 'bloque';
+		bloque.style.width = '320px';
+		document.body.appendChild(bloque);
+		try {
+			render(
+				FilaDeAjuste,
+				{ titulo: 'Olla', icono: Olla, destino: '/pedidos/preparar' },
+				{ baseElement: bloque }
+			);
+			render(
+				FilaDeLista,
+				{ texto: 'Galletas', dibujo: 'galleta', destino: '/recetas/galletas' },
+				{ baseElement: bloque }
+			);
+			const textoAjuste = bloque.querySelector('.titulo')!.getBoundingClientRect().left;
+			const textoLista = bloque.querySelector('.principal')!.getBoundingClientRect().left;
+			expect(Math.abs(textoAjuste - textoLista)).toBeLessThan(1);
+		} finally {
+			bloque.remove();
+		}
 	});
 
 	it('sin ícono la fila se ve como hoy y la flecha sigue animando', () => {

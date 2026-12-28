@@ -56,7 +56,7 @@
 	.ajuste {
 		display: grid;
 		gap: 0.5rem;
-		padding: 0.65rem 0.85rem;
+		padding: 0.7rem 0.9rem;
 	}
 
 	.encabezado {

@@ -18,11 +18,11 @@ function propiedades(extra: Record<string, unknown> = {}) {
 }
 
 describe('FormularioDeDecoracion', () => {
-	it('el dibujo de más sale solo al agregar, no al editar', async () => {
+	it('el botón de guardar no lleva ícono ni al agregar ni al editar', async () => {
 		const agregar = render(FormularioDeDecoracion, propiedades());
 		expect(
 			page.getByRole('button', { name: 'Guardar decoración' }).element().querySelector('svg')
-		).not.toBeNull();
+		).toBeNull();
 		await agregar.unmount();
 
 		render(
@@ -35,6 +35,20 @@ describe('FormularioDeDecoracion', () => {
 		expect(
 			page.getByRole('button', { name: 'Guardar cambios' }).element().querySelector('svg')
 		).toBeNull();
+	});
+
+	it('acerca la etiqueta del nombre a su campo como la del precio', () => {
+		render(FormularioDeDecoracion, propiedades());
+
+		const etiquetaNombre = document.getElementById('decoracion-nombre-etiqueta')!;
+		const campoNombre = document.getElementById('decoracion-nombre')!;
+		const etiquetaPrecio = document.getElementById('decoracion-precio-etiqueta')!;
+		const campoPrecio = document.getElementById('decoracion-precio')!;
+		const distanciaNombre =
+			campoNombre.getBoundingClientRect().top - etiquetaNombre.getBoundingClientRect().bottom;
+		const distanciaPrecio =
+			campoPrecio.getBoundingClientRect().top - etiquetaPrecio.getBoundingClientRect().bottom;
+		expect(Math.abs(distanciaNombre - distanciaPrecio)).toBeLessThan(1);
 	});
 
 	it('no deshabilita el botón cuando faltan datos', async () => {

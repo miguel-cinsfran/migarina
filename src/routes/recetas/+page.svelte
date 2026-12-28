@@ -21,7 +21,9 @@
 
 <div class="pantalla">
 	<h1 tabindex="-1">{M.barra.nombres.recetas}</h1>
-	<p>{M.recetas.descripcion}</p>
+	{#if recetasVivas.valor?.length === 0}
+		<p>{M.recetas.descripcion}</p>
+	{/if}
 	<a
 		class="boton-principal"
 		href={resolve('/recetas/nueva')}
