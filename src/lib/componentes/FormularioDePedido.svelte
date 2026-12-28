@@ -205,6 +205,7 @@
 	{#if borradorDeFormulario.recuperado}
 		<AvisoDeBorrador onEmpezarDeCero={empezarDeCero} />
 	{/if}
+	<p class="nota">{M.fichaDePedido.camposVacios}</p>
 	<div class="campos">
 		<div class="campo">
 			<label for="pedido-cliente" id="pedido-cliente-etiqueta" aria-hidden="true"
@@ -332,6 +333,11 @@
 	.campo {
 		display: grid;
 		gap: 0.35rem;
+	}
+
+	.nota {
+		margin: 0;
+		color: var(--color-text-secondary);
 	}
 
 	label {

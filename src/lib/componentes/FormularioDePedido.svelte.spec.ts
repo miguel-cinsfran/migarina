@@ -43,11 +43,19 @@ describe('FormularioDePedido', () => {
 		render(FormularioDePedido, propiedades());
 
 		await expect.element(page.getByRole('combobox', { name: 'Cliente' })).toBeInTheDocument();
-		await expect.element(page.getByLabelText('Fecha de entrega, opcional')).toBeInTheDocument();
-		await expect.element(page.getByLabelText('Adelanto, opcional')).toBeInTheDocument();
-		await expect.element(page.getByLabelText('Notas, opcional')).toBeInTheDocument();
+		await expect.element(page.getByLabelText('Fecha de entrega')).toBeInTheDocument();
+		await expect.element(page.getByLabelText('Adelanto')).toBeInTheDocument();
+		await expect.element(page.getByLabelText('Notas')).toBeInTheDocument();
 		await expect.element(page.getByRole('button', { name: 'Crear pedido' })).toBeInTheDocument();
 		await expect.element(page.getByRole('combobox', { name: 'Cliente' })).not.toBeDisabled();
+	});
+
+	it('dice una sola vez, antes del primer campo, que se puede dejar vacío', async () => {
+		render(FormularioDePedido, propiedades());
+		const frase = page.getByText('Los campos vacíos se pueden completar después.').element();
+		const cliente = page.getByRole('combobox', { name: 'Cliente' }).element();
+		expect(frase.compareDocumentPosition(cliente) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(document.querySelector('form')?.textContent).not.toContain('opcional');
 	});
 
 	it('guarda sin cliente con adelanto vacio en cero', async () => {
@@ -72,9 +80,9 @@ describe('FormularioDePedido', () => {
 		render(FormularioDePedido, propiedades({ onGuardado: guardar }));
 
 		await page.getByRole('combobox', { name: 'Cliente' }).selectOptions('maria');
-		await page.getByLabelText('Fecha de entrega, opcional').fill('2026-10-03');
-		await page.getByLabelText('Adelanto, opcional').fill('200');
-		await page.getByLabelText('Notas, opcional').fill('Sin azúcar');
+		await page.getByLabelText('Fecha de entrega').fill('2026-10-03');
+		await page.getByLabelText('Adelanto').fill('200');
+		await page.getByLabelText('Notas').fill('Sin azúcar');
 		await page.getByRole('button', { name: 'Crear pedido' }).click();
 		await expect.poll(() => guardar.mock.calls.length).toBe(1);
 		expect(guardar).toHaveBeenCalledWith({
@@ -92,15 +100,15 @@ describe('FormularioDePedido', () => {
 		const guardar = vi.fn();
 		render(FormularioDePedido, propiedades({ onGuardado: guardar }));
 
-		await expect.element(page.getByLabelText('Hora de entrega, opcional')).not.toBeInTheDocument();
-		const fecha = page.getByLabelText('Fecha de entrega, opcional');
+		await expect.element(page.getByLabelText('Hora de entrega')).not.toBeInTheDocument();
+		const fecha = page.getByLabelText('Fecha de entrega');
 		await fecha.fill('2026-10-03');
-		const hora = page.getByLabelText('Hora de entrega, opcional');
+		const hora = page.getByLabelText('Hora de entrega');
 		await expect.element(hora).toBeInTheDocument();
 		expect(document.activeElement).not.toBe(hora.element());
 		await hora.fill('15:30');
 		await fecha.fill('');
-		await expect.element(page.getByLabelText('Hora de entrega, opcional')).not.toBeInTheDocument();
+		await expect.element(page.getByLabelText('Hora de entrega')).not.toBeInTheDocument();
 		await page.getByRole('button', { name: 'Crear pedido' }).click();
 		await expect.poll(() => guardar.mock.calls.length).toBe(1);
 		expect(guardar.mock.calls[0][0]).toMatchObject({ fechaEntrega: '', horaEntrega: '' });
@@ -110,10 +118,10 @@ describe('FormularioDePedido', () => {
 		const guardar = vi.fn();
 		render(FormularioDePedido, propiedades({ onGuardado: guardar }));
 
-		await page.getByLabelText('Fecha de entrega, opcional').fill('2026-10-03');
-		await page.getByLabelText('Hora de entrega, opcional').fill('15:30');
-		await page.getByLabelText('Lugar de entrega, opcional').fill('Mercado Central');
-		await page.getByLabelText('Costo de envío, opcional').fill('40');
+		await page.getByLabelText('Fecha de entrega').fill('2026-10-03');
+		await page.getByLabelText('Hora de entrega').fill('15:30');
+		await page.getByLabelText('Lugar de entrega').fill('Mercado Central');
+		await page.getByLabelText('Costo de envío').fill('40');
 		await page.getByRole('button', { name: 'Crear pedido' }).click();
 		await expect.poll(() => guardar.mock.calls.length).toBe(1);
 		expect(guardar).toHaveBeenCalledWith({
@@ -138,7 +146,7 @@ describe('FormularioDePedido', () => {
 		const alFallar = vi.fn();
 		render(FormularioDePedido, propiedades({ onGuardado: guardar, alFallar }));
 
-		await page.getByLabelText('Costo de envío, opcional').fill('tantos');
+		await page.getByLabelText('Costo de envío').fill('tantos');
 		await page.getByRole('button', { name: 'Crear pedido' }).click();
 		await expect.element(page.getByText('Escribe un monto válido')).toBeInTheDocument();
 		expect(document.activeElement).toBe(document.getElementById('pedido-envio'));
@@ -214,7 +222,7 @@ describe('FormularioDePedido', () => {
 		const alFallar = vi.fn();
 		render(FormularioDePedido, propiedades({ onGuardado: guardar, alFallar }));
 
-		await page.getByLabelText('Adelanto, opcional').fill('tantos');
+		await page.getByLabelText('Adelanto').fill('tantos');
 		await page.getByRole('button', { name: 'Crear pedido' }).click();
 		await expect.element(page.getByText('Escribe un monto válido')).toBeInTheDocument();
 		expect(document.activeElement).toBe(document.getElementById('pedido-adelanto'));
@@ -260,7 +268,7 @@ describe('FormularioDePedido', () => {
 			propiedades({ conAdelanto: false, onGuardado: guardar, textoBoton: 'Guardar' })
 		);
 
-		await expect.element(page.getByLabelText('Adelanto, opcional')).not.toBeInTheDocument();
+		await expect.element(page.getByLabelText('Adelanto')).not.toBeInTheDocument();
 		pulsar(page.getByRole('button', { name: 'Guardar' }).element());
 		await expect.poll(() => guardar.mock.calls.length).toBe(1);
 		expect(guardar).toHaveBeenCalledWith({
@@ -286,7 +294,7 @@ describe('FormularioDePedido', () => {
 		render(FormularioDePedido, propiedades());
 
 		await expect.element(page.getByRole('combobox', { name: 'Se repite' })).not.toBeInTheDocument();
-		await page.getByLabelText('Fecha de entrega, opcional').fill('2026-10-03');
+		await page.getByLabelText('Fecha de entrega').fill('2026-10-03');
 		const repite = page.getByRole('combobox', { name: 'Se repite' });
 		await expect.element(repite).toBeInTheDocument();
 		expect(
@@ -303,7 +311,7 @@ describe('FormularioDePedido', () => {
 		const guardar = vi.fn();
 		render(FormularioDePedido, propiedades({ onGuardado: guardar }));
 
-		await page.getByLabelText('Fecha de entrega, opcional').fill('2026-10-03');
+		await page.getByLabelText('Fecha de entrega').fill('2026-10-03');
 		await page.getByRole('combobox', { name: 'Se repite' }).selectOptions('1');
 		await page.getByRole('button', { name: 'Crear pedido' }).click();
 		await expect.poll(() => guardar.mock.calls.length).toBe(1);
@@ -320,7 +328,7 @@ describe('FormularioDePedido', () => {
 			repiteCada: 2
 		});
 
-		await page.getByLabelText('Fecha de entrega, opcional').fill('');
+		await page.getByLabelText('Fecha de entrega').fill('');
 		await page.getByRole('button', { name: 'Crear pedido' }).click();
 		await expect.poll(() => guardar.mock.calls.length).toBe(3);
 		expect(guardar.mock.calls[2][0].repiteCada).toBeUndefined();
@@ -364,30 +372,26 @@ describe('FormularioDePedido', () => {
 		await page.getByRole('combobox', { name: 'Cliente' }).selectOptions('nuevo');
 		await page.getByLabelText('Nombre del cliente').fill('Ana');
 		await page.getByLabelText('Teléfono, opcional').fill('0981');
-		await page.getByLabelText('Fecha de entrega, opcional').fill('2026-10-03');
-		await page.getByLabelText('Hora de entrega, opcional').fill('15:30');
+		await page.getByLabelText('Fecha de entrega').fill('2026-10-03');
+		await page.getByLabelText('Hora de entrega').fill('15:30');
 		await page.getByLabelText('Repite').selectOptions('1');
-		await page.getByLabelText('Lugar de entrega, opcional').fill('Mercado Central');
-		await page.getByLabelText('Costo de envío, opcional').fill('40');
-		await page.getByLabelText('Adelanto, opcional').fill('200');
-		await page.getByLabelText('Notas, opcional').fill('Sin azúcar');
+		await page.getByLabelText('Lugar de entrega').fill('Mercado Central');
+		await page.getByLabelText('Costo de envío').fill('40');
+		await page.getByLabelText('Adelanto').fill('200');
+		await page.getByLabelText('Notas').fill('Sin azúcar');
 		await primera.unmount();
 
 		const segunda = render(FormularioDePedido, propiedades({ borrador: 'pedido-nuevo' }));
 		await expect.element(page.getByRole('combobox', { name: 'Cliente' })).toHaveValue('nuevo');
 		await expect.element(page.getByLabelText('Nombre del cliente')).toHaveValue('Ana');
 		await expect.element(page.getByLabelText('Teléfono, opcional')).toHaveValue('0981');
-		await expect
-			.element(page.getByLabelText('Fecha de entrega, opcional'))
-			.toHaveValue('2026-10-03');
-		await expect.element(page.getByLabelText('Hora de entrega, opcional')).toHaveValue('15:30');
+		await expect.element(page.getByLabelText('Fecha de entrega')).toHaveValue('2026-10-03');
+		await expect.element(page.getByLabelText('Hora de entrega')).toHaveValue('15:30');
 		await expect.element(page.getByRole('combobox', { name: 'Se repite' })).toHaveValue('1');
-		await expect
-			.element(page.getByLabelText('Lugar de entrega, opcional'))
-			.toHaveValue('Mercado Central');
-		await expect.element(page.getByLabelText('Costo de envío, opcional')).toHaveValue('40');
-		await expect.element(page.getByLabelText('Adelanto, opcional')).toHaveValue('200');
-		await expect.element(page.getByLabelText('Notas, opcional')).toHaveValue('Sin azúcar');
+		await expect.element(page.getByLabelText('Lugar de entrega')).toHaveValue('Mercado Central');
+		await expect.element(page.getByLabelText('Costo de envío')).toHaveValue('40');
+		await expect.element(page.getByLabelText('Adelanto')).toHaveValue('200');
+		await expect.element(page.getByLabelText('Notas')).toHaveValue('Sin azúcar');
 		await expect.element(page.getByText(AVISO)).toBeInTheDocument();
 		expect(document.querySelector('[aria-live]')).toBeNull();
 		expect((await axe.run(document.body)).violations).toEqual([]);
@@ -410,7 +414,7 @@ describe('FormularioDePedido', () => {
 		await expect.element(page.getByText(AVISO)).toBeInTheDocument();
 		await page.getByRole('button', { name: 'Empezar de cero' }).click();
 		await expect.element(page.getByRole('combobox', { name: 'Cliente' })).toHaveValue('');
-		await expect.element(page.getByLabelText('Notas, opcional')).toHaveValue('');
+		await expect.element(page.getByLabelText('Notas')).toHaveValue('');
 		await expect.element(page.getByText(AVISO)).not.toBeInTheDocument();
 		expect(document.activeElement).toBe(document.getElementById('pedido-cliente'));
 		expect(reproducir).toHaveBeenCalledWith('nuevo');
@@ -419,9 +423,9 @@ describe('FormularioDePedido', () => {
 
 	it('al escribir y volver a vaciar no queda borrador ni aviso', async () => {
 		const primera = render(FormularioDePedido, propiedades({ borrador: 'pedido-nuevo' }));
-		await page.getByLabelText('Notas, opcional').fill('Sin azúcar');
+		await page.getByLabelText('Notas').fill('Sin azúcar');
 		await expect.poll(() => borradorDePedido()).toBeDefined();
-		await page.getByLabelText('Notas, opcional').fill('');
+		await page.getByLabelText('Notas').fill('');
 		await expect.poll(() => borradorDePedido()).toBeUndefined();
 		await primera.unmount();
 
@@ -441,7 +445,7 @@ describe('FormularioDePedido', () => {
 		);
 		render(FormularioDePedido, propiedades({ borrador: 'pedido-nuevo' }));
 
-		await expect.element(page.getByLabelText('Notas, opcional')).toHaveValue('');
+		await expect.element(page.getByLabelText('Notas')).toHaveValue('');
 		await expect.element(page.getByText(AVISO)).not.toBeInTheDocument();
 	});
 
@@ -449,13 +453,13 @@ describe('FormularioDePedido', () => {
 		guardarTexto('borradores', '{roto');
 		render(FormularioDePedido, propiedades({ borrador: 'pedido-nuevo' }));
 
-		await expect.element(page.getByLabelText('Notas, opcional')).toHaveValue('');
+		await expect.element(page.getByLabelText('Notas')).toHaveValue('');
 		await expect.element(page.getByText(AVISO)).not.toBeInTheDocument();
 	});
 
 	it('al guardar bien borra el borrador y nada lo vuelve a escribir al desmontar', async () => {
 		const primera = render(FormularioDePedido, propiedades({ borrador: 'pedido-nuevo' }));
-		await page.getByLabelText('Notas, opcional').fill('Sin azúcar');
+		await page.getByLabelText('Notas').fill('Sin azúcar');
 		await expect.poll(() => borradorDePedido()).toBeDefined();
 		await page.getByRole('button', { name: 'Crear pedido' }).click();
 		await expect.poll(() => borradorDePedido()).toBeUndefined();
@@ -463,7 +467,7 @@ describe('FormularioDePedido', () => {
 		expect(borradorDePedido()).toBeUndefined();
 
 		render(FormularioDePedido, propiedades({ borrador: 'pedido-nuevo' }));
-		await expect.element(page.getByLabelText('Notas, opcional')).toHaveValue('');
+		await expect.element(page.getByLabelText('Notas')).toHaveValue('');
 		await expect.element(page.getByText(AVISO)).not.toBeInTheDocument();
 	});
 
