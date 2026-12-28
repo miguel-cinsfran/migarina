@@ -155,6 +155,8 @@ describe('pantalla de lista de precios', () => {
 		expect(filaGalletas.element().querySelector('.principal')?.textContent).toBe('Galletas');
 		expect(filaGalletas.element().querySelector('.precio')?.textContent).toBe('$2.00');
 		expect(filaGalletas.element().querySelector('.nota')?.textContent).toBe('por pieza');
+		for (const visible of document.querySelectorAll('li .textos'))
+			expect(visible.closest('[aria-hidden="true"]')).not.toBeNull();
 		const filaPlatos = page.getByRole('listitem').filter({ hasText: 'Platos: $25.50 por unidad' });
 		await expect.element(filaPlatos).toBeInTheDocument();
 		expect(filaPlatos.element().querySelector('.principal')?.textContent).toBe('Platos');

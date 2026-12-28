@@ -9,7 +9,6 @@ export const TEXTOS_DE_RENGLONES = {
 	porTanda: 'por tanda',
 	porUnidad: 'por unidad',
 	cadaUno: 'cada uno',
-	aprox: 'aprox.',
 	piezas: (cantidad: number) => `${plural(cantidad, 'pieza', 'piezas')}.`,
 	ingredienteFaltante: 'Ingrediente faltante',
 	unidadesAPrecio: (cantidad: number, precio: string) =>

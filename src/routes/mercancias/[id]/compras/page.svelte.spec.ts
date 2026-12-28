@@ -103,6 +103,21 @@ describe('compras de una mercancía', () => {
 		expect(sinGastos.querySelector('.importe')?.textContent).toBe('$20.00');
 	});
 
+	it('a la vista suma todos los gastos de una compra', async () => {
+		const id = await crearMercancia(undefined, 'Moldes', null);
+		await registrarCompra(undefined, id, 10, 1500, [
+			{ concepto: 'Pasaje', montoCentavos: 2000 },
+			{ concepto: 'Bolsas', montoCentavos: 500 }
+		]);
+		ruta.params.id = id;
+		montar();
+
+		await expect.element(page.getByRole('button', { expanded: false })).toBeInTheDocument();
+		expect(document.querySelector('.detalle')?.textContent).toBe(
+			'10 unidades a $15.00, más $25.00 de gastos'
+		);
+	});
+
 	it('abre una compra con los valores con que empieza y la corrige sin cambiar la fecha', async () => {
 		const id = await sembrar();
 		ruta.params.id = id;

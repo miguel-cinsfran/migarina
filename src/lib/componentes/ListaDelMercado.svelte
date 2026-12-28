@@ -83,7 +83,7 @@
 								<RenglonesDeFila
 									texto={item.nombre}
 									detalle={cantidad}
-									importe={{ valor: costo, nota: M.renglones.aprox }}
+									importe={{ valor: costo }}
 								/>
 							</span>
 						</label>

@@ -48,8 +48,8 @@ describe('SeleccionDeDecoraciones', () => {
 		const onCambiar = vi.fn();
 		render(SeleccionDeDecoraciones, { decoraciones, marcadas: ['crema'], moneda, onCambiar });
 
-		const crema = page.getByRole('checkbox', { name: 'Crema, $35.00 por pieza' });
-		const cerezas = page.getByRole('checkbox', { name: 'Cerezas, $20.00 por pieza' });
+		const crema = page.getByRole('checkbox', { name: 'Crema, $35.00 por pieza', exact: true });
+		const cerezas = page.getByRole('checkbox', { name: 'Cerezas, $20.00 por pieza', exact: true });
 		await expect.element(crema).toBeChecked();
 		await expect.element(cerezas).not.toBeChecked();
 		await crema.click();

@@ -36,7 +36,8 @@ describe('ListaDelMercado', () => {
 		expect(filaHarina.querySelector('.principal')?.textContent).toBe('Harina');
 		expect(filaHarina.querySelector('.detalle')?.textContent).toBe('1.25 kilos');
 		expect(filaHarina.querySelector('.importe')?.textContent).toBe('$37.50');
-		expect(filaHarina.querySelector('.nota')?.textContent).toBe('aprox.');
+		expect(filaHarina.querySelector('.nota')).toBeNull();
+		expect(filaHarina.querySelector('.textos')?.closest('[aria-hidden="true"]')).not.toBeNull();
 		const total = page.getByText('Total estimado: $62.50.').element().closest('p')!;
 		expect(total.querySelector('.etiqueta')?.textContent).toBe('Total estimado');
 		expect(total.querySelector('.cifra')?.textContent).toBe('$62.50');
