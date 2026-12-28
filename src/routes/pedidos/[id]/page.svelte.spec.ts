@@ -140,6 +140,7 @@ describe('resumen de la ficha de pedido', () => {
 		expect(
 			destacado!.compareDocumentPosition(cobro.element()) & Node.DOCUMENT_POSITION_FOLLOWING
 		).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+		expect(getComputedStyle(cobro.element().closest('p')!).fontWeight).toBe('600');
 	});
 });
 
@@ -232,7 +233,8 @@ describe('orden de la ficha de pedido', () => {
 		expect(cuentas.textContent).toContain(M.pedidos.cobrado('$5.00'));
 		const cobrar = page.getByRole('link', { name: M.pedidos.botonRegistrarCobro });
 		await expect.element(cobrar).toHaveAttribute('href', `/pedidos/${ruta.params.id}/cobros`);
-		expect(cuentas.textContent).toContain('Ganancia: $0.00, sin contar 1 producto sin costo.');
+		expect(cuentas.textContent).toContain(M.pedidos.ganancia('$0.00'));
+		expect(cuentas.textContent).toContain(M.ventas.sinCosto(1));
 		expect(
 			[...acciones.querySelectorAll('a, button')].map((nodo) => nodo.textContent?.trim())
 		).toEqual([
@@ -330,6 +332,65 @@ describe('orden de la ficha de pedido', () => {
 			M.pedidos.botonPendiente,
 			M.pedidos.eliminarEtiqueta
 		]);
+		const volver = page.getByRole('button', { name: M.pedidos.botonPendiente }).element();
+		expect(volver.querySelector('svg[data-gesto="reloj"]')).not.toBeNull();
+		expect(volver.querySelector('svg[data-gesto="chevron-derecha"]')).toBeNull();
+	});
+
+	it('en Cuentas Cobrado, Envío y Ganancia van seguidos y el enlace de cobros va después', async () => {
+		ruta.params.id = await sembrarPedido({ envioCentavos: 4000, adelantoCentavos: 500 });
+		montar();
+
+		await enDocumento(page.getByRole('heading', { level: 2, name: M.pedidos.cuentasTitulo }));
+		const cuentas = document.querySelector('section[aria-labelledby="cuentas-del-pedido"]')!;
+		const cobrado = page.getByText(M.pedidos.cobrado('$5.00')).element();
+		const envio = page.getByText(M.pedidos.envio('$40.00')).element();
+		const ganancia = page.getByText(M.pedidos.ganancia('$0.00')).element();
+		const cobrar = page.getByRole('link', { name: M.pedidos.botonRegistrarCobro }).element();
+		expect(cuentas.contains(cobrado)).toBe(true);
+		expect(cuentas.contains(envio)).toBe(true);
+		expect(cuentas.contains(ganancia)).toBe(true);
+		expect(vaAntes(cobrado, envio)).toBe(true);
+		expect(vaAntes(envio, ganancia)).toBe(true);
+		expect(vaAntes(ganancia, cobrar)).toBe(true);
+		expect([...cuentas.querySelectorAll('.etiqueta')].map((nodo) => nodo.textContent)).toEqual([
+			M.fichaDePedido.etiquetaCobrado,
+			M.fichaDePedido.etiquetaEnvio,
+			M.fichaDePedido.etiquetaGanancia
+		]);
+	});
+
+	it('las acciones menos Borrar van en un bloque, con su ícono, y la flecha solo al abrir otra pantalla', async () => {
+		const clienteId = await crearCliente(undefined, { nombre: 'María', telefono: '55 0000 0001' });
+		ruta.params.id = await sembrarPedido({ clienteId });
+		montar();
+
+		const ver = page.getByRole('link', { name: M.pedidos.botonVerCliente });
+		await enDocumento(ver);
+		const acciones = document.querySelector('section[aria-labelledby="acciones-del-pedido"]')!;
+		const filas = [...acciones.querySelectorAll('.bloque > a, .bloque > button')];
+		expect(filas.map((nodo) => nodo.tagName)).toEqual(['A', 'A', 'A', 'BUTTON', 'BUTTON', 'A']);
+		expect(filas.map((nodo) => nodo.textContent?.trim())).toEqual([
+			M.pedidos.botonVerCliente,
+			M.clientes.botonLlamar,
+			M.clientes.botonMandarPorWhatsApp,
+			M.pedidos.botonCompartir,
+			M.pedidos.botonRepetir,
+			M.pedidos.botonEditarDatos
+		]);
+		expect(
+			filas.map((nodo) => nodo.querySelector('svg[data-gesto]')?.getAttribute('data-gesto'))
+		).toEqual(['personas', 'telefono', 'whatsapp', 'compartir', 'mas', 'lapiz']);
+		expect(
+			filas
+				.filter((nodo) => nodo.querySelector('svg[data-gesto="chevron-derecha"]'))
+				.map((nodo) => nodo.textContent?.trim())
+		).toEqual([M.pedidos.botonVerCliente, M.pedidos.botonEditarDatos]);
+		const borrar = page.getByRole('button', { name: M.pedidos.eliminarEtiqueta }).element();
+		expect(acciones.contains(borrar)).toBe(true);
+		expect(borrar.closest('.bloque')).toBeNull();
+		expect(acciones.querySelectorAll('.bloque .bloque')).toHaveLength(0);
+		expect((await axe.run(document.body, sinRegion)).violations).toEqual([]);
 	});
 
 	it('la entrega dice atrasado, hoy o mañana igual que en las listas', async () => {

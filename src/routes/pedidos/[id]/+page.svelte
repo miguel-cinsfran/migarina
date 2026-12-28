@@ -9,13 +9,17 @@
 	import BotonVolver from '$lib/componentes/BotonVolver.svelte';
 	import ConfirmarEliminacion from '$lib/componentes/ConfirmarEliminacion.svelte';
 	import ContactoDeCliente from '$lib/componentes/ContactoDeCliente.svelte';
+	import FilaDeAccion from '$lib/componentes/FilaDeAccion.svelte';
 	import LineasDePedido from '$lib/componentes/LineasDePedido.svelte';
 	import PrecioDestacado from '$lib/componentes/PrecioDestacado.svelte';
+	import RenglonDeImporte from '$lib/componentes/RenglonDeImporte.svelte';
 	import SeccionDeFicha from '$lib/componentes/SeccionDeFicha.svelte';
 	import CirculoCheque from '$lib/componentes/iconos/CirculoCheque.svelte';
 	import Compartir from '$lib/componentes/iconos/Compartir.svelte';
 	import Lapiz from '$lib/componentes/iconos/Lapiz.svelte';
 	import Mas from '$lib/componentes/iconos/Mas.svelte';
+	import Personas from '$lib/componentes/iconos/Personas.svelte';
+	import Reloj from '$lib/componentes/iconos/Reloj.svelte';
 	import {
 		eliminarPedido,
 		entregarPedido,
@@ -293,7 +297,7 @@
 		{/if}
 		{#if lineas.length > 0}
 			{#if saldo > 0}
-				<p>{M.pedidos.saldo(formatear(saldo, moneda))}</p>
+				<p class="falta-cobrar">{M.pedidos.saldo(formatear(saldo, moneda))}</p>
 			{:else if sobra > 0}
 				<p>{M.pedidos.cobradoConSobra(formatear(sobra, moneda))}</p>
 			{:else}
@@ -357,10 +361,29 @@
 		{/if}
 		<section aria-labelledby="cuentas-del-pedido">
 			<h2 id="cuentas-del-pedido">{M.pedidos.cuentasTitulo}</h2>
-			<p>{M.pedidos.cobrado(formatear(cobrado, moneda))}</p>
-			{#if pedido.envioCentavos > 0}
-				<p>{M.pedidos.envio(formatear(pedido.envioCentavos, moneda))}</p>
-			{/if}
+			<div class="renglones">
+				<RenglonDeImporte
+					etiqueta={M.fichaDePedido.etiquetaCobrado}
+					importe={formatear(cobrado, moneda)}
+					texto={M.pedidos.cobrado(formatear(cobrado, moneda))}
+				/>
+				{#if pedido.envioCentavos > 0}
+					<RenglonDeImporte
+						etiqueta={M.fichaDePedido.etiquetaEnvio}
+						importe={formatear(pedido.envioCentavos, moneda)}
+						texto={M.pedidos.envio(formatear(pedido.envioCentavos, moneda))}
+					/>
+				{/if}
+				<RenglonDeImporte
+					etiqueta={M.fichaDePedido.etiquetaGanancia}
+					importe={formatear(aCentavos(gananciaCc), moneda)}
+					texto={M.pedidos.ganancia(formatear(aCentavos(gananciaCc), moneda))}
+					destacado
+				/>
+				{#if sinCosto > 0}
+					<p class="sin-costo">{M.ventas.sinCosto(sinCosto)}</p>
+				{/if}
+			</div>
 			{#if pedido.estado === 'pendiente' && lineas.length > 0 && saldo > 0}
 				<a
 					class="boton-secundario"
@@ -374,17 +397,18 @@
 					onclick={() => sonido.reproducir('abrir')}>{M.pedidos.botonVerPagos}</a
 				>
 			{/if}
-			<p>{M.pedidos.ganancia(formatear(aCentavos(gananciaCc), moneda), sinCosto)}</p>
 		</section>
-		<section aria-labelledby="acciones-del-pedido">
+		<section class="acciones" aria-labelledby="acciones-del-pedido">
 			<h2 id="acciones-del-pedido">{M.pedidos.accionesTitulo}</h2>
-			<div class="columna-de-botones">
+			<div class="bloque">
 				{#if pedido.clienteId}
-					<a
-						class="boton-secundario"
+					<FilaDeAccion
+						texto={M.pedidos.botonVerCliente}
+						icono={Personas}
 						href={resolve(`/clientes/${pedido.clienteId}` as '/recetas')}
-						onclick={() => sonido.reproducir('abrir')}>{M.pedidos.botonVerCliente}</a
-					>
+						abre
+						onclick={() => sonido.reproducir('abrir')}
+					/>
 					{#if cliente && ajustes}
 						<ContactoDeCliente
 							telefono={cliente.telefono}
@@ -393,41 +417,43 @@
 							etiquetaWhatsApp={lineas.length > 0
 								? M.clientes.botonMandarPorWhatsApp
 								: M.clientes.botonEscribirWhatsApp}
+							enBloque={false}
 						/>
 					{/if}
 				{/if}
-				<button
-					type="button"
-					class="boton-secundario"
-					disabled={compartiendo ? true : undefined}
-					onclick={compartir}><Compartir tamano="1.25em" />{M.pedidos.botonCompartir}</button
-				>
-				<button
-					type="button"
-					class="boton-secundario"
-					disabled={repitiendo ? true : undefined}
-					onclick={repetir}><Mas tamano="1.25em" />{M.pedidos.botonRepetir}</button
-				>
-				<a
-					class="boton-secundario"
-					href={resolve(`/pedidos/${pedidoId}/editar` as '/')}
-					onclick={() => sonido.reproducir('abrir')}
-					><Lapiz tamano="1.25em" />{M.pedidos.botonEditarDatos}</a
-				>
-				{#if pedido.estado === 'entregado'}
-					<button
-						type="button"
-						class="boton-secundario"
-						disabled={cambiandoEstado ? true : undefined}
-						onclick={pendiente}>{M.pedidos.botonPendiente}</button
-					>
-				{/if}
-				<ConfirmarEliminacion
-					etiqueta={M.pedidos.eliminarEtiqueta}
-					pregunta={M.pedidos.eliminarPregunta}
-					onEliminar={eliminar}
+				<FilaDeAccion
+					texto={M.pedidos.botonCompartir}
+					icono={Compartir}
+					ocupado={compartiendo}
+					onclick={compartir}
 				/>
+				<FilaDeAccion
+					texto={M.pedidos.botonRepetir}
+					icono={Mas}
+					ocupado={repitiendo}
+					onclick={repetir}
+				/>
+				<FilaDeAccion
+					texto={M.pedidos.botonEditarDatos}
+					icono={Lapiz}
+					href={resolve(`/pedidos/${pedidoId}/editar` as '/')}
+					abre
+					onclick={() => sonido.reproducir('abrir')}
+				/>
+				{#if pedido.estado === 'entregado'}
+					<FilaDeAccion
+						texto={M.pedidos.botonPendiente}
+						icono={Reloj}
+						ocupado={cambiandoEstado}
+						onclick={pendiente}
+					/>
+				{/if}
 			</div>
+			<ConfirmarEliminacion
+				etiqueta={M.pedidos.eliminarEtiqueta}
+				pregunta={M.pedidos.eliminarPregunta}
+				onEliminar={eliminar}
+			/>
 		</section>
 	{/if}
 </div>
@@ -438,10 +464,26 @@
 		margin: 0;
 	}
 	section,
-	.accion,
-	.columna-de-botones {
+	.accion {
 		display: grid;
 		gap: 0.75rem;
+	}
+
+	.acciones :global(.eliminar) {
+		margin-top: 0.75rem;
+	}
+
+	.renglones {
+		display: grid;
+		gap: 0.55rem;
+	}
+
+	.falta-cobrar {
+		font-weight: 600;
+	}
+
+	.sin-costo {
+		color: var(--color-text-secondary);
 	}
 
 	.precio-destacado {

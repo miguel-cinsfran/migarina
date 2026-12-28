@@ -188,6 +188,19 @@ describe('LineasDePedido', () => {
 		expect((await axe.run(document.body)).violations).toEqual([]);
 	});
 
+	it('en solo lectura alinea el total a la derecha y conserva la frase entera', async () => {
+		render(LineasDePedido, base({ soloLectura: true }));
+		await expect.element(page.getByText(galletas)).toBeInTheDocument();
+		const fila = page.getByText(galletas).element().closest('p')!;
+		const etiqueta = fila.querySelector('.etiqueta') as HTMLElement;
+		const cifra = fila.querySelector('.cifra') as HTMLElement;
+		expect(etiqueta.textContent).toBe('24 Galletas de chocolate a $35.50');
+		expect(cifra.textContent).toBe('$852.00');
+		expect(fila.querySelector('.texto-encima')?.textContent).toBe(galletas);
+		expect(getComputedStyle(cifra).textAlign).toBe('right');
+		expect(cifra.getBoundingClientRect().right).toBeCloseTo(fila.getBoundingClientRect().right, 1);
+	});
+
 	it('con sinTitulo no repite el h2 ni nombra la sección', async () => {
 		render(LineasDePedido, base({ sinTitulo: true, soloLectura: true }));
 		await expect.element(page.getByText(galletas)).toBeInTheDocument();

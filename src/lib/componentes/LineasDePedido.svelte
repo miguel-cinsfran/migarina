@@ -8,6 +8,7 @@
 	import { M } from '$lib/mensajes/ui';
 	import CampoNumerico from './CampoNumerico.svelte';
 	import ListaEditable from './ListaEditable.svelte';
+	import RenglonDeImporte from './RenglonDeImporte.svelte';
 
 	let {
 		lineas,
@@ -78,7 +79,17 @@
 	{:else if soloLectura}
 		<ul class="bloque">
 			{#each lineas as linea (linea.id)}
-				<li><p>{textoDe(linea)}</p></li>
+				<li>
+					<RenglonDeImporte
+						etiqueta={M.fichaDePedido.lineaSinTotal(
+							linea.cantidad,
+							nombreDeLinea(linea),
+							formatear(linea.precioUnitarioCentavos, moneda)
+						)}
+						importe={formatear(linea.precioUnitarioCentavos * linea.cantidad, moneda)}
+						texto={textoDe(linea)}
+					/>
+				</li>
 			{/each}
 		</ul>
 	{:else}

@@ -89,6 +89,14 @@ svg[data-gesto='olla'] {
 	animation: gesto-personas 300ms var(--curva-respuesta) 1;
 }
 
+:root[data-movimiento='activo'] [data-tocado] svg[data-gesto='telefono'] {
+	animation: gesto-telefono 300ms var(--curva-respuesta) 1;
+}
+
+:root[data-movimiento='activo'] [data-tocado] svg[data-gesto='whatsapp'] {
+	animation: gesto-whatsapp 300ms var(--curva-respuesta) 1;
+}
+
 :root[data-movimiento='activo'] [data-tocado] svg[data-gesto='lista'] {
 	animation: gesto-lista 300ms var(--curva-respuesta) 1;
 }
@@ -375,6 +383,32 @@ svg[data-gesto='olla'] {
 	}
 	45% {
 		transform: translateY(-2px);
+	}
+}
+
+@keyframes gesto-telefono {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	25% {
+		transform: rotate(-12deg);
+	}
+	50% {
+		transform: rotate(10deg);
+	}
+	75% {
+		transform: rotate(-6deg);
+	}
+}
+
+@keyframes gesto-whatsapp {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+	45% {
+		transform: scale(1.12);
 	}
 }
 

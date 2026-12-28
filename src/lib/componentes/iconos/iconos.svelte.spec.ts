@@ -72,7 +72,7 @@ describe('gestos de los íconos', () => {
 	it('cada ícono de la carpeta declara un gesto que existe en la hoja', () => {
 		const texto = Object.values(hoja)[0] as string;
 		const archivos = Object.entries(fuentes).filter(([ruta]) => !ruta.endsWith('/Icono.svelte'));
-		expect(archivos).toHaveLength(49);
+		expect(archivos).toHaveLength(51);
 
 		const gestos = new Set<string>();
 		for (const [ruta, fuente] of archivos) {
@@ -86,7 +86,7 @@ describe('gestos de los íconos', () => {
 			);
 			expect(texto, `${ruta}: falta la regla de ${gesto}`).toContain(`data-gesto='${gesto}'`);
 		}
-		expect(gestos.size).toBe(49);
+		expect(gestos.size).toBe(51);
 
 		const duraciones = [...texto.matchAll(/animation:\s*gesto-[\w-]+\s+(\d+)ms/g)].map(
 			(coincidencia) => Number(coincidencia[1])

@@ -1,3 +1,4 @@
+import '../../app.css';
 import { page } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -26,7 +27,8 @@ describe('ContactoDeCliente', () => {
 
 		const llamar = page.getByRole('link', { name: 'Llamar' });
 		await expect.element(llamar).toHaveAttribute('href', 'tel:+525500000001');
-		expect(llamar.element().classList.contains('boton-secundario')).toBe(true);
+		expect(llamar.element().classList.contains('fila')).toBe(true);
+		expect(llamar.element().classList.contains('boton-secundario')).toBe(false);
 		const whatsapp = page.getByRole('link', { name: 'Mandar por WhatsApp' });
 		await expect.element(whatsapp).toBeInTheDocument();
 		const href = whatsapp.element().getAttribute('href')!;
@@ -34,7 +36,16 @@ describe('ContactoDeCliente', () => {
 		expect(decodeURIComponent(href.split('?text=')[1])).toBe(texto);
 		expect(whatsapp.element().getAttribute('target')).toBe('_blank');
 		expect(whatsapp.element().getAttribute('rel')).toBe('noopener');
-		expect(whatsapp.element().classList.contains('boton-secundario')).toBe(true);
+		expect(whatsapp.element().classList.contains('fila')).toBe(true);
+		expect(whatsapp.element().classList.contains('boton-secundario')).toBe(false);
+		expect(llamar.element().querySelector('svg[data-gesto="telefono"]')).not.toBeNull();
+		expect(whatsapp.element().querySelector('svg[data-gesto="whatsapp"]')).not.toBeNull();
+		const bloque = document.querySelector('.bloque');
+		expect(bloque).not.toBeNull();
+		expect(bloque!.contains(llamar.element())).toBe(true);
+		expect(bloque!.contains(whatsapp.element())).toBe(true);
+		expect(getComputedStyle(llamar.element()).borderTopWidth).toBe('0px');
+		expect(getComputedStyle(whatsapp.element()).borderTopWidth).toBe('1px');
 		expect((await axe.run(document.body, sinRegion)).violations).toEqual([]);
 	});
 
@@ -63,6 +74,7 @@ describe('ContactoDeCliente', () => {
 			etiquetaWhatsApp: 'Mandar por WhatsApp'
 		});
 		expect(page.getByRole('link').elements()).toEqual([]);
+		expect(document.querySelector('.bloque')).toBeNull();
 		await sinNumero.unmount();
 
 		const corto = render(ContactoDeCliente, {
@@ -75,13 +87,27 @@ describe('ContactoDeCliente', () => {
 			.element(page.getByRole('link', { name: 'Llamar' }))
 			.toHaveAttribute('href', 'tel:911');
 		expect(page.getByRole('link').elements()).toHaveLength(1);
+		expect(document.querySelector('.bloque')).not.toBeNull();
 		await corto.unmount();
 
-		render(ContactoDeCliente, {
+		const vacio = render(ContactoDeCliente, {
 			telefono: '',
 			pais: 'MX',
 			etiquetaWhatsApp: 'Escribir por WhatsApp'
 		});
 		expect(page.getByRole('link').elements()).toEqual([]);
+		expect(document.querySelector('.bloque')).toBeNull();
+		await vacio.unmount();
+	});
+
+	it('con enBloque falso no envuelve las filas en un bloque', async () => {
+		render(ContactoDeCliente, {
+			telefono: '55 0000 0001',
+			pais: 'MX',
+			etiquetaWhatsApp: 'Mandar por WhatsApp',
+			enBloque: false
+		});
+		await expect.element(page.getByRole('link', { name: 'Llamar' })).toBeInTheDocument();
+		expect(document.querySelector('.bloque')).toBeNull();
 	});
 });
