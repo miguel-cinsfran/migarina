@@ -24,6 +24,9 @@ export default defineConfig({
 		// Con 3 la suite no tarda más que con uno por hilo y deja libre la máquina.
 		maxWorkers: 3,
 		expect: { requireAssertions: true },
+		// Con la PC cargada, Chromium tarda más del minuto de fábrica en conectar.
+		// Vitest lee este plazo de aquí y no del proyecto client.
+		browser: { connectTimeout: 240_000 },
 		projects: [
 			{
 				extends: './vite.config.ts',
@@ -32,8 +35,6 @@ export default defineConfig({
 					browser: {
 						enabled: true,
 						provider: playwright(),
-						// Con la PC cargada, Chromium tarda más del minuto de fábrica en conectar.
-						connectTimeout: 240_000,
 						instances: [{ browser: 'chromium', headless: true }]
 					},
 					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
