@@ -3,6 +3,28 @@
 Una entrada por versión, en lenguaje llano. El detalle técnico está en los
 commits.
 
+## 0.1.1
+
+Todas las pantallas se ordenaron para que lo importante se vea primero. Lo que
+lee el lector de pantalla casi no cambia, y lo que cambia se dice aquí.
+
+- Los importes van a la derecha, en columna, en todas las listas. Con lector se
+  oye la misma frase de antes.
+- La ficha de cada receta muestra su dibujo sobre una blonda tejida.
+- Al cocinar, el paso va antes que los ingredientes.
+- El precio de una receta y el total de un pedido se ven más grandes.
+- En la ficha de un pedido, «Cuentas» dice primero la ganancia y después el envío
+  y lo cobrado, al lado de «Registrar cobro». Las demás acciones están juntas en
+  «Más acciones».
+- Inicio tiene dos botones para empezar: «Nuevo pedido» y «Anotar venta».
+- «Nuevo pedido» dice una sola vez, al principio, que los campos vacíos se pueden
+  completar después. Los campos ya no repiten «opcional».
+- La frase que explica una lista aparece solo cuando está vacía.
+- Miga aclara que lo que falta cobrar es de pedidos ya entregados.
+- Confirmar que algo se borra ahora es un botón rojo.
+- La letra de la barra de secciones es más grande, y botones, formularios y filas
+  miden lo mismo en todas las pantallas.
+
 ## 0.1.0
 
 La primera versión pública.
