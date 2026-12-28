@@ -67,9 +67,8 @@ describe('ListaDeMercancias', () => {
 		await expect.element(fila).toBeInTheDocument();
 		await expect.element(fila).toHaveTextContent('Taza');
 		await expect.element(page.getByText('$7.00', { exact: true })).toBeInTheDocument();
-		await expect
-			.element(page.getByText('Ganas $1.80, el 26 por ciento del precio.'))
-			.toBeInTheDocument();
+		await expect.element(page.getByText('Ganas $1.80.', { exact: true })).toBeInTheDocument();
+		expect(document.body.textContent).not.toContain('por ciento');
 	});
 
 	it('muestra el precio fijo de una mercancía sin compras sin ganancia', async () => {

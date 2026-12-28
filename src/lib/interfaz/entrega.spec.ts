@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	horaEnPalabras,
+	momentoALaVista,
 	textoDeEntrega,
 	textoDeEntregaConLugar,
 	textoDeEntregaLarga
@@ -65,6 +66,54 @@ describe('textoDeEntrega', () => {
 				AHORA
 			)
 		).toBe('Entregado el 20 de diciembre.');
+	});
+});
+
+describe('momentoALaVista', () => {
+	it('dice que ya se entregó con la fecha corta', () => {
+		expect(
+			momentoALaVista(
+				pedido({ estado: 'entregado', entregadoEn: new Date(2026, 8, 28, 12).getTime() }),
+				AHORA
+			)
+		).toBe('Entregado el 28 de septiembre');
+	});
+
+	it('dice que no hay fecha de entrega', () => {
+		expect(momentoALaVista(pedido({ fechaEntrega: '' }), AHORA)).toBe('Sin fecha de entrega');
+	});
+
+	it('atrasado dice era el día sin la hora', () => {
+		expect(
+			momentoALaVista(pedido({ fechaEntrega: '2026-12-20', horaEntrega: '15:30' }), AHORA)
+		).toBe('Era el 20 de diciembre');
+	});
+
+	it('hoy dice solo la hora y sin hora dice Sin hora', () => {
+		expect(momentoALaVista(pedido({ horaEntrega: '16:30' }), AHORA)).toBe('4:30\u00a0p.\u00a0m.');
+		expect(momentoALaVista(pedido(), AHORA)).toBe('Sin hora');
+	});
+
+	it('mañana dice Mañana con la hora y sin ella', () => {
+		expect(
+			momentoALaVista(pedido({ fechaEntrega: '2026-12-24', horaEntrega: '10:00' }), AHORA)
+		).toBe('Mañana, 10:00\u00a0a.\u00a0m.');
+		expect(momentoALaVista(pedido({ fechaEntrega: '2026-12-24' }), AHORA)).toBe('Mañana');
+	});
+
+	it('otro día dice el día con la primera en mayúscula, con y sin hora', () => {
+		expect(
+			momentoALaVista(pedido({ fechaEntrega: '2026-12-26', horaEntrega: '15:30' }), AHORA)
+		).toBe('Sábado 26 de diciembre, 3:30\u00a0p.\u00a0m.');
+		expect(momentoALaVista(pedido({ fechaEntrega: '2026-12-26' }), AHORA)).toBe(
+			'Sábado 26 de diciembre'
+		);
+	});
+
+	it('da la hora de 12 horas con espacios que no cortan', () => {
+		expect(momentoALaVista(pedido({ horaEntrega: '00:30' }), AHORA)).toBe('12:30\u00a0a.\u00a0m.');
+		expect(momentoALaVista(pedido({ horaEntrega: '12:00' }), AHORA)).toBe('12:00\u00a0p.\u00a0m.');
+		expect(momentoALaVista(pedido({ horaEntrega: '15:05' }), AHORA)).toBe('3:05\u00a0p.\u00a0m.');
 	});
 });
 

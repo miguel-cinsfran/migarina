@@ -166,9 +166,8 @@ describe('ficha de cliente', () => {
 		await expect
 			.element(page.getByRole('heading', { level: 1, name: 'María' }))
 			.toBeInTheDocument();
-		await esperar(() =>
-			expect(document.body.textContent).toContain('Total $100.00, falta cobrar $100.00.')
-		);
+		await esperar(() => expect(document.body.textContent).toContain('falta cobrar'));
+		expect(document.body.textContent).toContain('$100.00');
 		expect(document.body.textContent).not.toContain('Falta cobrar:');
 	});
 

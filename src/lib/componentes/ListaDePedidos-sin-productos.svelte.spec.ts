@@ -59,6 +59,16 @@ describe('ListaDePedidos sin productos', () => {
 			ahora: AHORA
 		});
 
-		await expect.element(page.getByText(M.pedidos.totalSolo('$0.00'))).toBeInTheDocument();
+		const total = M.pedidos.totalSolo('$0.00');
+		const entrega = M.pedidos.entregaCuando('fecha', 'sábado 3 de octubre');
+		await expect
+			.element(
+				page.getByRole('button', {
+					name: M.pedidos.fichaDe('María', M.pedidos.detalleDe(entrega, total))
+				})
+			)
+			.toBeInTheDocument();
+		expect(document.querySelector('.importe')?.textContent).toBe('$0.00');
+		expect(document.querySelector('.nota')?.textContent).toBe('total');
 	});
 });

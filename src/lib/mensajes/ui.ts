@@ -14,6 +14,7 @@ import { TEXTOS_DE_COMPRAS } from './compras';
 import { TEXTOS_DE_DECORACIONES } from './decoraciones';
 import { TEXTOS_DE_DIBUJOS } from './dibujos';
 import { TEXTOS_DE_FICHA_DE_PEDIDO } from './ficha-de-pedido';
+import { TEXTOS_DE_FILAS_DE_PEDIDOS } from './filas-de-pedidos';
 import { TEXTOS_DE_INICIO } from './inicio';
 import { TEXTOS_DE_INGREDIENTES } from './ingredientes';
 import { TEXTOS_DE_LISTA_DE_PRECIOS } from './lista-de-precios';
@@ -52,6 +53,7 @@ export const M = {
 	mercancias: TEXTOS_DE_MERCANCIAS,
 	pedidos: TEXTOS_DE_PEDIDOS,
 	fichaDePedido: TEXTOS_DE_FICHA_DE_PEDIDO,
+	filasDePedidos: TEXTOS_DE_FILAS_DE_PEDIDOS,
 	presentaciones: TEXTOS_DE_PRESENTACIONES,
 	preparar: TEXTOS_DE_PREPARAR,
 	mascota: TEXTOS_DE_MASCOTA,

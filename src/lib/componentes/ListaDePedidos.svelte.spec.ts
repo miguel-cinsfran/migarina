@@ -70,7 +70,9 @@ describe('ListaDePedidos', () => {
 
 		await expect
 			.element(
-				page.getByText('Entrega el sábado 3 de octubre. Total $928.50, falta cobrar $728.50.')
+				page.getByRole('button', {
+					name: 'María. Entrega el sábado 3 de octubre. Total $928.50, falta cobrar $728.50.'
+				})
 			)
 			.toBeInTheDocument();
 		await expect.element(page.getByText('María', { exact: true })).toBeInTheDocument();
@@ -81,9 +83,9 @@ describe('ListaDePedidos', () => {
 
 		await expect
 			.element(
-				page.getByText(
-					'Entrega el sábado 3 de octubre a las 3:30 de la tarde. Total $928.50, falta cobrar $728.50.'
-				)
+				page.getByRole('button', {
+					name: 'María. Entrega el sábado 3 de octubre a las 3:30 de la tarde. Total $928.50, falta cobrar $728.50.'
+				})
 			)
 			.toBeInTheDocument();
 	});
@@ -95,7 +97,11 @@ describe('ListaDePedidos', () => {
 		);
 
 		await expect
-			.element(page.getByText('Entrega el sábado 3 de octubre. Total $0.00.'))
+			.element(
+				page.getByRole('button', {
+					name: 'María. Entrega el sábado 3 de octubre. Total $0.00.'
+				})
+			)
 			.toBeInTheDocument();
 	});
 
@@ -107,7 +113,9 @@ describe('ListaDePedidos', () => {
 
 		await expect
 			.element(
-				page.getByText('Entrega el sábado 3 de octubre. Total $928.50, falta cobrar $728.50.')
+				page.getByRole('button', {
+					name: 'Sin cliente. Entrega el sábado 3 de octubre. Total $928.50, falta cobrar $728.50.'
+				})
 			)
 			.toBeInTheDocument();
 	});
@@ -116,7 +124,11 @@ describe('ListaDePedidos', () => {
 		render(ListaDePedidos, propiedades({ pedidos: [pendiente({ fechaEntrega: '' })] }));
 
 		await expect
-			.element(page.getByText('Sin fecha de entrega. Total $928.50, falta cobrar $728.50.'))
+			.element(
+				page.getByRole('button', {
+					name: 'María. Sin fecha de entrega. Total $928.50, falta cobrar $728.50.'
+				})
+			)
 			.toBeInTheDocument();
 	});
 
@@ -131,7 +143,11 @@ describe('ListaDePedidos', () => {
 		);
 
 		await expect
-			.element(page.getByText('Entregado el 28 de septiembre. Total $852.00, cobrado.'))
+			.element(
+				page.getByRole('button', {
+					name: 'María. Entregado el 28 de septiembre. Total $852.00, cobrado.'
+				})
+			)
 			.toBeInTheDocument();
 	});
 
@@ -146,7 +162,11 @@ describe('ListaDePedidos', () => {
 		);
 
 		await expect
-			.element(page.getByText('Entregado el 28 de septiembre. Total $852.00, cobrado.'))
+			.element(
+				page.getByRole('button', {
+					name: 'Sin cliente. Entregado el 28 de septiembre. Total $852.00, cobrado.'
+				})
+			)
 			.toBeInTheDocument();
 	});
 
@@ -162,7 +182,9 @@ describe('ListaDePedidos', () => {
 
 		await expect
 			.element(
-				page.getByText('Entregado el 28 de septiembre. Total $852.00, falta cobrar $852.00.')
+				page.getByRole('button', {
+					name: 'María. Entregado el 28 de septiembre. Total $852.00, falta cobrar $852.00.'
+				})
 			)
 			.toBeInTheDocument();
 	});
@@ -179,7 +201,9 @@ describe('ListaDePedidos', () => {
 
 		await expect
 			.element(
-				page.getByText('Entregado el 28 de septiembre. Total $852.00, falta cobrar $852.00.')
+				page.getByRole('button', {
+					name: 'Sin cliente. Entregado el 28 de septiembre. Total $852.00, falta cobrar $852.00.'
+				})
 			)
 			.toBeInTheDocument();
 	});
@@ -195,8 +219,104 @@ describe('ListaDePedidos', () => {
 		);
 
 		await expect
-			.element(page.getByText('Entregado el 28 de septiembre. Total $852.00, cobrado.'))
+			.element(
+				page.getByRole('button', {
+					name: 'María. Entregado el 28 de septiembre. Total $852.00, cobrado.'
+				})
+			)
 			.toBeInTheDocument();
+	});
+
+	it('muestra a la derecha el saldo con la nota falta cobrar', async () => {
+		render(ListaDePedidos, propiedades());
+
+		expect(document.querySelector('.importe')?.textContent).toBe('$728.50');
+		expect(document.querySelector('.nota')?.textContent).toBe('falta cobrar');
+		expect(document.querySelector('.importe')?.classList.contains('cifra')).toBe(true);
+		await expect.element(page.getByText('falta cobrar', { exact: true })).toBeInTheDocument();
+	});
+
+	it('sin saldo muestra a la derecha el total con la nota cobrado', async () => {
+		render(ListaDePedidos, propiedades({ pedidos: [pendiente({ saldoCentavos: 0 })] }));
+
+		expect(document.querySelector('.importe')?.textContent).toBe('$928.50');
+		expect(document.querySelector('.nota')?.textContent).toBe('cobrado');
+	});
+
+	it('con total cero muestra el total con la nota total', async () => {
+		render(
+			ListaDePedidos,
+			propiedades({ pedidos: [pendiente({ totalCentavos: 0, saldoCentavos: 0 })] })
+		);
+
+		expect(document.querySelector('.importe')?.textContent).toBe('$0.00');
+		expect(document.querySelector('.nota')?.textContent).toBe('total');
+	});
+
+	it('sin productos no muestra importe ni nota', async () => {
+		render(ListaDePedidos, propiedades({ pedidos: [pendiente({ cantidadLineas: 0 })] }));
+
+		expect(document.querySelector('.importe')).toBeNull();
+		expect(document.querySelector('.nota')).toBeNull();
+	});
+
+	it('con cliente el detalle dice solo cuándo se entrega sin repetir Atrasado ni Hoy', async () => {
+		render(
+			ListaDePedidos,
+			propiedades({
+				pedidos: [
+					pendiente({
+						id: 'atrasado',
+						fechaEntrega: '2026-09-27',
+						horaEntrega: '15:30'
+					}),
+					pendiente({ id: 'hoy', fechaEntrega: '2026-09-28', horaEntrega: '16:30' })
+				]
+			})
+		);
+
+		const detalles = [...document.querySelectorAll('.detalle')].map(
+			(detalle) => detalle.textContent
+		);
+		expect(document.querySelectorAll('.marca')).toHaveLength(2);
+		expect(detalles).toEqual(['Era el 27 de septiembre', '4:30\u00a0p.\u00a0m.']);
+	});
+
+	it('con cliente y sin productos el detalle dice cuándo se entrega y que falta elegir productos', () => {
+		render(ListaDePedidos, propiedades({ pedidos: [pendiente({ cantidadLineas: 0 })] }));
+
+		expect(document.querySelector('.detalle')?.textContent).toBe(
+			'Sábado 3 de octubre. Falta elegir productos.'
+		);
+	});
+
+	it('sin cliente no dibuja marca ni detalle cuando tiene productos', () => {
+		render(
+			ListaDePedidos,
+			propiedades({
+				pedidos: [pendiente({ nombreCliente: 'Ana Pérez', fechaEntrega: '2026-09-27' })],
+				conCliente: false
+			})
+		);
+
+		expect(document.querySelectorAll('.marca')).toHaveLength(0);
+		expect(document.querySelector('.detalle')).toBeNull();
+		expect(document.querySelector('.importe')?.textContent).toBe('$728.50');
+		expect(document.querySelector('.nota')?.textContent).toBe('falta cobrar');
+	});
+
+	it('sin cliente el detalle solo aparece sin productos con Falta elegir productos', () => {
+		render(
+			ListaDePedidos,
+			propiedades({
+				pedidos: [pendiente({ nombreCliente: 'Ana Pérez', cantidadLineas: 0 })],
+				conCliente: false
+			})
+		);
+
+		expect(document.querySelector('.detalle')?.textContent).toBe('Falta elegir productos.');
+		expect(document.querySelector('.importe')).toBeNull();
+		expect(document.querySelectorAll('.marca')).toHaveLength(0);
 	});
 
 	it('avisa cuando no hay pendientes', async () => {
@@ -310,7 +430,8 @@ describe('ListaDePedidos', () => {
 		await expect
 			.element(page.getByText(M.pedidos.tituloEntregado(fecha), { exact: true }))
 			.toBeInTheDocument();
-		await expect.element(page.getByText(cobro, { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText('$852.00', { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText('cobrado', { exact: true })).toBeInTheDocument();
 	});
 
 	it('sin el nombre del cliente, el entregado con saldo dice lo que falta cobrar', async () => {
@@ -334,7 +455,8 @@ describe('ListaDePedidos', () => {
 		await expect
 			.element(page.getByText(M.pedidos.tituloEntregado(fecha), { exact: true }))
 			.toBeInTheDocument();
-		await expect.element(page.getByText(cobro, { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText('$852.00', { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText('falta cobrar', { exact: true })).toBeInTheDocument();
 	});
 
 	it('sin el nombre del cliente, el pendiente con fecha empieza por la fecha', async () => {
@@ -352,7 +474,8 @@ describe('ListaDePedidos', () => {
 		await expect.element(fila).toBeInTheDocument();
 		expect(fila.element().textContent).not.toContain('Ana Pérez');
 		await expect.element(page.getByText(entrega.slice(0, -1), { exact: true })).toBeInTheDocument();
-		await expect.element(page.getByText(cobro, { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText('$728.50', { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText('falta cobrar', { exact: true })).toBeInTheDocument();
 	});
 
 	it('sin el nombre del cliente, el pendiente sin fecha empieza por Sin fecha de entrega', async () => {
@@ -374,7 +497,8 @@ describe('ListaDePedidos', () => {
 		await expect
 			.element(page.getByText(M.pedidos.tituloSinFecha, { exact: true }))
 			.toBeInTheDocument();
-		await expect.element(page.getByText(cobro, { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText('$728.50', { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText('falta cobrar', { exact: true })).toBeInTheDocument();
 	});
 
 	it('sin la prop, el nombre accesible sigue empezando por el cliente', async () => {

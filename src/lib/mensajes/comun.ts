@@ -33,6 +33,7 @@ export const TEXTOS_DE_COMUN = {
 	cuestaCadaUno: (importe: string) => `Cuesta ${importe} cada uno.`,
 	ganancia: (importe: string, parte: number) =>
 		`Ganas ${importe}, el ${parte} por ciento del precio.`,
+	gananciaCorta: (importe: string) => `Ganas ${importe}.`,
 	perdida: (importe: string) => `Pierdes ${importe} en cada venta.`,
 	sinGanancia: 'No deja ganancia.',
 	precioGuardado: (importe: string, ganancia = '') =>
@@ -59,5 +60,12 @@ export function textoDeGanancia(
 			formatear(centavos, moneda),
 			parteDeGanancia(precioCentavos, aCc(precioCentavos) - gananciaCc)
 		);
+	return TEXTOS_DE_COMUN.perdida(formatear(-centavos, moneda));
+}
+
+export function textoDeGananciaCorta(gananciaCc: number, moneda: Moneda): string {
+	const centavos = aCentavos(gananciaCc);
+	if (centavos === 0) return TEXTOS_DE_COMUN.sinGanancia;
+	if (centavos > 0) return TEXTOS_DE_COMUN.gananciaCorta(formatear(centavos, moneda));
 	return TEXTOS_DE_COMUN.perdida(formatear(-centavos, moneda));
 }

@@ -4,6 +4,7 @@
 	import { dibujoDeNombre } from '$lib/dominio/dibujos';
 	import { textoDeCantidad } from '$lib/dominio/recetario';
 	import type { Moneda } from '$lib/dominio/tipos';
+	import { textoDeGananciaCorta } from '$lib/mensajes/comun';
 	import { M, textoDeGanancia } from '$lib/mensajes/ui';
 	import EstadoVacio from './EstadoVacio.svelte';
 	import FilaDeLista from './FilaDeLista.svelte';
@@ -22,11 +23,15 @@
 			receta.gananciaPiezaCc !== null
 				? textoDeGanancia(receta.precioPiezaCentavos!, receta.gananciaPiezaCc, moneda)
 				: '';
-		const detalle = M.recetas.detalleConPrecio(ganancia, receta.piezas);
+		const detalleLargo = M.recetas.detalleConPrecio(ganancia, receta.piezas);
+		const rinde = M.recetas.rinde(receta.piezas);
+		const gananciaCorta =
+			receta.gananciaPiezaCc !== null ? textoDeGananciaCorta(receta.gananciaPiezaCc, moneda) : '';
+		const detalle = gananciaCorta ? `${gananciaCorta} ${rinde}` : rinde;
 		return {
 			precio,
 			detalle,
-			etiqueta: M.recetas.fichaConPrecio(receta.nombre, precio, detalle)
+			etiqueta: M.recetas.fichaConPrecio(receta.nombre, precio, detalleLargo)
 		};
 	}
 
@@ -74,7 +79,7 @@
 					{:else}
 						<FilaDeLista
 							texto={receta.nombre}
-							detalle={M.recetas.fichaDetalle(receta.piezas)}
+							detalle={M.recetas.rinde(receta.piezas)}
 							etiqueta={M.recetas.ficha(receta.nombre, receta.piezas)}
 							destino={`/recetas/${receta.id}`}
 							{dibujo}

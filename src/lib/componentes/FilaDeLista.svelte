@@ -10,6 +10,7 @@
 		texto,
 		detalle,
 		precio,
+		importe,
 		destino,
 		etiqueta,
 		marca,
@@ -18,14 +19,12 @@
 		texto: string;
 		detalle?: string;
 		precio?: string;
+		importe?: { valor: string; nota?: string };
 		destino: string;
 		etiqueta?: string;
 		marca?: { texto: string; tono: 'error' | 'aviso' };
 		dibujo?: Dibujo;
 	} = $props();
-
-	// Svelte recorta el espacio del if y no-useless-mustaches no deja el literal.
-	const espacio = ' ';
 
 	// La frase completa llega hecha desde la lista; si no llega, se arma
 	// como antes para que el lector no pegue las partes sin espacio.
@@ -60,13 +59,25 @@
 		<DibujoDeReceta {dibujo} clase="icono-de-fila" />
 	{/if}
 	<span class="textos">
-		<span class="principal"
-			>{texto}{#if precio}{espacio}<strong class="precio">{precio}</strong>{/if}{#if marca}<span
-					class="marca {marca.tono}">{marca.texto}</span
-				>{/if}</span
-		>
-		{#if detalle}
-			<span class="detalle">{detalle}</span>
+		<span class="renglon">
+			<span class="principal"
+				>{texto}{#if marca}<span class="marca {marca.tono}">{marca.texto}</span>{/if}</span
+			>
+			{#if precio}
+				<span class="precio cifra">{precio}</span>
+			{:else if importe}
+				<span class="importe cifra">{importe.valor}</span>
+			{/if}
+		</span>
+		{#if detalle || importe?.nota}
+			<span class="renglon">
+				{#if detalle}
+					<span class="detalle">{detalle}</span>
+				{/if}
+				{#if importe?.nota}
+					<span class="nota">{importe.nota}</span>
+				{/if}
+			</span>
 		{/if}
 	</span>
 	<ChevronDerecha tamano="1.25em" />
@@ -103,18 +114,51 @@
 	.textos {
 		display: grid;
 		flex: 1;
-		gap: 0.25rem;
+		gap: 0.15rem;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.renglon {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 0.75rem;
+	}
+
+	.principal,
+	.detalle {
+		flex: 1 1 9rem;
 		min-width: 0;
 	}
 
 	.principal {
 		font-weight: 600;
-		min-width: 0;
+	}
+
+	.precio,
+	.importe,
+	.nota {
+		margin-left: auto;
+		text-align: right;
+		flex: 0 0 auto;
 	}
 
 	.precio {
 		color: var(--color-accent-warm);
 		font-size: 1.2em;
+		font-weight: 700;
+	}
+
+	.importe {
+		color: var(--color-text-primary);
+		font-size: 1.1em;
+		font-weight: 700;
+	}
+
+	.nota {
+		color: var(--color-text-secondary);
+		font-size: 0.9rem;
 	}
 
 	.detalle {

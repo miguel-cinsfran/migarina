@@ -9,6 +9,25 @@ type PedidoParaEntrega = Pick<
 	'estado' | 'fechaEntrega' | 'horaEntrega' | 'lugarEntrega' | 'entregadoEn' | 'creadoEn'
 >;
 
+function horaCorta(hora: string): string {
+	const coincidencia = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hora);
+	if (!coincidencia) return '';
+	const horas = Number(coincidencia[1]);
+	return M.filasDePedidos.hora(`${horas % 12 || 12}:${coincidencia[2]}`, horas < 12);
+}
+
+export function momentoALaVista(pedido: PedidoParaEntrega, ahora: number): string {
+	if (pedido.estado === 'entregado')
+		return M.filasDePedidos.entregado(fechaCorta(pedido.entregadoEn ?? pedido.creadoEn, ahora));
+	if (pedido.fechaEntrega === '') return M.filasDePedidos.sinFecha;
+	const { momento, dia } = cuandoSeEntrega(pedido.fechaEntrega, ahora);
+	if (momento === 'atrasado') return M.filasDePedidos.atrasado(dia);
+	const hora = horaCorta(pedido.horaEntrega);
+	if (momento === 'hoy') return hora || M.filasDePedidos.sinHora;
+	if (momento === 'manana') return M.filasDePedidos.manana(hora);
+	return M.filasDePedidos.otroDia(dia, hora);
+}
+
 export function textoDeEntrega(pedido: PedidoParaEntrega, ahora: number): string {
 	if (pedido.estado === 'entregado')
 		return M.pedidos.entregadoEl(fechaCorta(pedido.entregadoEn ?? pedido.creadoEn, ahora));

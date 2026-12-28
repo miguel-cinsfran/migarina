@@ -81,9 +81,9 @@ describe('ListaDeRecetas', () => {
 		await expect
 			.element(page.getByText('Galletas de mantequilla', { exact: true }))
 			.toBeInTheDocument();
-		await expect.element(page.getByText('Rinde 36 piezas por tanda.')).toBeInTheDocument();
+		await expect.element(page.getByText('Rinde 36 piezas.', { exact: true })).toBeInTheDocument();
 		await expect.element(page.getByText('Tarta de manzana', { exact: true })).toBeInTheDocument();
-		await expect.element(page.getByText('Rinde 8 piezas por tanda.')).toBeInTheDocument();
+		await expect.element(page.getByText('Rinde 8 piezas.', { exact: true })).toBeInTheDocument();
 		expect(document.body.textContent).not.toContain('recargo');
 	});
 
@@ -172,13 +172,15 @@ describe('ListaDeRecetas', () => {
 		});
 
 		render(ListaDeRecetas, { recetas: await listarRecetasConPrecio(), moneda });
-		const detalle = 'Ganas $2.50, el 33 por ciento del precio. Rinde 10 piezas por tanda.';
+		const detalleLargo = 'Ganas $2.50, el 33 por ciento del precio. Rinde 10 piezas por tanda.';
+		const detalleVisible = 'Ganas $2.50. Rinde 10 piezas.';
 		await expect.element(page.getByText('$7.50', { exact: true })).toBeInTheDocument();
-		await expect.element(page.getByText(detalle)).toBeInTheDocument();
+		await expect.element(page.getByText(detalleVisible, { exact: true })).toBeInTheDocument();
+		expect(document.body.textContent).not.toContain('por ciento');
 		await expect
 			.element(
 				page.getByRole('button', {
-					name: M.recetas.fichaConPrecio('Galletas de chocolate', '$7.50', detalle)
+					name: M.recetas.fichaConPrecio('Galletas de chocolate', '$7.50', detalleLargo)
 				})
 			)
 			.toBeInTheDocument();
@@ -197,12 +199,13 @@ describe('ListaDeRecetas', () => {
 			preparacion: ''
 		});
 		render(ListaDeRecetas, { recetas: await listarRecetasConPrecio(), moneda });
-		const detalle = 'Rinde 12 piezas por tanda.';
+		const detalleLargo = 'Rinde 12 piezas por tanda.';
 		await expect.element(page.getByText('$35.00', { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByText('Rinde 12 piezas.', { exact: true })).toBeInTheDocument();
 		await expect
 			.element(
 				page.getByRole('button', {
-					name: M.recetas.fichaConPrecio('Galletas fijas', '$35.00', detalle)
+					name: M.recetas.fichaConPrecio('Galletas fijas', '$35.00', detalleLargo)
 				})
 			)
 			.toBeInTheDocument();

@@ -4,7 +4,7 @@
 	import { formatear } from '$lib/dominio/dinero';
 	import type { PedidoListado } from '$lib/datos/consultas';
 	import type { Moneda } from '$lib/dominio/tipos';
-	import { textoDeEntrega } from '$lib/interfaz/entrega';
+	import { momentoALaVista, textoDeEntrega } from '$lib/interfaz/entrega';
 	import { cuandoSeEntrega, fechaCorta } from '$lib/interfaz/fechas';
 	import { M } from '$lib/mensajes/ui';
 	import EstadoVacio from './EstadoVacio.svelte';
@@ -72,12 +72,31 @@
 		return textoDeEntrega(pedido, ahora).slice(0, -1);
 	}
 
-	function detalleFila(pedido: PedidoListado): string {
-		return conCliente ? detalle(pedido) : cobro(pedido);
+	function detalleFila(pedido: PedidoListado): string | undefined {
+		if (conCliente) {
+			const momento = momentoALaVista(pedido, ahora);
+			return pedido.cantidadLineas === 0
+				? `${momento}. ${M.pedidos.faltaElegirProductos}`
+				: momento;
+		}
+		return pedido.cantidadLineas === 0 ? M.pedidos.faltaElegirProductos : undefined;
+	}
+
+	function importeFila(pedido: PedidoListado): { valor: string; nota: string } | undefined {
+		if (pedido.cantidadLineas === 0) return undefined;
+		if (pedido.saldoCentavos > 0)
+			return {
+				valor: formatear(pedido.saldoCentavos, moneda),
+				nota: M.filasDePedidos.faltaCobrar
+			};
+		const total = formatear(pedido.totalCentavos, moneda);
+		if (pedido.totalCentavos === 0) return { valor: total, nota: M.filasDePedidos.total };
+		return { valor: total, nota: M.filasDePedidos.cobrado };
 	}
 
 	function marcaDe(pedido: PedidoListado): { texto: string; tono: 'error' | 'aviso' } | undefined {
-		if (pedido.estado !== 'pendiente' || pedido.fechaEntrega === '') return undefined;
+		if (!conCliente || pedido.estado !== 'pendiente' || pedido.fechaEntrega === '')
+			return undefined;
 		const momento = cuandoSeEntrega(pedido.fechaEntrega, ahora).momento;
 		if (momento === 'atrasado') return { texto: M.pedidos.marcaAtrasado, tono: 'error' };
 		if (momento === 'hoy') return { texto: M.pedidos.marcaHoy, tono: 'aviso' };
@@ -98,6 +117,7 @@
 					<FilaDeLista
 						texto={tituloFila(pedido)}
 						detalle={detalleFila(pedido)}
+						importe={importeFila(pedido)}
 						etiqueta={conCliente ? ficha(pedido) : detalle(pedido)}
 						marca={marcaDe(pedido)}
 						destino={`/pedidos/${pedido.id}`}

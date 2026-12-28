@@ -60,12 +60,65 @@ describe('FilaDeLista', () => {
 			precio: '$35.50',
 			destino: '/mercancias/recipientes'
 		});
-		expect(document.querySelector('.principal')?.textContent).toBe(
-			'Recipientes de plástico $35.50'
-		);
+		const principal = document.querySelector('.principal') as HTMLElement;
+		const precio = document.querySelector('.precio') as HTMLElement;
+		expect(principal.textContent).toBe('Recipientes de plástico');
+		expect(precio.textContent).toBe('$35.50');
+		expect(principal.contains(precio)).toBe(false);
 		await expect
 			.element(page.getByRole('button', { name: 'Recipientes de plástico $35.50.' }))
 			.toBeInTheDocument();
+	});
+
+	it('alinea el precio contra la derecha sin importar el largo del nombre', () => {
+		const corta = render(FilaDeLista, {
+			texto: 'Taza',
+			precio: '$7.00',
+			destino: '/mercancias/taza'
+		});
+		corta.container.style.width = '368px';
+		const larga = render(FilaDeLista, {
+			texto: 'Moldes de silicona para cupcakes en forma de corazón',
+			precio: '$1,234.50',
+			destino: '/mercancias/moldes'
+		});
+		larga.container.style.width = '368px';
+		const precios = [...document.querySelectorAll<HTMLElement>('.precio')];
+		expect(precios).toHaveLength(2);
+		const derechas = precios.map((precio) => precio.getBoundingClientRect().right);
+		expect(Math.abs(derechas[0] - derechas[1])).toBeLessThan(1);
+	});
+
+	it('baja el precio al renglón siguiente sin superponerlo ni desbordar a 220 px', () => {
+		const vista = render(FilaDeLista, {
+			texto: 'María de la Rosa del Mercado del Barrio de San Miguel',
+			precio: '$1,234.50',
+			destino: '/mercancias/maria'
+		});
+		vista.container.style.width = '220px';
+		const principal = document.querySelector('.principal') as HTMLElement;
+		const precio = document.querySelector('.precio') as HTMLElement;
+		const renglon = precio.parentElement as HTMLElement;
+		const fila = document.querySelector('.fila') as HTMLElement;
+		const rectPrincipal = principal.getBoundingClientRect();
+		const rectPrecio = precio.getBoundingClientRect();
+		expect(rectPrecio.top).toBeGreaterThanOrEqual(rectPrincipal.bottom - 1);
+		expect(Math.abs(rectPrecio.right - renglon.getBoundingClientRect().right)).toBeLessThan(1);
+		expect(fila.scrollWidth).toBeLessThanOrEqual(fila.clientWidth);
+	});
+
+	it('muestra el importe con su nota sin meterlo en el nombre accesible', async () => {
+		const etiqueta =
+			'Ana Pérez. Entrega hoy a las 4:30 de la tarde. Total $795.00, falta cobrar $645.00.';
+		render(FilaDeLista, {
+			texto: 'Ana Pérez',
+			importe: { valor: '$645.00', nota: 'falta cobrar' },
+			etiqueta,
+			destino: '/pedidos/ana'
+		});
+		await expect.element(page.getByRole('button', { name: etiqueta })).toBeInTheDocument();
+		expect(document.querySelector('.importe')?.textContent).toBe('$645.00');
+		expect(document.querySelector('.nota')?.textContent).toBe('falta cobrar');
 	});
 
 	it('usa la etiqueta como nombre y deja el texto, el precio y el detalle a la vista', async () => {

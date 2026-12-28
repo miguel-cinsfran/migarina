@@ -2,6 +2,7 @@
 	import { aCentavos, formatear } from '$lib/dominio/dinero';
 	import type { MercanciaConCosto } from '$lib/datos/consultas';
 	import type { Moneda } from '$lib/dominio/tipos';
+	import { textoDeGananciaCorta } from '$lib/mensajes/comun';
 	import { M, textoDeGanancia } from '$lib/mensajes/ui';
 	import EstadoVacio from './EstadoVacio.svelte';
 	import FilaDeLista from './FilaDeLista.svelte';
@@ -22,6 +23,10 @@
 		return mercancia.gananciaCc !== null
 			? textoDeGanancia(mercancia.precioVentaCentavos!, mercancia.gananciaCc, moneda)
 			: '';
+	}
+
+	function detalleVisible(mercancia: MercanciaConCosto): string {
+		return mercancia.gananciaCc !== null ? textoDeGananciaCorta(mercancia.gananciaCc, moneda) : '';
 	}
 
 	// La etiqueta conserva la frase entera: el nombre y el precio resaltado
@@ -65,7 +70,7 @@
 						<FilaDeLista
 							texto={mercancia.nombre}
 							precio={importe(mercancia.precioVentaCentavos!)}
-							detalle={detalleDe(mercancia)}
+							detalle={detalleVisible(mercancia)}
 							etiqueta={etiquetaDe(mercancia)}
 							destino={`/mercancias/${mercancia.id}`}
 						/>
