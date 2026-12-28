@@ -3,16 +3,18 @@
 		etiqueta,
 		importe,
 		texto,
-		destacado = false
+		destacado = false,
+		tono = 'precio'
 	}: {
 		etiqueta: string;
 		importe: string;
 		texto?: string;
 		destacado?: boolean;
+		tono?: 'precio' | 'neutro';
 	} = $props();
 </script>
 
-<p class:destacado>
+<p class:destacado class:tono-precio={tono === 'precio'}>
 	<span class="texto-encima">{texto ?? `${etiqueta} ${importe}`}</span>
 	<span class="visible" aria-hidden="true">
 		<span class="etiqueta">{etiqueta}</span>
@@ -42,8 +44,10 @@
 	.destacado .etiqueta {
 		font-weight: 600;
 	}
-	.destacado .cifra {
+	.destacado.tono-precio .cifra {
 		color: var(--color-accent-warm);
+	}
+	.destacado .cifra {
 		font-size: 1.35rem;
 		font-weight: 700;
 	}

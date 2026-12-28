@@ -134,6 +134,19 @@ describe('RenglonDeImporte', () => {
 		vista.unmount();
 	});
 
+	it('con tono neutro destaca igual pero en el color del texto', () => {
+		const vista = render(RenglonDeImporte, {
+			etiqueta: 'Costo de la tanda:',
+			importe: '$560.10',
+			destacado: true,
+			tono: 'neutro'
+		});
+		const cifra = vista.container.querySelector('.cifra') as HTMLElement;
+		expect(getComputedStyle(cifra).fontWeight).toBe('700');
+		expect(getComputedStyle(cifra).color).toBe(getComputedStyle(document.body).color);
+		vista.unmount();
+	});
+
 	it('no tiene violaciones de accesibilidad', async () => {
 		const vista = render(RenglonDeImporte, {
 			etiqueta: 'Costo por pieza:',

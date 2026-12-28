@@ -1,3 +1,4 @@
+import '../../app.css';
 import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -55,6 +56,13 @@ describe('ResumenDeReceta', () => {
 		expect(document.body.textContent).not.toContain(M.recetas.resumenEtiquetaGanancia);
 		expect(document.body.textContent).not.toContain('$35.50');
 		expect(document.body.textContent).not.toContain('$11.89');
+	});
+
+	it('destaca el costo de la tanda en el color del texto, no en el de la ganancia', () => {
+		render(ResumenDeRecetaComponent, { resumen, moneda });
+		const cifra = document.querySelector('p.destacado .cifra') as HTMLElement;
+		expect(cifra.textContent).toBe('$850.00');
+		expect(getComputedStyle(cifra).color).toBe(getComputedStyle(document.body).color);
 	});
 
 	it('muestra los ingredientes y oculta los extras cuando no hay', async () => {

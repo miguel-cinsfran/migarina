@@ -100,7 +100,12 @@
 			</div>
 		{/each}
 		<div class="linea" aria-hidden="true"></div>
-		<RenglonDeImporte etiqueta={etiquetas.total} importe={importeDeCc(resumen.totalCc)} destacado />
+		<RenglonDeImporte
+			etiqueta={etiquetas.total}
+			importe={importeDeCc(resumen.totalCc)}
+			destacado
+			tono="neutro"
+		/>
 		{#if !soloDentro}
 			{#if resumen.porPiezaCc === null}
 				<p class="aviso">

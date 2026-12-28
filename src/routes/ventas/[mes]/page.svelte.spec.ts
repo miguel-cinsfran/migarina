@@ -236,6 +236,9 @@ describe('pantalla de un mes de ventas', () => {
 			);
 			expect(getComputedStyle(cifra).fontWeight).toBe('700');
 		}
+		const [vendido, ganancia] = cifrasDestacadas.map((cifra) => getComputedStyle(cifra).color);
+		expect(vendido).toBe(getComputedStyle(document.body).color);
+		expect(ganancia).not.toBe(vendido);
 		const filaProducto = document.querySelector('ul.bloque li') as HTMLElement;
 		const nombre = filaProducto.querySelector('.nombre') as HTMLElement;
 		const datos = filaProducto.querySelector('.datos') as HTMLElement;

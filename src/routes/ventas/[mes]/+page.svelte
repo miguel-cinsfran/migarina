@@ -37,6 +37,7 @@
 			importe={formatear(resumen.cobradoCentavos, moneda)}
 			texto={M.ventas.vendido(formatear(resumen.cobradoCentavos, moneda))}
 			destacado
+			tono="neutro"
 		/>
 		<RenglonDeImporte
 			etiqueta={M.ventas.etiquetaGanancia}
