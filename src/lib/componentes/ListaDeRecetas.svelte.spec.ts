@@ -238,6 +238,9 @@ describe('ListaDeRecetas', () => {
 				})
 			)
 			.toBeInTheDocument();
+		expect(document.querySelector('.importe')?.textContent).toBe('$180.00');
+		expect(document.querySelector('.nota')?.textContent).toBe('la tanda');
+		expect(document.querySelector('.detalle')?.textContent).toBe('Rinde 1.2 kilos.');
 		expect(document.body.textContent).not.toContain('piezas');
 		expect((await axe.run(document.body)).violations).toEqual([]);
 	});

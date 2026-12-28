@@ -21,6 +21,7 @@ export const TEXTOS_DE_SOLO_DENTRO = {
 		`${nombre}: ${costo ? `la tanda cuesta ${costo}` : 'costo incompleto'}, rinde ${rinde}.`,
 	detalleLista: (costo: string, rinde: string) =>
 		`${costo ? `La tanda cuesta ${costo}` : 'Costo incompleto'}, rinde ${rinde}.`,
+	notaDeLista: 'la tanda',
 	rinde: (cantidad: number, unidad: Unidad) => `Rinde ${textoDeCantidad(cantidad, unidad)}.`,
 	costoTanda: (importe: string) => `La tanda cuesta ${importe}.`,
 	valorFilaCostos: (importe: string, incompleto = false) =>

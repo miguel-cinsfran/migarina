@@ -42,7 +42,11 @@
 				: '';
 		const rinde = receta.rinde ? textoDeCantidad(receta.rinde.cantidad, receta.rinde.unidad) : '';
 		return {
-			detalle: M.soloDentro.detalleLista(costo, rinde),
+			detalle:
+				costo && receta.rinde
+					? M.soloDentro.rinde(receta.rinde.cantidad, receta.rinde.unidad)
+					: M.soloDentro.detalleLista(costo, rinde),
+			importe: costo ? { valor: costo, nota: M.soloDentro.notaDeLista } : undefined,
 			etiqueta: M.soloDentro.fichaLista(receta.nombre, costo, rinde)
 		};
 	}
@@ -62,6 +66,7 @@
 						<FilaDeLista
 							texto={receta.nombre}
 							detalle={fila.detalle}
+							importe={fila.importe}
 							etiqueta={fila.etiqueta}
 							destino={`/recetas/${receta.id}`}
 							{dibujo}
