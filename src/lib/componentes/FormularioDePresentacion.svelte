@@ -5,6 +5,7 @@
 	import { interpretarEntero, interpretarMonto } from '$lib/dominio/entrada';
 	import { gananciaDePresentacionCc } from '$lib/dominio/presentaciones';
 	import type { Moneda, Presentacion } from '$lib/dominio/tipos';
+	import { textoDeGananciaCorta } from '$lib/mensajes/comun';
 	import { M, textoDeGanancia } from '$lib/mensajes/ui';
 	import CampoNumerico from './CampoNumerico.svelte';
 	import ListaEditable from './ListaEditable.svelte';
@@ -58,6 +59,22 @@
 						moneda
 					)
 		);
+	}
+
+	function partesDe(item: Presentacion) {
+		const ganancia =
+			porPiezaCc === null
+				? ''
+				: textoDeGananciaCorta(
+						gananciaDePresentacionCc(item.precioCentavos, porPiezaCc, item.piezas),
+						moneda
+					);
+		const piezas = M.renglones.piezas(item.piezas);
+		return {
+			texto: item.nombre,
+			detalle: ganancia ? `${piezas} ${ganancia}` : piezas,
+			importe: { valor: formatear(item.precioCentavos, moneda) }
+		};
 	}
 
 	async function agregar(evento: SubmitEvent) {
@@ -155,6 +172,7 @@
 		<ListaEditable
 			elementos={presentaciones}
 			{textoDe}
+			{partesDe}
 			nombreQuitar={(item) => M.presentaciones.quitarDe(item.nombre)}
 			pregunta={(item) => M.presentaciones.preguntaQuitar(item.nombre)}
 			alAbrir={abrir}
@@ -251,7 +269,15 @@
 	form,
 	.campo {
 		display: grid;
+	}
+	section {
 		gap: 0.75rem;
+	}
+	form {
+		gap: 1rem;
+	}
+	.campo {
+		gap: 0.35rem;
 	}
 	p {
 		margin: 0;

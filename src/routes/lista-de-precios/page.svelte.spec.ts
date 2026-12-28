@@ -145,14 +145,24 @@ describe('pantalla de lista de precios', () => {
 		await expect
 			.element(page.getByRole('heading', { level: 2, name: M.listaDePrecios.mercanciasTitulo }))
 			.toBeInTheDocument();
-		await expect
-			.element(page.getByRole('listitem').filter({ hasText: 'Galletas: $2.00 por pieza' }))
-			.toBeInTheDocument();
-		await expect
-			.element(page.getByRole('listitem').filter({ hasText: 'Platos: $25.50 por unidad' }))
-			.toBeInTheDocument();
+		const filaGalletas = page
+			.getByRole('listitem')
+			.filter({ hasText: 'Galletas: $2.00 por pieza' });
+		await expect.element(filaGalletas).toBeInTheDocument();
+		expect(filaGalletas.element().querySelector('.texto-encima')?.textContent).toBe(
+			'Galletas: $2.00 por pieza'
+		);
+		expect(filaGalletas.element().querySelector('.principal')?.textContent).toBe('Galletas');
+		expect(filaGalletas.element().querySelector('.precio')?.textContent).toBe('$2.00');
+		expect(filaGalletas.element().querySelector('.nota')?.textContent).toBe('por pieza');
+		const filaPlatos = page.getByRole('listitem').filter({ hasText: 'Platos: $25.50 por unidad' });
+		await expect.element(filaPlatos).toBeInTheDocument();
+		expect(filaPlatos.element().querySelector('.principal')?.textContent).toBe('Platos');
+		expect(filaPlatos.element().querySelector('.precio')?.textContent).toBe('$25.50');
+		expect(filaPlatos.element().querySelector('.nota')?.textContent).toBe('por unidad');
 		expect(page.getByText(/Sin ingredientes/).elements()).toEqual([]);
 		expect(page.getByText(/Sin compras/).elements()).toEqual([]);
+		expect(page.getByText(M.listaDePrecios.descripcion).elements()).toEqual([]);
 	});
 
 	it('muestra las dos filas cuando dos recetas se llaman igual y tienen distinto precio', async () => {
@@ -195,9 +205,12 @@ describe('pantalla de lista de precios', () => {
 		await agregarPresentacion(undefined, galletas.id, 'Docena', 12, 38000);
 		montar();
 
-		await expect
-			.element(page.getByRole('listitem').filter({ hasText: 'Galletas, Docena: $380.00' }))
-			.toBeInTheDocument();
+		const fila = page.getByRole('listitem').filter({ hasText: 'Galletas, Docena: $380.00' });
+		await expect.element(fila).toBeInTheDocument();
+		expect(fila.element().querySelector('.principal')?.textContent).toBe('Galletas');
+		expect(fila.element().querySelector('.detalle')?.textContent).toBe('Docena');
+		expect(fila.element().querySelector('.precio')?.textContent).toBe('$380.00');
+		expect(fila.element().querySelector('.nota')).toBeNull();
 		await page.getByRole('button', { name: M.listaDePrecios.botonCompartir }).click();
 		await esperar(() => expect(compartir).toHaveBeenCalledOnce());
 		expect(compartir.mock.calls[0]).toEqual([
@@ -235,6 +248,7 @@ describe('pantalla de lista de precios', () => {
 		await expect
 			.element(page.getByText(M.listaDePrecios.vacia, { exact: true }))
 			.toBeInTheDocument();
+		expect(page.getByText(M.listaDePrecios.descripcion).elements()).toEqual([]);
 		expect(page.getByRole('button', { name: M.listaDePrecios.botonCompartir }).elements()).toEqual(
 			[]
 		);

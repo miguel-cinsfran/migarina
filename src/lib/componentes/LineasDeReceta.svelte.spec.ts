@@ -57,7 +57,7 @@ describe('LineasDeReceta', () => {
 			onQuitar: vi.fn(),
 			onEnfocarAgregar: vi.fn()
 		});
-		await expect.element(page.getByText('Harina, 1 kilo', { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: 'Harina, 1 kilo' })).toBeInTheDocument();
 	});
 
 	it('dice 0.5 l con punto decimal', async () => {
@@ -75,7 +75,7 @@ describe('LineasDeReceta', () => {
 			onQuitar: vi.fn(),
 			onEnfocarAgregar: vi.fn()
 		});
-		await expect.element(page.getByText('Leche, 0.5 litros', { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByLabelText('Leche, 0.5 litros')).toBeInTheDocument();
 	});
 
 	it('convierte 1000 g a kilos', async () => {
@@ -93,13 +93,13 @@ describe('LineasDeReceta', () => {
 			onQuitar: vi.fn(),
 			onEnfocarAgregar: vi.fn()
 		});
-		await expect.element(page.getByText('Harina, 1 kilo', { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: 'Harina, 1 kilo' })).toBeInTheDocument();
 	});
 
 	it('conserva 600 gramos y 3 unidades', async () => {
 		render(LineasDeReceta, { lineas, onQuitar: vi.fn(), onEnfocarAgregar: vi.fn() });
-		await expect.element(page.getByText('Harina, 600 gramos')).toBeInTheDocument();
-		await expect.element(page.getByText('Huevos, 3 unidades')).toBeInTheDocument();
+		await expect.element(page.getByLabelText('Harina, 600 gramos')).toBeInTheDocument();
+		await expect.element(page.getByLabelText('Huevos, 3 unidades')).toBeInTheDocument();
 	});
 
 	it('nombra cada botón de quitar con su ingrediente al abrir el renglón', async () => {
@@ -131,7 +131,7 @@ describe('LineasDeReceta', () => {
 			onQuitar: vi.fn(),
 			onEnfocarAgregar: vi.fn()
 		});
-		await expect.element(page.getByText('Ingrediente faltante, 600 gramos')).toBeInTheDocument();
+		expect(page.getByLabelText('Ingrediente faltante, 600 gramos').elements()).toHaveLength(1);
 	});
 
 	it('no tiene botones deshabilitados ni violaciones de accesibilidad', async () => {

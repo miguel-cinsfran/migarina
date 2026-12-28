@@ -82,8 +82,12 @@ describe('GastosDeReceta', () => {
 	it('nombra cada boton de quitar con su gasto al abrir el renglón', async () => {
 		const alQuitar = vi.fn();
 		render(GastosDeReceta, { gastos, moneda, onAgregar: vi.fn(), onQuitar: alQuitar });
-		await expect.element(page.getByText('Pasaje, $20.00 por tanda')).toBeInTheDocument();
-		await page.getByRole('button', { name: 'Pasaje, $20.00 por tanda' }).click();
+		const fila = page.getByRole('button', { name: 'Pasaje, $20.00 por tanda' });
+		await expect.element(fila).toBeInTheDocument();
+		expect(fila.element().querySelector('.principal')?.textContent).toBe('Pasaje');
+		expect(fila.element().querySelector('.importe')?.textContent).toBe('$20.00');
+		expect(fila.element().querySelector('.nota')?.textContent).toBe('por tanda');
+		await fila.click();
 		await page.getByRole('button', { name: 'Quitar el extra Pasaje' }).click();
 		expect(alQuitar).toHaveBeenCalledWith('pasaje');
 	});
@@ -102,8 +106,27 @@ describe('GastosDeReceta', () => {
 
 	it('no tiene violaciones con gastos', async () => {
 		render(GastosDeReceta, { gastos, moneda, onAgregar: vi.fn(), onQuitar: vi.fn() });
-		await expect.element(page.getByText('Gas, $30.00 por tanda')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('button', { name: 'Gas, $30.00 por tanda' }))
+			.toBeInTheDocument();
 		expect((await axe.run(document.body)).violations).toEqual([]);
+	});
+
+	it('deja la misma distancia entre etiqueta y campo en el primer campo y en CampoNumerico', () => {
+		render(GastosDeReceta, { gastos: [], moneda, onAgregar: vi.fn(), onQuitar: vi.fn() });
+		const distancia = (etiqueta: Element, campo: Element) =>
+			campo.getBoundingClientRect().top - etiqueta.getBoundingClientRect().bottom;
+		const primero = distancia(
+			document.querySelector('label[for="gasto-concepto"]')!,
+			document.getElementById('gasto-concepto')!
+		);
+		const numerico = distancia(
+			document.querySelector('label[for="gasto-monto"]')!,
+			document.getElementById('gasto-monto')!
+		);
+		expect(Math.abs(primero - numerico)).toBeLessThan(1);
+		const formulario = document.querySelector('form')!;
+		expect(getComputedStyle(formulario).rowGap).toBe('16px');
 	});
 
 	it('muestra el grupo con sus dos radios y tanda marcada', async () => {
@@ -150,8 +173,12 @@ describe('GastosDeReceta', () => {
 			onAgregar: vi.fn(),
 			onQuitar: vi.fn()
 		});
-		await expect.element(page.getByText('Gas, $20.00 por tanda')).toBeInTheDocument();
-		await expect.element(page.getByText('Bolsita, $3.00 por pieza')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('button', { name: 'Gas, $20.00 por tanda' }))
+			.toBeInTheDocument();
+		await expect
+			.element(page.getByRole('button', { name: 'Bolsita, $3.00 por pieza' }))
+			.toBeInTheDocument();
 		expect((await axe.run(document.body)).violations).toEqual([]);
 	});
 

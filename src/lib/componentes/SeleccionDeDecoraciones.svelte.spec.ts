@@ -60,6 +60,9 @@ describe('SeleccionDeDecoraciones', () => {
 		const etiqueta = document.querySelector('label[for="decoracion-crema"]');
 		expect(etiqueta?.getAttribute('for')).toBe('decoracion-crema');
 		expect(etiqueta?.getAttribute('aria-hidden')).toBe(null);
+		expect(etiqueta?.querySelector('.principal')?.textContent).toBe('Crema');
+		expect(etiqueta?.querySelector('.importe')?.textContent).toBe('$35.00');
+		expect(etiqueta?.querySelector('.nota')?.textContent).toBe('por pieza');
 		const rect = document.getElementById('decoracion-crema')?.getBoundingClientRect();
 		expect(rect?.width).toBeGreaterThanOrEqual(44);
 		expect(rect?.height).toBeGreaterThanOrEqual(44);

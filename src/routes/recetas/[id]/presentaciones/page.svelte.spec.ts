@@ -86,7 +86,7 @@ describe('presentaciones de una receta', () => {
 		await esperar(async () =>
 			expect((await obtenerReceta(undefined, id))?.presentaciones).toHaveLength(1)
 		);
-		await expect.element(page.getByText(renglonDocena)).toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: renglonDocena })).toBeInTheDocument();
 		expect(obtenerAvisoVisible()?.mensaje).toBe(M.presentaciones.anuncioAgregada('Docena'));
 		expect((await axe.run(document.body, sinRegion)).violations).toEqual([]);
 	});
@@ -102,7 +102,9 @@ describe('presentaciones de una receta', () => {
 		ruta.params.id = id;
 		montar();
 
-		await expect.element(page.getByText('Docena, 12 piezas, $380.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('button', { name: 'Docena, 12 piezas, $380.00.' }))
+			.toBeInTheDocument();
 		expect(document.body.textContent).not.toContain('Ganas');
 	});
 
@@ -115,10 +117,10 @@ describe('presentaciones de una receta', () => {
 		await page.getByLabelText('Piezas').fill('12');
 		await page.getByLabelText('Precio').fill('380');
 		await page.getByRole('button', { name: M.presentaciones.botonAgregar }).click();
-		await expect.element(page.getByText(renglonDocena)).toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: renglonDocena })).toBeInTheDocument();
 
 		await page.getByRole('button', { name: renglonDocena }).click();
-		await page.getByLabelText('Precio').first().fill('400');
+		await page.getByRole('textbox', { name: 'Precio' }).first().fill('400');
 		await page.getByRole('button', { name: M.comun.botonGuardarCambios }).click();
 		await esperar(async () =>
 			expect((await obtenerReceta(undefined, id))?.presentaciones?.[0].precioCentavos).toBe(40000)

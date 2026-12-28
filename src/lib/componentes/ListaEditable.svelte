@@ -3,6 +3,7 @@
 	import { M } from '$lib/mensajes/ui';
 	import { sonido } from '$lib/sonido/sonido';
 	import ConfirmarEliminacion from './ConfirmarEliminacion.svelte';
+	import RenglonesDeFila, { type PartesDeRenglones } from './RenglonesDeFila.svelte';
 	import Equis from './iconos/Equis.svelte';
 	import Lapiz from './iconos/Lapiz.svelte';
 
@@ -11,6 +12,7 @@
 	let {
 		elementos,
 		textoDe,
+		partesDe,
 		nombreQuitar,
 		alAbrir,
 		alQuitar,
@@ -21,6 +23,7 @@
 	}: {
 		elementos: Elemento[];
 		textoDe: (elemento: Elemento) => string;
+		partesDe: (elemento: Elemento) => PartesDeRenglones;
 		nombreQuitar: (elemento: Elemento) => string;
 		alAbrir: (elemento: Elemento) => string | Promise<string>;
 		alQuitar: (elemento: Elemento) => void | Promise<void>;
@@ -92,10 +95,11 @@
 					bind:this={botones[elemento.id]}
 					type="button"
 					class="fila"
+					aria-label={textoDe(elemento)}
 					aria-expanded={abiertoId === elemento.id}
 					onclick={() => abrir(elemento)}
 				>
-					<span>{textoDe(elemento)}</span>
+					<RenglonesDeFila {...partesDe(elemento)} />
 					<Lapiz tamano="1.25em" />
 				</button>
 				{#if abiertoId === elemento.id}

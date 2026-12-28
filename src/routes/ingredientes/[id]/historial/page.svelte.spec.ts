@@ -84,11 +84,15 @@ describe('historial de precios', () => {
 			.element(page.getByRole('heading', { level: 1, name: 'Precios de Harina' }))
 			.toBeInTheDocument();
 		const filas = await page.getByRole('button', { expanded: false }).all();
-		expect(filas.map((fila) => fila.element().textContent?.trim())).toEqual([
+		expect(filas.map((fila) => fila.element().getAttribute('aria-label'))).toEqual([
 			'3 de mayo de 2026: $30.00 por 500 gramos',
 			'3 de abril de 2026: $25.00 por 1 kilo',
 			'1 de marzo de 2026: $20.00 por 1 kilo'
 		]);
+		const primera = filas[0].element();
+		expect(primera.querySelector('.principal')?.textContent).toBe('3 de mayo de 2026');
+		expect(primera.querySelector('.importe')?.textContent).toBe('$30.00');
+		expect(primera.querySelector('.nota')?.textContent).toBe('por 500 gramos');
 	});
 
 	it('abre un precio con los valores con que empieza y lo corrige sin cambiar su fecha', async () => {

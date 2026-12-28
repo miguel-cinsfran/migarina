@@ -21,8 +21,16 @@ describe('ListaDeIngredientes', () => {
 		expect(document.querySelectorAll('li')).toHaveLength(2);
 		await expect.element(page.getByText(/Harina/)).toBeInTheDocument();
 		await expect.element(page.getByText('Harina', { exact: true })).toBeInTheDocument();
-		await expect.element(page.getByText('$32.00 por 1 kilo.')).toBeInTheDocument();
-		await expect.element(page.getByText('$32.00 por 1.5 mililitros.')).toBeInTheDocument();
+		await expect
+			.element(
+				page.getByRole('button', { name: M.ingredientes.ficha('Harina', '$32.00', '1 kilo') })
+			)
+			.toBeInTheDocument();
+		const importes = [...document.querySelectorAll('.importe')].map((nodo) => nodo.textContent);
+		expect(importes).toEqual(['$32.00', '$32.00']);
+		const notas = [...document.querySelectorAll('.nota')].map((nodo) => nodo.textContent);
+		expect(notas).toEqual(['por 1 kilo', 'por 1.5 mililitros']);
+		expect(page.getByText(M.ingredientes.fichaDetalle('$32.00', '1 kilo')).elements()).toEqual([]);
 	});
 
 	it('cada fila es un botón con la ficha como nombre', async () => {

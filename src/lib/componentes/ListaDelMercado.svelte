@@ -8,6 +8,8 @@
 	import { claveDe } from '$lib/mercado/lista-guardada';
 	import { M } from '$lib/mensajes/ui';
 	import EstadoVacio from './EstadoVacio.svelte';
+	import RenglonDeImporte from './RenglonDeImporte.svelte';
+	import RenglonesDeFila from './RenglonesDeFila.svelte';
 
 	let {
 		resultado,
@@ -46,6 +48,10 @@
 			formatear(aCentavos(item.costoCc), moneda)
 		);
 	}
+
+	function total(): string {
+		return formatear(aCentavos(resultado.totalCc), moneda);
+	}
 </script>
 
 <section aria-label={M.mercado.queComprar}>
@@ -62,6 +68,8 @@
 			<ul class="bloque">
 				{#each resultado.items as item (item.ingredienteId)}
 					{@const clave = claveDe('ingrediente', item.ingredienteId)}
+					{@const cantidad = textoDeCantidadDeFamilia(item.cantidad, item.familia)}
+					{@const costo = formatear(aCentavos(item.costoCc), moneda)}
 					<li class="fila-de-casilla">
 						<input
 							id={`comprar-${clave}`}
@@ -69,11 +77,26 @@
 							checked={estaMarcado(item.cantidad, marcados[clave])}
 							onchange={(evento) => alMarcar?.(clave, evento.currentTarget.checked, item.cantidad)}
 						/>
-						<label for={`comprar-${clave}`}>{fila(item)}</label>
+						<label for={`comprar-${clave}`}>
+							<span class="texto-encima">{fila(item)}</span>
+							<span class="visible" aria-hidden="true">
+								<RenglonesDeFila
+									texto={item.nombre}
+									detalle={cantidad}
+									importe={{ valor: costo, nota: M.renglones.aprox }}
+								/>
+							</span>
+						</label>
 					</li>
 				{/each}
 			</ul>
-			<p>{M.mercado.totalEstimado(formatear(aCentavos(resultado.totalCc), moneda))}</p>
+			<RenglonDeImporte
+				etiqueta={M.renglones.totalEstimado}
+				importe={total()}
+				texto={M.mercado.totalEstimado(total())}
+				destacado
+				tono="neutro"
+			/>
 		{/if}
 		{#if alcanzan.length > 0}
 			<p>{M.mercado.alcanzaConLoQueHay(alcanzan)}</p>
@@ -120,7 +143,26 @@
 		gap: 0.35rem;
 	}
 
+	label {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.visible {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+	}
+
 	input:checked + label {
+		text-decoration: line-through;
+	}
+
+	input:checked + label :global(.principal),
+	input:checked + label :global(.detalle),
+	input:checked + label :global(.importe),
+	input:checked + label :global(.nota) {
 		text-decoration: line-through;
 	}
 </style>

@@ -227,11 +227,20 @@ describe('pantalla de cobros del pedido', () => {
 		await expect
 			.element(page.getByRole('button', { name: '$50.00, 24 de diciembre' }))
 			.toBeInTheDocument();
+		const filas = [...document.querySelectorAll('ul.bloque button.fila')];
+		expect(filas.map((nodo) => nodo.getAttribute('aria-label'))).toEqual([
+			'$50.00, 24 de diciembre',
+			'$60.00, 24 de diciembre'
+		]);
 		expect(
-			[...document.querySelectorAll('ul.bloque button.fila')].map((nodo) =>
-				nodo.textContent?.trim()
-			)
-		).toEqual(['$50.00, 24 de diciembre', '$60.00, 24 de diciembre']);
+			filas.map((nodo) => ({
+				texto: nodo.querySelector('.principal')?.textContent,
+				importe: nodo.querySelector('.importe')?.textContent
+			}))
+		).toEqual([
+			{ texto: '24 de diciembre', importe: '$50.00' },
+			{ texto: '24 de diciembre', importe: '$60.00' }
+		]);
 		pulsar(page.getByRole('button', { name: '$60.00, 24 de diciembre' }).element());
 		await expect.element(page.getByLabelText('Monto').last()).toBeInTheDocument();
 		await page.getByLabelText('Monto').last().fill('80');

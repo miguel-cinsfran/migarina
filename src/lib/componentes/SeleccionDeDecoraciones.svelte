@@ -5,6 +5,7 @@
 	import type { Moneda } from '$lib/dominio/tipos';
 	import { M } from '$lib/mensajes/ui';
 	import { sonido } from '$lib/sonido/sonido';
+	import RenglonesDeFila from './RenglonesDeFila.svelte';
 	import Mas from './iconos/Mas.svelte';
 
 	let {
@@ -49,12 +50,23 @@
 						checked={marcadas.includes(decoracion.id)}
 						onchange={(evento) => cambiar(decoracion.id, evento)}
 					/>
-					<label for={idDe(decoracion.id)}
-						>{M.decoraciones.ficha(
-							decoracion.nombre,
-							formatear(decoracion.precioCentavos, moneda)
-						)}</label
-					>
+					<label for={idDe(decoracion.id)}>
+						<span class="texto-encima"
+							>{M.decoraciones.ficha(
+								decoracion.nombre,
+								formatear(decoracion.precioCentavos, moneda)
+							)}</span
+						>
+						<span class="visible" aria-hidden="true">
+							<RenglonesDeFila
+								texto={decoracion.nombre}
+								importe={{
+									valor: formatear(decoracion.precioCentavos, moneda),
+									nota: M.renglones.porPieza
+								}}
+							/>
+						</span>
+					</label>
 				</li>
 			{/each}
 		</ul>
@@ -75,5 +87,15 @@
 	h2,
 	p {
 		margin: 0;
+	}
+	label {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+	}
+	.visible {
+		display: flex;
+		flex: 1;
+		min-width: 0;
 	}
 </style>

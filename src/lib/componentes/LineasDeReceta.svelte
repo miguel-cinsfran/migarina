@@ -39,6 +39,13 @@
 	let errorCantidad = $state('');
 	let errorPesoDeTaza = $state('');
 
+	function partesDe(linea: LineaConIngrediente) {
+		return {
+			texto: linea.nombre || M.renglones.ingredienteFaltante,
+			importe: { valor: textoDeCantidad(linea.cantidad, linea.unidad) }
+		};
+	}
+
 	function necesitaPesoDeTaza(linea: LineaConIngrediente): boolean {
 		return (
 			!linea.esReceta &&
@@ -89,6 +96,7 @@
 			elementos={lineas}
 			textoDe={(linea) =>
 				M.recetas.linea(linea.nombre, textoDeCantidad(linea.cantidad, linea.unidad))}
+			{partesDe}
 			nombreQuitar={(linea) => M.recetas.quitarDe(linea.nombre)}
 			alAbrir={abrir}
 			alQuitar={(linea) => onQuitar(linea.id)}

@@ -26,10 +26,10 @@
 				<li>
 					<FilaDeLista
 						texto={ingrediente.nombre}
-						detalle={M.ingredientes.fichaDetalle(
-							formatear(ingrediente.precioCentavos, moneda),
-							cantidad
-						)}
+						importe={{
+							valor: formatear(ingrediente.precioCentavos, moneda),
+							nota: M.renglones.por(cantidad)
+						}}
 						etiqueta={M.ingredientes.ficha(
 							ingrediente.nombre,
 							formatear(ingrediente.precioCentavos, moneda),

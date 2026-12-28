@@ -55,8 +55,29 @@ afterEach(() => {
 describe('LineasDePedido', () => {
 	it('muestra cada fila con cantidad, precio y subtotal', async () => {
 		render(LineasDePedido, base());
-		await expect.element(page.getByText(galletas)).toBeInTheDocument();
-		await expect.element(page.getByText(platos)).toBeInTheDocument();
+		const filaGalletas = page.getByRole('button', { name: galletas });
+		const filaPlatos = page.getByRole('button', { name: platos });
+		await expect.element(filaGalletas).toBeInTheDocument();
+		await expect.element(filaPlatos).toBeInTheDocument();
+		expect(filaGalletas.element().querySelector('.principal')?.textContent).toBe(
+			'24 Galletas de chocolate'
+		);
+		expect(filaGalletas.element().querySelector('.detalle')?.textContent).toBe('a $35.50');
+		expect(filaGalletas.element().querySelector('.importe')?.textContent).toBe('$852.00');
+		expect(filaPlatos.element().querySelector('.principal')?.textContent).toBe('3 Platos');
+		expect(filaPlatos.element().querySelector('.detalle')?.textContent).toBe('a $25.50');
+		expect(filaPlatos.element().querySelector('.importe')?.textContent).toBe('$76.50');
+	});
+
+	it('con cantidad 1 muestra el mismo texto y el importe a la derecha', async () => {
+		render(LineasDePedido, base({ lineas: [{ ...lineas[0], cantidad: 1 }] }));
+		const fila = page.getByRole('button', {
+			name: '1 Galletas de chocolate a $35.50: $35.50'
+		});
+		await expect.element(fila).toBeInTheDocument();
+		expect(fila.element().querySelector('.principal')?.textContent).toBe('1 Galletas de chocolate');
+		expect(fila.element().querySelector('.detalle')?.textContent).toBe('a $35.50');
+		expect(fila.element().querySelector('.importe')?.textContent).toBe('$35.50');
 	});
 
 	it('nombra los renglones con su producto y el botón Quitar con su nombre', async () => {

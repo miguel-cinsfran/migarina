@@ -41,6 +41,10 @@ function base(extra: Record<string, unknown> = {}) {
 	return {
 		elementos,
 		textoDe: (elemento: { id: string }) => (elemento as Elemento).texto,
+		partesDe: (elemento: { id: string }) => ({
+			texto: (elemento as Elemento).texto,
+			importe: { valor: '$10.00' }
+		}),
 		nombreQuitar: (elemento: { id: string }) => `Quitar ${(elemento as Elemento).texto}`,
 		alAbrir: (elemento: { id: string }) => `campo-${elemento.id}`,
 		alQuitar: vi.fn(),
@@ -88,6 +92,28 @@ describe('ListaEditable', () => {
 			.getBoundingClientRect().height;
 		expect(anchoLargo).toBeCloseTo(anchoCorto);
 		expect(altoLargo).toBeCloseTo(altoCorto);
+	});
+
+	it('el nombre accesible del botón es textoDe entero y el texto visible son las partes', async () => {
+		render(
+			ListaEditable,
+			base({
+				elementos: [{ id: 'uno', texto: 'Harina, 600 gramos' }],
+				textoDe: (elemento: Elemento) => `${elemento.texto} por $10.00`,
+				partesDe: () => ({
+					texto: 'Harina',
+					detalle: '600 gramos',
+					importe: { valor: '$10.00', nota: 'por 1 kilo' }
+				})
+			})
+		);
+		const boton = page.getByRole('button', { name: 'Harina, 600 gramos por $10.00' });
+		await expect.element(boton).toBeInTheDocument();
+		const elemento = boton.element();
+		expect(elemento.querySelector('.principal')?.textContent).toBe('Harina');
+		expect(elemento.querySelector('.detalle')?.textContent).toBe('600 gramos');
+		expect(elemento.querySelector('.importe')?.textContent).toBe('$10.00');
+		expect(elemento.querySelector('.nota')?.textContent).toBe('por 1 kilo');
 	});
 
 	it('cada renglón cerrado es un solo botón con su texto, contraído y sin violaciones', async () => {

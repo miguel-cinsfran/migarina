@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { avisar } from '$lib/a11y/avisar.svelte';
 	import BotonVolver from '$lib/componentes/BotonVolver.svelte';
+	import RenglonesDeFila from '$lib/componentes/RenglonesDeFila.svelte';
 	import Compartir from '$lib/componentes/iconos/Compartir.svelte';
 	import {
 		listarMercanciasConCosto,
@@ -48,6 +49,10 @@
 	let sinFilas = $derived(recetas.length === 0 && mercancias.length === 0);
 	let compartiendo = $state(false);
 
+	function precioDe(centavos: number): string {
+		return formatear(centavos, moneda!);
+	}
+
 	async function compartir() {
 		if (compartiendo || !moneda || sinFilas) return;
 		compartiendo = true;
@@ -76,7 +81,6 @@
 <div class="pantalla">
 	<BotonVolver destino="/pedidos" seccion={M.barra.nombres.pedidos} />
 	<h1 tabindex="-1">{M.listaDePrecios.titulo}</h1>
-	<p>{M.listaDePrecios.descripcion}</p>
 	{#if ajustes.valor && recetasVivas.valor && mercanciasVivas.valor}
 		{#if sinFilas}
 			<p>{M.listaDePrecios.vacia}</p>
@@ -88,19 +92,37 @@
 						{#each recetas as receta (receta.id)}
 							{#if receta.precioCentavos !== null}
 								<li>
-									{M.listaDePrecios.lineaReceta(
-										receta.nombre,
-										formatear(receta.precioCentavos, ajustes.valor.moneda)
-									)}
+									<span class="texto-encima"
+										>{M.listaDePrecios.lineaReceta(
+											receta.nombre,
+											precioDe(receta.precioCentavos)
+										)}</span
+									>
+									<span class="visible" aria-hidden="true">
+										<RenglonesDeFila
+											texto={receta.nombre}
+											precio={precioDe(receta.precioCentavos)}
+											importe={{
+												valor: precioDe(receta.precioCentavos),
+												nota: M.renglones.porPieza
+											}}
+										/>
+									</span>
 								</li>
 							{/if}
 							{#each receta.presentaciones ?? [] as presentacion (presentacion.nombre)}
+								{@const precio = precioDe(presentacion.precioCentavos)}
 								<li>
-									{M.listaDePrecios.lineaPresentacion(
-										receta.nombre,
-										presentacion.nombre,
-										formatear(presentacion.precioCentavos, ajustes.valor.moneda)
-									)}
+									<span class="texto-encima"
+										>{M.listaDePrecios.lineaPresentacion(
+											receta.nombre,
+											presentacion.nombre,
+											precio
+										)}</span
+									>
+									<span class="visible" aria-hidden="true">
+										<RenglonesDeFila texto={receta.nombre} detalle={presentacion.nombre} {precio} />
+									</span>
 								</li>
 							{/each}
 						{/each}
@@ -112,11 +134,18 @@
 					<h2>{M.listaDePrecios.mercanciasTitulo}</h2>
 					<ul class="bloque">
 						{#each mercancias as mercancia (mercancia.id)}
+							{@const precio = precioDe(mercancia.precioCentavos)}
 							<li>
-								{M.listaDePrecios.lineaMercancia(
-									mercancia.nombre,
-									formatear(mercancia.precioCentavos, ajustes.valor.moneda)
-								)}
+								<span class="texto-encima"
+									>{M.listaDePrecios.lineaMercancia(mercancia.nombre, precio)}</span
+								>
+								<span class="visible" aria-hidden="true">
+									<RenglonesDeFila
+										texto={mercancia.nombre}
+										{precio}
+										importe={{ valor: precio, nota: M.renglones.porUnidad }}
+									/>
+								</span>
 							</li>
 						{/each}
 					</ul>
@@ -144,7 +173,12 @@
 	}
 
 	li {
+		position: relative;
 		padding: 0.7rem 0.9rem;
 		line-height: 1.45;
+	}
+
+	.visible {
+		display: flex;
 	}
 </style>

@@ -127,6 +127,13 @@
 		referenciaTitulo?.focus();
 	}
 
+	function partesDe(pago: Pago) {
+		return {
+			texto: M.renglones.fecha(fechaCorta(pago.fecha, ahora)),
+			importe: { valor: formatear(pago.montoCentavos, moneda!) }
+		};
+	}
+
 	onMount(cargar);
 </script>
 
@@ -182,6 +189,7 @@
 						formatear(pago.montoCentavos, moneda!),
 						fechaCorta(pago.fecha, ahora)
 					)}
+				{partesDe}
 				nombreQuitar={(pago) =>
 					M.pedidos.nombreQuitarPago(
 						formatear(pago.montoCentavos, moneda!),

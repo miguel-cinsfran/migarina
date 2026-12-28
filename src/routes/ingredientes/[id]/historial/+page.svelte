@@ -42,6 +42,16 @@
 		historial = await historialDePrecios(undefined, ingredienteId);
 	}
 
+	function partesDe(cambio: CambioDePrecio) {
+		return {
+			texto: M.renglones.fecha(fechaLarga(cambio.fecha)),
+			importe: {
+				valor: formatear(cambio.precioCentavos, moneda!),
+				nota: M.renglones.por(textoDeCantidadDeFamilia(cambio.cantidadBase, familia!))
+			}
+		};
+	}
+
 	onMount(async () => {
 		const [ajustes, ingredientes] = await Promise.all([obtenerAjustes(), listarIngredientes()]);
 		moneda = ajustes.moneda;
@@ -92,6 +102,7 @@
 						formatear(cambio.precioCentavos, moneda!),
 						textoDeCantidadDeFamilia(cambio.cantidadBase, familia!)
 					)}
+				{partesDe}
 				nombreQuitar={(cambio) => M.ingredientes.quitarPrecioDel(fechaLarga(cambio.fecha))}
 				pregunta={(cambio) => M.ingredientes.preguntaQuitarPrecio(fechaLarga(cambio.fecha))}
 				puedeQuitar={historial.length > 1}

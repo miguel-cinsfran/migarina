@@ -33,17 +33,40 @@ afterEach(() => {
 describe('FormularioDePresentacion', () => {
 	it('muestra el renglón con su precio y la ganancia sacada de las centésimas', async () => {
 		render(FormularioDePresentacion, base());
-		await expect
-			.element(
-				page.getByText('Docena, 12 piezas, $380.00. Ganas $143.95, el 38 por ciento del precio.')
-			)
-			.toBeInTheDocument();
+		const fila = page.getByRole('button', {
+			name: 'Docena, 12 piezas, $380.00. Ganas $143.95, el 38 por ciento del precio.'
+		});
+		await expect.element(fila).toBeInTheDocument();
+		const boton = fila.element();
+		expect(boton.querySelector('.principal')?.textContent).toBe('Docena');
+		expect(boton.querySelector('.detalle')?.textContent).toBe('12 piezas. Ganas $143.95.');
+		expect(boton.querySelector('.importe')?.textContent).toBe('$380.00');
 	});
 
 	it('muestra solo el precio cuando no hay costo', async () => {
 		render(FormularioDePresentacion, base({ porPiezaCc: null }));
-		await expect.element(page.getByText('Docena, 12 piezas, $380.00.')).toBeInTheDocument();
+		const fila = page.getByRole('button', { name: 'Docena, 12 piezas, $380.00.' });
+		await expect.element(fila).toBeInTheDocument();
+		expect(fila.element().querySelector('.detalle')?.textContent).toBe('12 piezas.');
+		expect(fila.element().querySelector('.importe')?.textContent).toBe('$380.00');
 		expect(document.body.textContent).not.toContain('Ganas');
+	});
+
+	it('deja la misma distancia entre etiqueta y campo en el primer campo y en CampoNumerico', () => {
+		render(FormularioDePresentacion, base());
+		const distancia = (etiqueta: Element, campo: Element) =>
+			campo.getBoundingClientRect().top - etiqueta.getBoundingClientRect().bottom;
+		const primero = distancia(
+			document.querySelector('label[for="presentacion-nombre"]')!,
+			document.getElementById('presentacion-nombre')!
+		);
+		const numerico = distancia(
+			document.querySelector('label[for="presentacion-piezas"]')!,
+			document.getElementById('presentacion-piezas')!
+		);
+		expect(Math.abs(primero - numerico)).toBeLessThan(1);
+		const formulario = document.querySelector('form')!;
+		expect(getComputedStyle(formulario).rowGap).toBe('16px');
 	});
 
 	it('avisa cuando no hay presentaciones y no tiene violaciones', async () => {
@@ -103,8 +126,8 @@ describe('FormularioDePresentacion', () => {
 		const onAgregar = vi.fn().mockRejectedValue(new NombreRepetido());
 		render(FormularioDePresentacion, base({ onAgregar }));
 		await page.getByRole('textbox', { name: 'Nombre' }).fill('docena');
-		await page.getByLabelText('Piezas').fill('12');
-		await page.getByLabelText('Precio').fill('380');
+		await page.getByRole('textbox', { name: 'Piezas' }).fill('12');
+		await page.getByRole('textbox', { name: 'Precio' }).fill('380');
 		await page.getByRole('button', { name: 'Agregar presentación' }).click();
 
 		await expect
@@ -129,7 +152,7 @@ describe('FormularioDePresentacion', () => {
 		expect(document.activeElement).toBe(renglon.element());
 
 		await renglon.click();
-		await page.getByLabelText('Precio').first().fill('400');
+		await page.getByRole('textbox', { name: 'Precio' }).first().fill('400');
 		await page.getByRole('button', { name: 'Guardar cambios' }).click();
 		await expect.poll(() => onCambiar.mock.calls.length).toBe(1);
 		expect(onCambiar).toHaveBeenCalledWith('docena', 'Docena', 12, 40000);

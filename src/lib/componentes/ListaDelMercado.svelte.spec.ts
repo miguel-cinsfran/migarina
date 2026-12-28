@@ -24,9 +24,22 @@ describe('ListaDelMercado', () => {
 		render(ListaDelMercado, { resultado, moneda });
 
 		await expect.element(page.getByRole('heading', { name: 'Qué comprar' })).toBeInTheDocument();
-		await expect.element(page.getByText('Harina: 1.25 kilos, unos $37.50.')).toBeInTheDocument();
-		await expect.element(page.getByText('Azúcar: 500 gramos, unos $25.00.')).toBeInTheDocument();
-		await expect.element(page.getByText('Total estimado: $62.50.')).toBeInTheDocument();
+		const harina = page.getByRole('checkbox', {
+			name: 'Harina: 1.25 kilos, unos $37.50.'
+		});
+		const azucar = page.getByRole('checkbox', {
+			name: 'Azúcar: 500 gramos, unos $25.00.'
+		});
+		await expect.element(harina).toBeInTheDocument();
+		await expect.element(azucar).toBeInTheDocument();
+		const filaHarina = document.querySelector('label[for="comprar-ingrediente:harina"]')!;
+		expect(filaHarina.querySelector('.principal')?.textContent).toBe('Harina');
+		expect(filaHarina.querySelector('.detalle')?.textContent).toBe('1.25 kilos');
+		expect(filaHarina.querySelector('.importe')?.textContent).toBe('$37.50');
+		expect(filaHarina.querySelector('.nota')?.textContent).toBe('aprox.');
+		const total = page.getByText('Total estimado: $62.50.').element().closest('p')!;
+		expect(total.querySelector('.etiqueta')?.textContent).toBe('Total estimado');
+		expect(total.querySelector('.cifra')?.textContent).toBe('$62.50');
 	});
 
 	it('usa la unidad en singular con cantidad uno', async () => {
@@ -47,7 +60,9 @@ describe('ListaDelMercado', () => {
 			moneda
 		});
 
-		await expect.element(page.getByText('Huevo: 1 unidad, unos $5.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Huevo: 1 unidad, unos $5.00.' }))
+			.toBeInTheDocument();
 	});
 
 	it('avisa cuando alguna receta usa ingredientes que ya no existen', async () => {
@@ -89,7 +104,9 @@ describe('ListaDelMercado', () => {
 			moneda
 		});
 
-		const textos = [...document.querySelectorAll('p, label')].map((nodo) => nodo.textContent);
+		const textos = [...document.querySelectorAll('p, label')].map(
+			(nodo) => nodo.querySelector('.texto-encima')?.textContent ?? nodo.textContent
+		);
 		expect(textos.indexOf('Total estimado: $62.50.')).toBeLessThan(
 			textos.indexOf('De los pedidos, además: 3 Tuppers.')
 		);
@@ -168,16 +185,40 @@ describe('ListaDelMercado', () => {
 		expect(alMarcar).toHaveBeenCalledWith('ingrediente:harina', true, 1250);
 		expect(document.activeElement?.id).toBe(casilla.element().id);
 		expect(obtenerAvisoVisible()).toBeNull();
-		const etiquetas = [...document.querySelectorAll('label')].map((label) => label.textContent);
+		const etiquetas = [...document.querySelectorAll('label .texto-encima')].map(
+			(nodo) => nodo.textContent
+		);
 		expect(etiquetas).toEqual([
 			'Azúcar: 500 gramos, unos $25.00.',
 			'Harina: 1.25 kilos, unos $37.50.'
 		]);
 		const marca = getComputedStyle(casilla.element(), '::after');
 		expect(marca.content).toBe('""');
-		expect(
-			getComputedStyle(casilla.element().nextElementSibling as HTMLElement).textDecorationLine
-		).toContain('line-through');
+		const etiqueta = casilla.element().nextElementSibling as HTMLElement;
+		expect(getComputedStyle(etiqueta).textDecorationLine).toContain('line-through');
+		for (const clase of ['.principal', '.detalle', '.importe']) {
+			expect(
+				getComputedStyle(etiqueta.querySelector(clase) as HTMLElement).textDecorationLine
+			).toContain('line-through');
+		}
+	});
+
+	it('tocar el importe marca la casilla', () => {
+		const alMarcar = vi.fn();
+		render(ListaDelMercado, { resultado, alMarcar, moneda });
+		const importe = document.querySelector(
+			'label[for="comprar-ingrediente:azucar"] .importe'
+		) as HTMLElement;
+		const rect = importe.getBoundingClientRect();
+		const tocado = document.elementFromPoint(
+			rect.left + rect.width / 2,
+			rect.top + rect.height / 2
+		) as HTMLElement;
+		expect(tocado.closest('label')?.getAttribute('for')).toBe('comprar-ingrediente:azucar');
+		tocado.click();
+		const casilla = document.getElementById('comprar-ingrediente:azucar') as HTMLInputElement;
+		expect(casilla.checked).toBe(true);
+		expect(alMarcar).toHaveBeenCalledWith('ingrediente:azucar', true, 500);
 	});
 
 	it('dice que ya está todo cuando todos los renglones están marcados', async () => {

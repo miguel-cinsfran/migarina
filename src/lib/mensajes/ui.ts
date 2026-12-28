@@ -29,6 +29,7 @@ import { TEXTOS_DE_PREPARAR } from './preparar';
 import { TEXTOS_DE_RECETAS } from './recetas';
 import { TEXTOS_DE_RECETAS_DENTRO } from './recetas-dentro';
 import { TEXTOS_DE_RECORDATORIOS } from './recordatorios';
+import { TEXTOS_DE_RENGLONES } from './renglones';
 import { TEXTOS_DE_RESPALDO } from './respaldo';
 import { TEXTOS_DE_SOLO_DENTRO } from './solo-dentro';
 import { TEXTOS_DE_VENTAS } from './ventas';
@@ -67,5 +68,6 @@ export const M = {
 	listaDePrecios: TEXTOS_DE_LISTA_DE_PRECIOS,
 	actualizaciones: TEXTOS_DE_ACTUALIZACIONES,
 	ventas: TEXTOS_DE_VENTAS,
-	borradores: TEXTOS_DE_BORRADORES
+	borradores: TEXTOS_DE_BORRADORES,
+	renglones: TEXTOS_DE_RENGLONES
 };

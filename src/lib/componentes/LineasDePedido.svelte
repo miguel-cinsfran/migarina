@@ -42,6 +42,17 @@
 		);
 	}
 
+	function partesDe(linea: LineaDePedido) {
+		const precio = formatear(linea.precioUnitarioCentavos, moneda);
+		return {
+			texto: M.renglones.cantidadYNombre(linea.cantidad, nombreDeLinea(linea)),
+			detalle: M.renglones.a(precio),
+			importe: {
+				valor: formatear(linea.precioUnitarioCentavos * linea.cantidad, moneda)
+			}
+		};
+	}
+
 	function abrir(linea: LineaDePedido) {
 		cantidadTexto = String(linea.cantidad);
 		precioTexto = String(linea.precioUnitarioCentavos / 10 ** moneda.decimales);
@@ -96,6 +107,7 @@
 		<ListaEditable
 			elementos={lineas}
 			{textoDe}
+			{partesDe}
 			nombreQuitar={(linea) => M.pedidos.quitarDe(nombreDeLinea(linea))}
 			alAbrir={abrir}
 			alQuitar={(linea) => alQuitar?.(linea.id)}

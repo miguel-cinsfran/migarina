@@ -237,8 +237,12 @@ describe('extras de una receta', () => {
 		await expect
 			.element(page.getByRole('checkbox', { name: 'Crema, $1.00 por pieza' }))
 			.toBeChecked();
-		await expect.element(page.getByText('Gas, $6.00 por tanda')).toBeInTheDocument();
-		await expect.element(page.getByText('Bolsita, $0.50 por pieza')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('button', { name: 'Gas, $6.00 por tanda' }))
+			.toBeInTheDocument();
+		await expect
+			.element(page.getByRole('button', { name: 'Bolsita, $0.50 por pieza' }))
+			.toBeInTheDocument();
 		const resumen = await costoDeReceta(undefined, id);
 		expect(resumen.gastosCc).toBe(120000);
 		expect(resumen.decoracionesCc).toBe(120000);

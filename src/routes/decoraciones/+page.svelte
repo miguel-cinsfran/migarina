@@ -22,7 +22,9 @@
 <div class="pantalla">
 	<BotonVolver destino="/recetas" seccion={M.barra.nombres.recetas} />
 	<h1 tabindex="-1">{M.decoraciones.titulo}</h1>
-	<p>{M.decoraciones.descripcion}</p>
+	{#if moneda && decoracionesVivas.valor && decoraciones.length === 0}
+		<p>{M.decoraciones.descripcion}</p>
+	{/if}
 	<a
 		class="boton-principal"
 		href={resolve('/decoraciones/nueva')}
@@ -38,7 +40,10 @@
 					<li>
 						<FilaDeLista
 							texto={decoracion.nombre}
-							detalle={M.decoraciones.detallePrecio(formatear(decoracion.precioCentavos, moneda))}
+							importe={{
+								valor: formatear(decoracion.precioCentavos, moneda),
+								nota: M.renglones.porPieza
+							}}
 							etiqueta={M.decoraciones.ficha(
 								decoracion.nombre,
 								formatear(decoracion.precioCentavos, moneda)

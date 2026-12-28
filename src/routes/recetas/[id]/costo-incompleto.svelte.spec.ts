@@ -154,7 +154,9 @@ describe('receta con el costo incompleto en las pantallas', () => {
 		ruta.params.id = id;
 		montar(Presentaciones);
 
-		await expect.element(page.getByText('Docena, 12 piezas, $380.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('button', { name: 'Docena, 12 piezas, $380.00.' }))
+			.toBeInTheDocument();
 		expect(document.body.textContent).not.toContain('Ganas');
 	});
 

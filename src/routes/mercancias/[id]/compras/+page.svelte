@@ -44,6 +44,23 @@
 			.join(', ');
 	}
 
+	function partesDe(compra: CompraDeMercancia) {
+		const precio = formatear(compra.precioUnitarioCentavos, moneda!);
+		const base = M.renglones.unidadesAPrecio(compra.cantidad, precio);
+		const totalGastos = compra.gastos.reduce((total, gasto) => total + gasto.montoCentavos, 0);
+		return {
+			texto: M.renglones.fecha(fechaLarga(compra.fecha)),
+			detalle:
+				compra.gastos.length > 0
+					? M.renglones.masGastos(base, formatear(totalGastos, moneda!))
+					: base,
+			importe: {
+				valor: formatear(aCentavos(compra.costoUnitarioCc), moneda!),
+				nota: M.renglones.cadaUno
+			}
+		};
+	}
+
 	async function recargar() {
 		compras = await listarComprasDeMercancia(undefined, mercanciaId);
 	}
@@ -99,6 +116,7 @@
 						textoDeGastos(compra),
 						formatear(aCentavos(compra.costoUnitarioCc), moneda!)
 					)}
+				{partesDe}
 				nombreQuitar={(compra) =>
 					M.mercancias.quitarCompraDel(
 						fechaLarga(compra.fecha),

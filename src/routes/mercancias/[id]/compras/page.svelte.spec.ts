@@ -87,10 +87,20 @@ describe('compras de una mercancía', () => {
 			.element(page.getByRole('heading', { level: 1, name: 'Compras de Tuppers' }))
 			.toBeInTheDocument();
 		const filas = await page.getByRole('button', { expanded: false }).all();
-		expect(filas.map((fila) => fila.element().textContent?.trim())).toEqual([
+		expect(filas.map((fila) => fila.element().getAttribute('aria-label'))).toEqual([
 			'3 de mayo de 2026: 10 unidades a $15.00, gastos Pasaje $20.00. Cada uno costó $17.00.',
 			'3 de abril de 2026: 5 unidades a $20.00, gastos $0.00. Cada uno costó $20.00.'
 		]);
+		const conGastos = filas[0].element();
+		expect(conGastos.querySelector('.principal')?.textContent).toBe('3 de mayo de 2026');
+		expect(conGastos.querySelector('.detalle')?.textContent).toBe(
+			'10 unidades a $15.00, más $20.00 de gastos'
+		);
+		expect(conGastos.querySelector('.importe')?.textContent).toBe('$17.00');
+		expect(conGastos.querySelector('.nota')?.textContent).toBe('cada uno');
+		const sinGastos = filas[1].element();
+		expect(sinGastos.querySelector('.detalle')?.textContent).toBe('5 unidades a $20.00');
+		expect(sinGastos.querySelector('.importe')?.textContent).toBe('$20.00');
 	});
 
 	it('abre una compra con los valores con que empieza y la corrige sin cambiar la fecha', async () => {

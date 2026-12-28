@@ -49,6 +49,16 @@
 	let erroresEdicion = $state<Record<string, string>>({});
 	let referenciaConceptoEdicion = $state<HTMLInputElement>();
 
+	function partesDe(gasto: GastoVisible) {
+		return {
+			texto: gasto.concepto,
+			importe: {
+				valor: formatear(gasto.montoCentavos, moneda),
+				nota: gasto.cada === 'pieza' ? M.renglones.porPieza : M.renglones.porTanda
+			}
+		};
+	}
+
 	async function agregar(evento: SubmitEvent) {
 		evento.preventDefault();
 		const nuevos: Record<string, string> = {};
@@ -112,6 +122,7 @@
 			elementos={gastos}
 			textoDe={(gasto) =>
 				M.recetas.gastoEnLista(gasto.concepto, formatear(gasto.montoCentavos, moneda), gasto.cada)}
+			{partesDe}
 			nombreQuitar={(gasto) => M.recetas.quitarExtraDe(gasto.concepto)}
 			alAbrir={abrir}
 			alQuitar={(gasto) => onQuitar(gasto.id)}
@@ -211,7 +222,15 @@
 	form,
 	.campo {
 		display: grid;
+	}
+	section {
 		gap: 0.75rem;
+	}
+	form {
+		gap: 1rem;
+	}
+	.campo {
+		gap: 0.35rem;
 	}
 	h2,
 	p {
