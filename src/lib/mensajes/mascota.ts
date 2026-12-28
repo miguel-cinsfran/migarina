@@ -29,7 +29,7 @@ export const TEXTOS_DE_MASCOTA = {
 		if (estado.porCobrarCantidad > 0) {
 			frases.push(
 				`Falta cobrar ${formatear(estado.porCobrarCentavos, moneda)} de ` +
-					`${plural(estado.porCobrarCantidad, 'pedido', 'pedidos')}.`
+					`${plural(estado.porCobrarCantidad, 'pedido entregado', 'pedidos entregados')}.`
 			);
 		}
 		return frases.join(' ');
