@@ -120,14 +120,18 @@
 		background: var(--color-surface-raised);
 	}
 
-	/* La última columna mide lo que su nombre, Configuración, necesita. */
+	/* Cada sección mide lo que su nombre necesita: en columnas iguales,
+	   Configuración no entra a 14 px en un teléfono angosto. */
 	ul {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr) auto;
+		display: flex;
 		max-width: 48rem;
 		margin: 0 auto;
 		padding: 0.25rem 0.5rem calc(0.25rem + env(safe-area-inset-bottom));
 		list-style: none;
+	}
+
+	li {
+		flex: 1 1 auto;
 	}
 
 	/* En el teléfono, ícono arriba y nombre abajo: con cinco secciones, al
@@ -146,7 +150,7 @@
 		border: 0;
 		border-top: 3px solid transparent;
 		color: var(--color-text-secondary);
-		font-size: 0.75rem;
+		font-size: 0.875rem;
 		font-weight: 500;
 		line-height: 1.1;
 		text-align: center;
@@ -179,7 +183,6 @@
 		button {
 			flex-direction: row;
 			gap: 0.4rem;
-			font-size: 0.85rem;
 		}
 	}
 </style>

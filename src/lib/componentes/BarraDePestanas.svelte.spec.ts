@@ -264,7 +264,7 @@ describe('BarraDePestanas.svelte', () => {
 		const etiqueta = boton.querySelector('span') as HTMLElement;
 		expect(getComputedStyle(etiqueta).overflowWrap).toBe('anywhere');
 		expect(getComputedStyle(etiqueta).textWrap).toBe('balance');
-		expect(getComputedStyle(boton).fontSize).toBe('12px');
+		expect(getComputedStyle(boton).fontSize).toBe('14px');
 	});
 
 	it('corta las etiquetas de las pestañas por sílabas con guion', async () => {
@@ -299,6 +299,23 @@ describe('BarraDePestanas.svelte', () => {
 			);
 		}
 	);
+
+	it('a 360 píxeles los cinco nombres entran en un renglón y cada botón mide 44 o más', async () => {
+		await page.viewport(360, 896);
+		render(BarraDePestanas, { seccionActiva: 'Configuración' });
+		await document.fonts.ready;
+
+		const botones = [...document.querySelectorAll('nav button')] as HTMLElement[];
+		expect(botones).toHaveLength(5);
+		for (const boton of botones) {
+			const etiqueta = boton.querySelector('.etiqueta') as HTMLElement;
+			const renglon = parseFloat(getComputedStyle(boton).lineHeight);
+			expect(etiqueta.getBoundingClientRect().height).toBeLessThanOrEqual(renglon + 1);
+			expect(boton.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
+		}
+		const lista = document.querySelector('nav ul') as HTMLElement;
+		expect(lista.scrollWidth).toBeLessThanOrEqual(360);
+	});
 
 	it('no queda el pulso de icono ni sigue la consulta del sistema', () => {
 		const reglas = Array.from(document.styleSheets).flatMap((hoja) => Array.from(hoja.cssRules));
