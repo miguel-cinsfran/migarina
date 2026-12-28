@@ -348,7 +348,9 @@
 		min-height: 44px;
 		min-width: 44px;
 		align-items: center;
-		padding: 0.5rem 0.75rem;
+		/* Empieza donde el nombre del ingrediente: el ancho de la casilla y su separación. */
+		margin-left: calc(44px + 0.6rem);
+		padding: 0.5rem 0.75rem 0.5rem 0;
 		color: var(--color-accent);
 		font-weight: 600;
 		text-decoration: underline;
