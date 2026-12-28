@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { avisar } from '$lib/a11y/avisar.svelte';
 	import { enfocarLlegada, hayLlegadaPendiente } from '$lib/a11y/foco';
+	import Blonda from '$lib/componentes/Blonda.svelte';
 	import BotonVolver from '$lib/componentes/BotonVolver.svelte';
 	import ConfirmarEliminacion from '$lib/componentes/ConfirmarEliminacion.svelte';
 	import FilaDeAjuste from '$lib/componentes/FilaDeAjuste.svelte';
@@ -32,6 +33,7 @@
 	} from '$lib/datos/consultas';
 	import { enVivo } from '$lib/datos/vivo.svelte';
 	import { aCentavos, formatear } from '$lib/dominio/dinero';
+	import { dibujoDeNombre } from '$lib/dominio/dibujos';
 	import { faltantesDeCosto } from '$lib/dominio/faltantes-de-costo';
 	import { pasosDePreparacion } from '$lib/dominio/recetario';
 	import { irAtras } from '$lib/navegacion/volver';
@@ -154,52 +156,61 @@
 		<p>{M.recetas.noEncontradaTexto}</p>
 	{:else if receta}
 		<h1 tabindex="-1">{receta.nombre}</h1>
-		<p>
-			{receta.soloDentro && receta.rinde
-				? M.soloDentro.rinde(receta.rinde.cantidad, receta.rinde.unidad)
-				: M.recetas.rinde(receta.piezas)}
-		</p>
-		{#if receta.rinde && !receta.soloDentro}
-			<p>{M.recetasDentro.rindeMedida(receta.rinde.cantidad, receta.rinde.unidad)}</p>
-		{/if}
-		{#if resumen && moneda}
-			{#if receta.soloDentro}
-				{#if resumen.costoPiezaConocidoCc !== null}
-					<p class="cifra">
-						{M.soloDentro.costoTanda(formatear(aCentavos(resumen.totalCc), moneda))}
-					</p>
-				{:else if lineas.length === 0}
-					<p class="aviso">{M.soloDentro.resumenVacio}</p>
-				{:else}
-					<p class="aviso">
-						{M.recetas.resumenIncompleto(faltantesDeCosto(lineas, resumen.faltantes))}
-					</p>
+		<div class="portada">
+			<div class="datos">
+				<p>
+					{receta.soloDentro && receta.rinde
+						? M.soloDentro.rinde(receta.rinde.cantidad, receta.rinde.unidad)
+						: M.recetas.rinde(receta.piezas)}
+				</p>
+				{#if receta.rinde && !receta.soloDentro}
+					<p>{M.recetasDentro.rindeMedida(receta.rinde.cantidad, receta.rinde.unidad)}</p>
 				{/if}
-			{:else if lineas.length === 0}
-				{#if resumen.precioPiezaCentavos !== null}
-					<PrecioDestacado
-						etiqueta={M.recetas.resumenEtiquetaPrecio}
-						importe={formatear(resumen.precioPiezaCentavos, moneda)}
-					/>
-				{/if}
-				<p class="aviso">{M.recetas.resumenVacio}</p>
-			{:else}
-				{#if resumen.precioPiezaCentavos !== null}
-					<PrecioDestacado
-						etiqueta={M.recetas.resumenEtiquetaPrecio}
-						importe={formatear(resumen.precioPiezaCentavos, moneda)}
-					/>
-					{#if gananciaMostrada !== null}
-						<p class="ganancia cifra">{gananciaMostrada}</p>
+				{#if resumen && moneda}
+					{#if receta.soloDentro}
+						{#if resumen.costoPiezaConocidoCc !== null}
+							<p class="cifra">
+								{M.soloDentro.costoTanda(formatear(aCentavos(resumen.totalCc), moneda))}
+							</p>
+						{:else if lineas.length === 0}
+							<p class="aviso">{M.soloDentro.resumenVacio}</p>
+						{:else}
+							<p class="aviso">
+								{M.recetas.resumenIncompleto(faltantesDeCosto(lineas, resumen.faltantes))}
+							</p>
+						{/if}
+					{:else if lineas.length === 0}
+						{#if resumen.precioPiezaCentavos !== null}
+							<div class="grupo-de-precio">
+								<PrecioDestacado
+									etiqueta={M.recetas.resumenEtiquetaPrecio}
+									importe={formatear(resumen.precioPiezaCentavos, moneda)}
+								/>
+							</div>
+						{/if}
+						<p class="aviso">{M.recetas.resumenVacio}</p>
+					{:else}
+						{#if resumen.precioPiezaCentavos !== null}
+							<div class="grupo-de-precio">
+								<PrecioDestacado
+									etiqueta={M.recetas.resumenEtiquetaPrecio}
+									importe={formatear(resumen.precioPiezaCentavos, moneda)}
+								/>
+								{#if gananciaMostrada !== null}
+									<p class="ganancia cifra">{gananciaMostrada}</p>
+								{/if}
+							</div>
+						{/if}
+						{#if resumen.faltantes.length > 0}
+							<p class="aviso">
+								{M.recetas.resumenIncompleto(faltantesDeCosto(lineas, resumen.faltantes))}
+							</p>
+						{/if}
 					{/if}
 				{/if}
-				{#if resumen.faltantes.length > 0}
-					<p class="aviso">
-						{M.recetas.resumenIncompleto(faltantesDeCosto(lineas, resumen.faltantes))}
-					</p>
-				{/if}
-			{/if}
-		{/if}
+			</div>
+			<Blonda dibujo={receta.dibujo ?? dibujoDeNombre(receta.nombre)} />
+		</div>
 		{#if ficha && (lineas.length > 0 || pasos.length > 0)}
 			<a
 				class="boton-principal"
@@ -272,23 +283,21 @@
 					/>
 				</li>
 			</ul>
-			<div class="columna-de-botones">
-				<button
-					type="button"
-					class="boton-secundario"
-					disabled={duplicando ? true : undefined}
-					onclick={duplicar}><Mas tamano="1.25em" />{M.recetas.botonDuplicar}</button
-				>
-				<ConfirmarEliminacion
-					etiqueta={M.recetas.eliminarEtiqueta}
-					pregunta={M.recetas.eliminarPregunta(receta.nombre)}
-					verificar={async () => {
-						const usadaPor = await recetasQueUsanReceta(undefined, id);
-						return usadaPor.length > 0 ? M.recetasDentro.errorBorrarReceta(usadaPor) : null;
-					}}
-					onEliminar={eliminar}
-				/>
-			</div>
+			<button
+				type="button"
+				class="boton-secundario"
+				disabled={duplicando ? true : undefined}
+				onclick={duplicar}><Mas tamano="1.25em" />{M.recetas.botonDuplicar}</button
+			>
+			<ConfirmarEliminacion
+				etiqueta={M.recetas.eliminarEtiqueta}
+				pregunta={M.recetas.eliminarPregunta(receta.nombre)}
+				verificar={async () => {
+					const usadaPor = await recetasQueUsanReceta(undefined, id);
+					return usadaPor.length > 0 ? M.recetasDentro.errorBorrarReceta(usadaPor) : null;
+				}}
+				onEliminar={eliminar}
+			/>
 		{/if}
 	{/if}
 </div>
@@ -302,14 +311,22 @@
 	li {
 		min-width: 0;
 	}
+	.portada {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem;
+	}
+	.datos {
+		display: grid;
+		gap: 0.9rem;
+		flex: 1 1 12rem;
+		min-width: min-content;
+	}
 	.ganancia {
 		color: var(--color-text-secondary);
 	}
 	.aviso {
 		color: var(--color-aviso);
-	}
-	.columna-de-botones {
-		display: grid;
-		gap: 0.75rem;
 	}
 </style>

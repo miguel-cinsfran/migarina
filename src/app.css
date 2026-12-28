@@ -59,6 +59,7 @@
 
 	/* Estados, no acentos */
 	--color-error: #a32a1f;
+	--color-canto-error: #7a1f17;
 	--color-exito: #2e6b3e;
 	--color-aviso: #7a5c00;
 
@@ -111,6 +112,7 @@
 	--color-borde: #3d342b;
 	--color-borde-fuerte: #8f7f6c;
 	--color-error: #ff9b85;
+	--color-canto-error: #c9705c;
 	--color-exito: #8fcf9c;
 	--color-aviso: #e6b94a;
 	--flecha-de-lista: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%239cc3dd'%3E%3Cpath d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E");
@@ -148,6 +150,7 @@
 	--color-borde: #ffffff;
 	--color-borde-fuerte: #ffffff;
 	--color-error: #ff9e94;
+	--color-canto-error: #b86b64;
 	--color-exito: #7ee38f;
 	--color-aviso: #ffd60a;
 	--flecha-de-lista: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%23ffd60a'%3E%3Cpath d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E");
@@ -499,6 +502,10 @@ html[data-sentido-transicion='atras']::view-transition-new(root) {
 		padding-bottom: 2rem;
 	}
 
+	.pantalla > .eliminar {
+		margin-top: 0.5rem;
+	}
+
 	/* Ningun control empuja el ancho: el select se ciñe a su columna y
 	   los hijos directos no se agrandan por su contenido. */
 	.pantalla > *,
@@ -512,10 +519,11 @@ html[data-sentido-transicion='atras']::view-transition-new(root) {
 	}
 
 	/* Botones compartidos: todo boton o enlace de accion usa una de estas
-	   tres clases y borra su estilo propio. */
+	   clases y borra su estilo propio. */
 	.boton-principal,
 	.boton-secundario,
-	.boton-peligro {
+	.boton-peligro,
+	.boton-peligro-lleno {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -565,18 +573,28 @@ html[data-sentido-transicion='atras']::view-transition-new(root) {
 		border-color: var(--color-error);
 	}
 
+	.boton-peligro-lleno {
+		--canto: var(--color-canto-error);
+		background: var(--color-error);
+		border-color: var(--color-error);
+		color: var(--color-sobre-accion);
+	}
+
 	.boton-principal:focus-visible,
 	.boton-secundario:focus-visible,
-	.boton-peligro:focus-visible {
+	.boton-peligro:focus-visible,
+	.boton-peligro-lleno:focus-visible {
 		outline-offset: 5px;
 	}
 
 	:root[data-movimiento='activo'] .boton-principal:active,
 	:root[data-movimiento='activo'] .boton-secundario:active,
 	:root[data-movimiento='activo'] .boton-peligro:active,
+	:root[data-movimiento='activo'] .boton-peligro-lleno:active,
 	:root[data-movimiento='activo'] .boton-principal[data-tocado],
 	:root[data-movimiento='activo'] .boton-secundario[data-tocado],
-	:root[data-movimiento='activo'] .boton-peligro[data-tocado] {
+	:root[data-movimiento='activo'] .boton-peligro[data-tocado],
+	:root[data-movimiento='activo'] .boton-peligro-lleno[data-tocado] {
 		transform: translateY(3px);
 		box-shadow: 0 0 0 var(--canto);
 	}
@@ -584,6 +602,11 @@ html[data-sentido-transicion='atras']::view-transition-new(root) {
 	a.boton-principal,
 	a.boton-secundario {
 		text-decoration: none;
+	}
+
+	.grupo-de-precio {
+		display: grid;
+		gap: 0.35rem;
 	}
 
 	/* Dos botones lado a lado, cada uno en su mitad. */

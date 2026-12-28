@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import '../../../app.css';
 import axe from 'axe-core';
 import { goto } from '$app/navigation';
 import { page } from 'vitest/browser';
@@ -140,6 +141,7 @@ afterEach(async () => {
 	demoraDuplicar.activa = false;
 	demoraDuplicar.resolver = null;
 	ruta.params.id = '';
+	await page.viewport(414, 896);
 });
 
 describe('ficha de receta', () => {
@@ -534,5 +536,95 @@ describe('ficha de receta', () => {
 		demoraDuplicar.resolver?.();
 		demoraDuplicar.activa = false;
 		await esperar(() => expect(vi.mocked(goto)).toHaveBeenCalledTimes(1));
+	});
+
+	it('muestra el dibujo elegido en la ficha y, sin elegir, el que corresponde al nombre', async () => {
+		const idElegido = await crearReceta(undefined, {
+			nombre: 'Galletas con queso',
+			piezas: 12,
+			recargoPorciento: null,
+			preparacion: '',
+			dibujo: 'queso'
+		});
+		ruta.params.id = idElegido;
+		const vista = render(Pagina);
+		const tituloElegido = page.getByRole('heading', { level: 1, name: 'Galletas con queso' });
+		await expect.element(tituloElegido).toBeInTheDocument();
+		expect(document.querySelector('.blonda svg[data-gesto]')?.getAttribute('data-gesto')).toBe(
+			'queso'
+		);
+		await vista.unmount();
+
+		ruta.params.id = await guardarReceta('Tarta de manzana');
+		montar();
+		const tituloNombre = page.getByRole('heading', { level: 1, name: 'Tarta de manzana' });
+		await expect.element(tituloNombre).toBeInTheDocument();
+		expect(document.querySelector('.blonda svg[data-gesto]')?.getAttribute('data-gesto')).toBe(
+			'pastel'
+		);
+	});
+
+	it('a 400 px la blonda queda a la derecha del precio sin superponerse', async () => {
+		await page.viewport(400, 896);
+		const ingrediente = await guardarIngrediente('Harina', 15350);
+		const id = await guardarReceta('Galletas anchas');
+		await agregarLinea(undefined, id, ingrediente, 1000, 'g');
+		ruta.params.id = id;
+		montar();
+		await esperar(() => expect(filas()).toHaveLength(7));
+
+		const blonda = document.querySelector('.blonda') as HTMLElement;
+		const precio = document.querySelector('p.precio') as HTMLElement;
+		const datos = document.querySelector('.datos') as HTMLElement;
+		const cajaBlonda = blonda.getBoundingClientRect();
+		const cajaPrecio = precio.getBoundingClientRect();
+		const cajaDatos = datos.getBoundingClientRect();
+
+		expect(cajaBlonda.left).toBeGreaterThanOrEqual(cajaPrecio.right);
+		expect(cajaBlonda.left).toBeGreaterThanOrEqual(cajaDatos.right);
+		expect(cajaBlonda.right).toBeLessThanOrEqual(window.innerWidth);
+	});
+
+	it('agrupa el precio y la ganancia a 0,35rem y más cerca que de Cocinar', async () => {
+		const id = await guardarRecetaCompleta();
+		ruta.params.id = id;
+		montar();
+		await esperar(() => expect(filas()).toHaveLength(7));
+
+		const precio = document.querySelector('p.precio') as HTMLElement;
+		const ganancia = document.querySelector('p.ganancia') as HTMLElement;
+		const grupo = precio.parentElement as HTMLElement;
+		const cocinar = page
+			.getByRole('link', { name: M.cocina.botonCocinar })
+			.element() as HTMLElement;
+		expect(grupo.classList.contains('grupo-de-precio')).toBe(true);
+		expect(ganancia.parentElement).toBe(grupo);
+		const sonda = document.createElement('div');
+		sonda.style.display = 'grid';
+		sonda.style.gap = '0.35rem';
+		document.body.appendChild(sonda);
+		expect(getComputedStyle(grupo).rowGap).toBe(getComputedStyle(sonda).rowGap);
+		sonda.remove();
+
+		const entrePrecioYGanancia =
+			ganancia.getBoundingClientRect().top - precio.getBoundingClientRect().bottom;
+		const entreGrupoYCocinar =
+			cocinar.getBoundingClientRect().top - grupo.getBoundingClientRect().bottom;
+		expect(entrePrecioYGanancia).toBeGreaterThan(0);
+		expect(entrePrecioYGanancia).toBeLessThan(entreGrupoYCocinar);
+	});
+
+	it('deja el botón de borrar a 1,75rem de lo que tiene encima', async () => {
+		const id = await guardarRecetaCompleta();
+		ruta.params.id = id;
+		montar();
+		await esperar(() => expect(filas()).toHaveLength(7));
+
+		const eliminar = document.querySelector('.pantalla > .eliminar') as HTMLElement;
+		const anterior = eliminar.previousElementSibling as HTMLElement;
+		const distancia =
+			eliminar.getBoundingClientRect().top - anterior.getBoundingClientRect().bottom;
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+		expect(distancia).toBeCloseTo(1.75 * rem, 0);
 	});
 });

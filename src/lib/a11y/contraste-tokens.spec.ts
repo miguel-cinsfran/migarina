@@ -25,6 +25,7 @@ const esperados = [
 	'borde',
 	'borde-fuerte',
 	'canto',
+	'canto-error',
 	'error',
 	'exito',
 	'aviso',
@@ -120,6 +121,14 @@ describe('contraste de los tokens', () => {
 				});
 			}
 
+			it('el canto de error sobre surface llega a 3 a 1', () => {
+				const valor = contraste(token(bloque, tema, 'canto-error'), token(bloque, tema, 'surface'));
+				expect(
+					valor,
+					`tema ${tema}: canto-error sobre surface da ${valor.toFixed(2)} a 1`
+				).toBeGreaterThanOrEqual(3);
+			});
+
 			for (const nombre of [
 				'miga-contorno',
 				'miga-collar',
@@ -148,7 +157,7 @@ describe('contraste de los tokens', () => {
 				});
 			}
 
-			for (const fondo of ['accion', 'accion-hover']) {
+			for (const fondo of ['accion', 'accion-hover', 'error']) {
 				it(`el texto sobre ${fondo} llega a 4,5 a 1`, () => {
 					const valor = contraste(token(bloque, tema, 'sobre-accion'), token(bloque, tema, fondo));
 					expect(

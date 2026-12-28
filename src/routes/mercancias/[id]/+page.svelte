@@ -169,7 +169,7 @@
 					formatear(aCentavos(resumen.costoUnitarioCc!), monedaMostrada)
 				)}
 			</p>
-			<div class="precio-y-ganancia">
+			<div class="grupo-de-precio">
 				<PrecioDestacado
 					etiqueta={M.mercancias.etiquetaPrecioVenta}
 					importe={formatear(resumen.precioVentaCentavos!, monedaMostrada)}
@@ -181,7 +181,7 @@
 				{/if}
 			</div>
 		{:else if resumen && resumen.precioVentaCentavos !== null && monedaMostrada}
-			<div class="precio-y-ganancia">
+			<div class="grupo-de-precio">
 				<PrecioDestacado
 					etiqueta={M.mercancias.etiquetaPrecioVenta}
 					importe={formatear(resumen.precioVentaCentavos, monedaMostrada)}
@@ -248,10 +248,6 @@
 	h1,
 	p {
 		margin: 0;
-	}
-	.precio-y-ganancia {
-		display: grid;
-		gap: 0.35rem;
 	}
 	.secundario {
 		color: var(--color-text-secondary);

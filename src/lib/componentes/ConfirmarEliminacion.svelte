@@ -87,7 +87,7 @@
 			>
 			<button
 				type="button"
-				class="boton-principal"
+				class="boton-peligro-lleno"
 				disabled={procesando ? true : undefined}
 				onclick={confirmar}
 			>

@@ -291,18 +291,18 @@
 			<p>{M.pedidos.seRepiteCada(pedido.repiteCada)}</p>
 		{/if}
 		{#if lineas.length === 0}
-			<p class="precio-destacado">{M.pedidos.faltaElegirProductos}</p>
+			<p class="aviso">{M.pedidos.faltaElegirProductos}</p>
 		{:else}
-			<PrecioDestacado etiqueta={M.pedidos.etiquetaTotal} importe={formatear(total, moneda)} />
-		{/if}
-		{#if lineas.length > 0}
-			{#if saldo > 0}
-				<p class="falta-cobrar">{M.pedidos.saldo(formatear(saldo, moneda))}</p>
-			{:else if sobra > 0}
-				<p>{M.pedidos.cobradoConSobra(formatear(sobra, moneda))}</p>
-			{:else}
-				<p>{M.pedidos.cobradoTodo}</p>
-			{/if}
+			<div class="grupo-de-precio">
+				<PrecioDestacado etiqueta={M.pedidos.etiquetaTotal} importe={formatear(total, moneda)} />
+				{#if saldo > 0}
+					<p class="falta-cobrar">{M.pedidos.saldo(formatear(saldo, moneda))}</p>
+				{:else if sobra > 0}
+					<p>{M.pedidos.cobradoConSobra(formatear(sobra, moneda))}</p>
+				{:else}
+					<p>{M.pedidos.cobradoTodo}</p>
+				{/if}
+			</div>
 		{/if}
 		{#if lineas.length === 0}
 			<a
@@ -470,7 +470,7 @@
 	}
 
 	.acciones :global(.eliminar) {
-		margin-top: 0.75rem;
+		margin-top: 1rem;
 	}
 
 	.renglones {
@@ -486,10 +486,8 @@
 		color: var(--color-text-secondary);
 	}
 
-	.precio-destacado {
-		margin: 0;
-		color: var(--color-accent-warm);
-		font-size: 1.65rem;
-		font-weight: 700;
+	.aviso {
+		color: var(--color-aviso);
+		font-weight: 600;
 	}
 </style>

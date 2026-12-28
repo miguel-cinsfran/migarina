@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import '../../../app.css';
 import axe from 'axe-core';
 import { goto } from '$app/navigation';
 import { page } from 'vitest/browser';
@@ -141,6 +142,22 @@ describe('resumen de la ficha de pedido', () => {
 			destacado!.compareDocumentPosition(cobro.element()) & Node.DOCUMENT_POSITION_FOLLOWING
 		).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 		expect(getComputedStyle(cobro.element().closest('p')!).fontWeight).toBe('600');
+	});
+
+	it('agrupa el total y lo que falta cobrar en .grupo-de-precio', async () => {
+		const clienteId = await crearCliente(undefined, { nombre: 'Ana Pérez', telefono: '' });
+		ruta.params.id = await sembrarPedido({ clienteId });
+		montar();
+
+		const total = page.getByText('Total: $20.00');
+		const cobro = page.getByText(M.pedidos.saldo('$20.00'));
+		await expect.element(total).toBeInTheDocument();
+		await expect.element(cobro).toBeInTheDocument();
+
+		const destacado = total.element().closest('p.precio-destacado')!;
+		const grupo = destacado.parentElement!;
+		expect(grupo.classList.contains('grupo-de-precio')).toBe(true);
+		expect(cobro.element().closest('p')!.parentElement).toBe(grupo);
 	});
 });
 
@@ -419,9 +436,15 @@ describe('orden de la ficha de pedido', () => {
 		const accion = page.getByRole('link', { name: M.pedidos.botonElegirProductos });
 		await expect.element(accion).toHaveAttribute('href', `/pedidos/${ruta.params.id}/productos`);
 		expect(accion.element().classList.contains('boton-principal')).toBe(true);
-		expect(document.querySelector('p.precio-destacado')?.textContent?.trim()).toBe(
-			M.pedidos.faltaElegirProductos
-		);
+		const aviso = document.querySelector('p.aviso') as HTMLElement;
+		expect(aviso?.textContent?.trim()).toBe(M.pedidos.faltaElegirProductos);
+		const sonda = document.createElement('span');
+		sonda.style.color = 'var(--color-aviso)';
+		document.body.appendChild(sonda);
+		expect(getComputedStyle(aviso).color).toBe(getComputedStyle(sonda).color);
+		sonda.remove();
+		expect(getComputedStyle(aviso).fontWeight).toBe('600');
+		expect(document.querySelector('p.precio-destacado')).toBeNull();
 		expect(document.body.textContent).not.toContain(M.pedidos.cobradoTodo);
 		expect(document.body.textContent).not.toContain(M.pedidos.saldo('$0.00'));
 		expect(document.body.textContent).toContain(M.pedidos.cobrado('$0.00'));
@@ -509,6 +532,19 @@ describe('orden de la ficha de pedido', () => {
 		expect(page.getByRole('link', { name: M.clientes.botonMandarPorWhatsApp }).elements()).toEqual(
 			[]
 		);
+	});
+
+	it('deja el botón de borrar a 1,75rem de lo que tiene encima', async () => {
+		ruta.params.id = await sembrarPedido();
+		montar();
+		await enDocumento(page.getByRole('heading', { level: 2, name: M.pedidos.accionesTitulo }));
+
+		const eliminar = document.querySelector('.eliminar') as HTMLElement;
+		const anterior = eliminar.previousElementSibling as HTMLElement;
+		const distancia =
+			eliminar.getBoundingClientRect().top - anterior.getBoundingClientRect().bottom;
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+		expect(distancia).toBeCloseTo(1.75 * rem, 0);
 	});
 });
 

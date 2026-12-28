@@ -128,10 +128,10 @@ describe('botones de acción con canto', () => {
 		);
 	}
 
-	it('los tres botones llevan canto sólido de 3 px y al hundirse bajan 3 px y lo pierden', () => {
-		expect(cuerpoExacto('.boton-principal, .boton-secundario, .boton-peligro')).toMatch(
-			/box-shadow\s*:\s*0 3px 0 var\(--canto\)/
-		);
+	it('los botones llevan canto sólido de 3 px y al hundirse bajan 3 px y lo pierden', () => {
+		expect(
+			cuerpoExacto('.boton-principal, .boton-secundario, .boton-peligro, .boton-peligro-lleno')
+		).toMatch(/box-shadow\s*:\s*0 3px 0 var\(--canto\)/);
 		expect(cuerpoExacto('.boton-principal')).toContain('--canto: var(--color-canto)');
 		expect(cuerpoExacto('.boton-secundario')).toContain('--canto: var(--color-accent)');
 		expect(cuerpoExacto('.boton-peligro')).toContain('--canto: var(--color-error)');
@@ -143,10 +143,10 @@ describe('botones de acción con canto', () => {
 		expect(hundida?.cuerpo).toMatch(/box-shadow\s*:\s*0 0 0 var\(--canto\)/);
 	});
 
-	it('el anillo de foco de los tres botones se separa 5 px para no pisar el canto', () => {
+	it('el anillo de foco de los botones se separa 5 px para no pisar el canto', () => {
 		expect(
 			cuerpoExacto(
-				'.boton-principal:focus-visible, .boton-secundario:focus-visible, .boton-peligro:focus-visible'
+				'.boton-principal:focus-visible, .boton-secundario:focus-visible, .boton-peligro:focus-visible, .boton-peligro-lleno:focus-visible'
 			)
 		).toMatch(/outline-offset\s*:\s*5px/);
 	});

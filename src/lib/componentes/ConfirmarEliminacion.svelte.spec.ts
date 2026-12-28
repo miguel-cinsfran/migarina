@@ -1,9 +1,14 @@
 import '../../app.css';
 import { page } from 'vitest/browser';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import axe from 'axe-core';
+import { esperar } from '$lib/pruebas/esperar';
 import ConfirmarEliminacion from './ConfirmarEliminacion.svelte';
+
+afterEach(() => {
+	document.documentElement.removeAttribute('data-tema');
+});
 
 const pregunta =
 	'¿Borrar Galletas? Se borran también sus ingredientes y gastos. Tu lista de ingredientes no cambia.';
@@ -156,7 +161,7 @@ describe('ConfirmarEliminacion', () => {
 		await expect.element(page.getByRole('button', { name: 'Borrar receta' })).toBeInTheDocument();
 	});
 
-	it('abre la eliminación con el estilo de peligro y confirma con el principal', async () => {
+	it('abre la eliminación con el estilo de peligro y confirma con el peligro lleno', async () => {
 		render(ConfirmarEliminacion, propiedades());
 		const abrir = page.getByRole('button', { name: 'Borrar receta' }).element() as HTMLElement;
 		expect(abrir.classList.contains('boton-peligro')).toBe(true);
@@ -170,6 +175,26 @@ describe('ConfirmarEliminacion', () => {
 
 		await page.getByRole('button', { name: 'Borrar receta' }).click();
 		const confirmar = page.getByRole('button', { name: 'Sí, borrar' }).element() as HTMLElement;
-		expect(confirmar.classList.contains('boton-principal')).toBe(true);
+		expect(confirmar.classList.contains('boton-principal')).toBe(false);
+		expect(confirmar.classList.contains('boton-peligro-lleno')).toBe(true);
+		const sondaError = document.createElement('span');
+		sondaError.style.color = 'var(--color-error)';
+		const sondaSobre = document.createElement('span');
+		sondaSobre.style.color = 'var(--color-sobre-accion)';
+		document.body.append(sondaError, sondaSobre);
+		for (const tema of ['claro', 'oscuro', 'contraste']) {
+			document.documentElement.setAttribute('data-tema', tema);
+			await esperar(() =>
+				expect(getComputedStyle(confirmar).backgroundColor).toBe(getComputedStyle(sondaError).color)
+			);
+			await esperar(() =>
+				expect(getComputedStyle(confirmar).color).toBe(getComputedStyle(sondaSobre).color)
+			);
+			if (tema !== 'contraste') {
+				expect(getComputedStyle(confirmar).borderTopColor).toBe(getComputedStyle(sondaError).color);
+			}
+		}
+		sondaError.remove();
+		sondaSobre.remove();
 	});
 });

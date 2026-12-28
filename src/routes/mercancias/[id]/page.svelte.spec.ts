@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import '../../../app.css';
 import { page } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -280,5 +281,20 @@ describe('ficha de mercancía', () => {
 		await expect
 			.element(page.getByRole('button', { name: 'Compras: Ninguna' }))
 			.toBeInTheDocument();
+	});
+
+	it('deja el botón de borrar a 1,75rem de lo que tiene encima', async () => {
+		ruta.params.id = await crearMercancia(undefined, 'Plato', null);
+		montar();
+		await expect
+			.element(page.getByRole('heading', { level: 1, name: 'Plato' }))
+			.toBeInTheDocument();
+
+		const eliminar = document.querySelector('.pantalla > .eliminar') as HTMLElement;
+		const anterior = eliminar.previousElementSibling as HTMLElement;
+		const distancia =
+			eliminar.getBoundingClientRect().top - anterior.getBoundingClientRect().bottom;
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+		expect(distancia).toBeCloseTo(1.75 * rem, 0);
 	});
 });
