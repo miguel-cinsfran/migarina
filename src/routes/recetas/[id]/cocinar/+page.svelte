@@ -209,46 +209,51 @@
 		{:else}
 			<p>{M.cocina.paraTandas(M.mercado.tandas(tandas), piezasEscaladas(receta.piezas, tandas))}</p>
 		{/if}
-		<section aria-labelledby="ingredientes-de-la-cocina">
-			<h2 id="ingredientes-de-la-cocina">{M.cocina.ingredientesTitulo}</h2>
-			{#if lineas.length === 0}
-				<p>{M.recetas.verSinIngredientes}</p>
-			{:else}
-				<ul class="bloque">
-					{#each lineas as linea (linea.id)}
-						{@const interior = linea.esReceta
-							? cocinaViva.valor!.recetas.get(linea.ingredienteId)
-							: undefined}
-						{@const preparar = interior
-							? tandasDeAdentro(linea.cantidad, linea.unidad, interior, cocinaViva.valor!.medidas)
-							: null}
-						<li class="fila-de-casilla" class:renglon-de-adentro={preparar !== null}>
-							<div class="casilla">
-								<input
-									id={`cocina-${linea.id}`}
-									type="checkbox"
-									checked={marcados.includes(linea.id)}
-									onchange={(evento) => alternarMarcado(linea.id, evento.currentTarget.checked)}
-								/>
-								<label for={`cocina-${linea.id}`}
-									>{textoDeIngrediente(linea.cantidad, linea.unidad, linea.nombre)}</label
-								>
-							</div>
-							{#if preparar !== null}
-								<a
-									class="enlace-preparar"
-									href={resolve(
-										`/recetas/${linea.ingredienteId}/cocinar?tandas=${preparar}` as '/recetas'
-									)}
-									onclick={() => sonido.reproducir('abrir')}
-									>{M.soloDentro.prepararDe(linea.nombre)}</a
-								>
-							{/if}
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</section>
+		{#snippet ingredientes()}
+			<section aria-labelledby="ingredientes-de-la-cocina">
+				<h2 id="ingredientes-de-la-cocina">{M.cocina.ingredientesTitulo}</h2>
+				{#if lineas.length === 0}
+					<p>{M.recetas.verSinIngredientes}</p>
+				{:else}
+					<ul class="bloque">
+						{#each lineas as linea (linea.id)}
+							{@const interior = linea.esReceta
+								? cocinaViva.valor!.recetas.get(linea.ingredienteId)
+								: undefined}
+							{@const preparar = interior
+								? tandasDeAdentro(linea.cantidad, linea.unidad, interior, cocinaViva.valor!.medidas)
+								: null}
+							<li class="fila-de-casilla" class:renglon-de-adentro={preparar !== null}>
+								<div class="casilla">
+									<input
+										id={`cocina-${linea.id}`}
+										type="checkbox"
+										checked={marcados.includes(linea.id)}
+										onchange={(evento) => alternarMarcado(linea.id, evento.currentTarget.checked)}
+									/>
+									<label for={`cocina-${linea.id}`}
+										>{textoDeIngrediente(linea.cantidad, linea.unidad, linea.nombre)}</label
+									>
+								</div>
+								{#if preparar !== null}
+									<a
+										class="enlace-preparar"
+										href={resolve(
+											`/recetas/${linea.ingredienteId}/cocinar?tandas=${preparar}` as '/recetas'
+										)}
+										onclick={() => sonido.reproducir('abrir')}
+										>{M.soloDentro.prepararDe(linea.nombre)}</a
+									>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</section>
+		{/snippet}
+		<!-- El paso va arriba porque es lo que se consulta con las manos ocupadas. Sin
+		     pasos, su aviso no le gana el lugar a los ingredientes. -->
+		{#if pasos.length === 0}{@render ingredientes()}{/if}
 		<section aria-labelledby="pasos-de-la-cocina">
 			<h2 id="pasos-de-la-cocina">{M.cocina.pasosTitulo}</h2>
 			{#if pasos.length === 0}
@@ -290,6 +295,7 @@
 				</div>
 			{/if}
 		</section>
+		{#if pasos.length > 0}{@render ingredientes()}{/if}
 		<!-- Va al final porque aparece al usar la página: más arriba correría lo que se está tocando. -->
 		{#if hayProgreso}
 			<button type="button" class="boton-secundario" onclick={reiniciar}

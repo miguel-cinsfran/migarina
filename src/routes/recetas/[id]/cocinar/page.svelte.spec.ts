@@ -247,6 +247,22 @@ describe('modo cocinar', () => {
 		).toBe(true);
 	});
 
+	it('pone los pasos antes de los ingredientes, y al revés si no hay pasos', async () => {
+		const titulos = () => [...document.querySelectorAll('h2')].map((h2) => h2.textContent);
+		fijarUrl(await guardarReceta('Mezcla\nHornea'));
+		montar();
+		await expect
+			.element(page.getByRole('button', { name: M.cocina.botonSiguiente }))
+			.toBeInTheDocument();
+		expect(titulos()).toEqual([M.cocina.pasosTitulo, M.cocina.ingredientesTitulo]);
+		await vistas.pop()!.unmount();
+
+		fijarUrl(await guardarReceta('', 'Pan'));
+		montar();
+		await expect.element(page.getByText(M.cocina.sinPasos)).toBeInTheDocument();
+		expect(titulos()).toEqual([M.cocina.ingredientesTitulo, M.cocina.pasosTitulo]);
+	});
+
 	it('recupera un temporizador guardado por la versión anterior con tandas', async () => {
 		const id = await guardarReceta('Hornea 15 minutos.');
 		fijarUrl(id);
