@@ -22,6 +22,8 @@ lee el lector de pantalla casi no cambia, y lo que cambia se dice aquí.
 - La frase que explica una lista aparece solo cuando está vacía.
 - Miga aclara que lo que falta cobrar es de pedidos ya entregados.
 - Confirmar que algo se borra ahora es un botón rojo.
+- Con el teclado abierto, a veces había que tocar dos veces un botón como
+  «Guardar». Ya responde al primer toque.
 - La letra de la barra de secciones es más grande, y botones, formularios y filas
   miden lo mismo en todas las pantallas.
 
