@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PantallaDePedidos from '$lib/componentes/PantallaDePedidos.svelte';
+	import RenglonDeImporte from '$lib/componentes/RenglonDeImporte.svelte';
 	import { listarPedidos, obtenerAjustes } from '$lib/datos/consultas';
 	import { enVivo } from '$lib/datos/vivo.svelte';
 	import { formatear } from '$lib/dominio/dinero';
@@ -23,7 +24,14 @@
 >
 	{#snippet fragmento()}
 		{#if porCobrar && porCobrar.length > 0 && moneda}
-			<p>{M.pedidos.totalPorCobrar(formatear(totalCentavos, moneda))}</p>
+			{@const total = formatear(totalCentavos, moneda)}
+			<RenglonDeImporte
+				etiqueta={M.filasDePedidos.enTotal}
+				importe={total}
+				texto={M.pedidos.totalPorCobrar(total)}
+				destacado
+				tono="neutro"
+			/>
 		{/if}
 	{/snippet}
 </PantallaDePedidos>

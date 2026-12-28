@@ -3,6 +3,7 @@ const ESPACIO_QUE_NO_CORTA = '\u00a0';
 export const TEXTOS_DE_FILAS_DE_PEDIDOS = {
 	faltaCobrar: 'falta cobrar',
 	total: 'total',
+	enTotal: 'En total',
 	cobrado: 'cobrado',
 	sinFecha: 'Sin fecha de entrega',
 	sinHora: 'Sin hora',

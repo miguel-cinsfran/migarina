@@ -131,6 +131,8 @@ describe('pantalla de por cobrar', () => {
 			.toBeInTheDocument();
 		expect(page.getByRole('heading', { level: 2 }).elements()).toEqual([]);
 		await expect.element(page.getByText('En total: $700.00.', { exact: true })).toBeInTheDocument();
+		expect(document.querySelector('.etiqueta')?.textContent).toBe('En total');
+		expect(document.querySelector('p .cifra')?.textContent).toBe('$700.00');
 
 		await esperar(() => expect(filasDePedido()).toHaveLength(3));
 		expect(filasDePedido().map((fila) => fila.getAttribute('aria-label'))).toEqual([
