@@ -53,6 +53,11 @@
 			const espacio = ['calc(', `${altoBarra}px`, '+', '1.5rem)'].join(' ');
 			estilo.setProperty('--alto-barra-pestanas', `${altoBarra}px`);
 			estilo.setProperty('--espacio-barra-pestanas', espacio);
+		} else if (tecladoVisible) {
+			// La barra está oculta: reservarle lugar corre la página al tocar un
+			// botón pegado al teclado, y el toque se pierde.
+			estilo.removeProperty('--alto-barra-pestanas');
+			estilo.setProperty('--espacio-barra-pestanas', '1rem');
 		} else {
 			estilo.removeProperty('--alto-barra-pestanas');
 			estilo.removeProperty('--espacio-barra-pestanas');

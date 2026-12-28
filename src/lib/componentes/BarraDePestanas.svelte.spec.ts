@@ -134,6 +134,11 @@ describe('BarraDePestanas.svelte', () => {
 		});
 		window.dispatchEvent(new Event('resize'));
 		await expect.poll(() => barra?.hidden).toBe(true);
+		// Con el lugar de la barra reservado, la página se corre al tocar un botón
+		// pegado al teclado y el toque se pierde.
+		expect(parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom)).toBeLessThan(
+			20
+		);
 
 		Object.defineProperty(window, 'innerHeight', { value: alturaInicial, configurable: true });
 		window.dispatchEvent(new Event('resize'));
