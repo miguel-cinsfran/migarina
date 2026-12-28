@@ -1,3 +1,4 @@
+import '../app.css';
 import 'fake-indexeddb/auto';
 import axe from 'axe-core';
 import { page } from 'vitest/browser';
@@ -160,6 +161,22 @@ describe('pantalla de inicio', () => {
 		const enlace = page.getByRole('link', { name: M.inicio.verPorCobrar });
 		await expect.element(enlace).toBeInTheDocument();
 		expect(enlace.element().getAttribute('href')).toBe('/pedidos/por-cobrar');
+	});
+
+	it('pone Nuevo pedido y Anotar venta lado a lado, del mismo alto y sin desbordar', async () => {
+		await page.viewport(360, 896);
+		montar();
+		const nuevo = page.getByRole('link', { name: M.pedidos.nuevoPedido });
+		await expect.element(nuevo).toBeInTheDocument();
+		await document.fonts.ready;
+
+		const izquierda = nuevo.element().getBoundingClientRect();
+		const enlace = page.getByRole('link', { name: M.pedidos.anotarVenta }).element();
+		const derecha = enlace.getBoundingClientRect();
+		expect(derecha.top).toBeCloseTo(izquierda.top, 0);
+		expect(derecha.height).toBeCloseTo(izquierda.height, 0);
+		expect(derecha.left).toBeGreaterThan(izquierda.right);
+		expect(enlace.scrollWidth).toBeLessThanOrEqual(enlace.clientWidth);
 	});
 
 	it('sin versión nueva no muestra el enlace a Actualizaciones', async () => {
