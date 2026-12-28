@@ -94,7 +94,9 @@ describe('lista del mercado con pedidos pendientes', () => {
 		await page.getByRole('button', { name: M.mercado.botonPendientes }).click();
 
 		await expect.element(page.getByText('De los pedidos, además: 3 Tuppers.')).toBeInTheDocument();
-		await expect.element(page.getByText('Harina: 500 gramos, unos $15.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Harina: 500 gramos, unos $15.00.' }))
+			.toBeInTheDocument();
 		await expect.element(page.getByText('Total estimado: $15.00.')).toBeInTheDocument();
 		await expect.poll(() => document.activeElement?.id).toBe('que-comprar');
 	});
@@ -142,7 +144,9 @@ describe('lista del mercado con pedidos pendientes', () => {
 		await page.getByRole('textbox', { name: M.mercado.etiquetaTandasDe('Pan') }).fill('1');
 		await page.getByRole('button', { name: M.mercado.botonCalcular }).click();
 
-		await expect.element(page.getByText('Harina: 500 gramos, unos $15.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Harina: 500 gramos, unos $15.00.' }))
+			.toBeInTheDocument();
 		expect(page.getByText('De los pedidos, además: 3 Tuppers.')).not.toBeInTheDocument();
 	});
 
@@ -165,13 +169,17 @@ describe('lista del mercado guardada', () => {
 
 		await page.getByRole('textbox', { name: M.mercado.etiquetaTandasDe('Pan') }).fill('3');
 		await page.getByRole('button', { name: M.mercado.botonCalcular }).click();
-		await expect.element(page.getByText('Harina: 1.5 kilos, unos $45.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Harina: 1.5 kilos, unos $45.00.' }))
+			.toBeInTheDocument();
 		await expect.poll(() => document.activeElement?.id).toBe('que-comprar');
 
 		for (const vista of vistas.splice(0)) await vista.unmount();
 		montar();
 
-		await expect.element(page.getByText('Harina: 1.5 kilos, unos $45.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Harina: 1.5 kilos, unos $45.00.' }))
+			.toBeInTheDocument();
 		await expect.element(page.getByText('Falta 1 de 1.')).toBeInTheDocument();
 		expect(
 			page.getByRole('textbox', { name: M.mercado.etiquetaTandasDe('Pan') }).elements()
@@ -202,8 +210,8 @@ describe('lista del mercado guardada', () => {
 		);
 		const pos = (fragmento: string) => textos.findIndex((texto) => texto.includes(fragmento));
 		expect(pos('Qué comprar')).toBeLessThan(pos('Falta 1 de 1.'));
-		expect(pos('Falta 1 de 1.')).toBeLessThan(pos('Azúcar: 600 gramos'));
-		expect(pos('Azúcar: 600 gramos')).toBeLessThan(pos('Total estimado: $12.00.'));
+		expect(pos('Falta 1 de 1.')).toBeLessThan(pos('600 gramos'));
+		expect(pos('600 gramos')).toBeLessThan(pos('Total estimado: $12.00.'));
 		expect(pos('Total estimado: $12.00.')).toBeLessThan(pos('Alcanza con lo que hay: Harina.'));
 		expect(pos('Alcanza con lo que hay: Harina.')).toBeLessThan(pos(M.mercado.loQueYaHay));
 		expect(pos(M.mercado.loQueYaHay)).toBeLessThan(pos(M.mercado.botonCompartir));
@@ -225,7 +233,9 @@ describe('lista del mercado guardada', () => {
 		});
 		montar();
 
-		await expect.element(page.getByText('Harina: 1 kilo, unos $30.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Harina: 1 kilo, unos $30.00.' }))
+			.toBeInTheDocument();
 		await expect.element(page.getByText('Total estimado: $30.00.')).toBeInTheDocument();
 		await page.getByRole('button', { name: M.mercado.botonCompartir }).click();
 
@@ -347,7 +357,9 @@ describe('lista del mercado guardada', () => {
 		await page.getByRole('textbox', { name: M.mercado.etiquetaTandasDe('Pan') }).fill('2');
 		await page.getByRole('button', { name: M.mercado.botonCalcular }).click();
 
-		await expect.element(page.getByText('Harina: 800 gramos, unos $24.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Harina: 800 gramos, unos $24.00.' }))
+			.toBeInTheDocument();
 		expect(leerListaGuardada()?.enCasa).toEqual({ [harina]: 200 });
 		expect(leerListaGuardada()?.marcados).toEqual({ [`ingrediente:${harina}`]: 300 });
 	});
@@ -367,7 +379,9 @@ describe('lista del mercado guardada', () => {
 		await page.getByRole('textbox', { name: M.mercado.etiquetaTandasDe('Pan') }).fill('5');
 		await page.getByRole('button', { name: M.comun.botonCancelar }).click();
 
-		await expect.element(page.getByText('Harina: 500 gramos, unos $15.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Harina: 500 gramos, unos $15.00.' }))
+			.toBeInTheDocument();
 		expect(document.activeElement?.textContent).toContain(M.mercado.botonCambiarTandas);
 		expect(leerListaGuardada()?.tandas).toEqual({ [pan]: '1' });
 
@@ -470,7 +484,9 @@ describe('lista del mercado guardada', () => {
 		await expect
 			.element(page.getByText('Algunas recetas usan ingredientes que ya no existen.'))
 			.toBeInTheDocument();
-		await expect.element(page.getByText('Harina: 400 gramos, unos $12.00.')).toBeInTheDocument();
+		await expect
+			.element(page.getByRole('checkbox', { name: 'Harina: 400 gramos, unos $12.00.' }))
+			.toBeInTheDocument();
 	});
 
 	it('no tiene violaciones de accesibilidad con la lista guardada', async () => {

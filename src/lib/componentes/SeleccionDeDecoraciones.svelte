@@ -47,25 +47,21 @@
 					<input
 						id={idDe(decoracion.id)}
 						type="checkbox"
+						aria-label={M.decoraciones.ficha(
+							decoracion.nombre,
+							formatear(decoracion.precioCentavos, moneda)
+						)}
 						checked={marcadas.includes(decoracion.id)}
 						onchange={(evento) => cambiar(decoracion.id, evento)}
 					/>
-					<label for={idDe(decoracion.id)}>
-						<span class="texto-encima"
-							>{M.decoraciones.ficha(
-								decoracion.nombre,
-								formatear(decoracion.precioCentavos, moneda)
-							)}</span
-						>
-						<span class="visible" aria-hidden="true">
-							<RenglonesDeFila
-								texto={decoracion.nombre}
-								importe={{
-									valor: formatear(decoracion.precioCentavos, moneda),
-									nota: M.renglones.porPieza
-								}}
-							/>
-						</span>
+					<label for={idDe(decoracion.id)} aria-hidden="true">
+						<RenglonesDeFila
+							texto={decoracion.nombre}
+							importe={{
+								valor: formatear(decoracion.precioCentavos, moneda),
+								nota: M.renglones.porPieza
+							}}
+						/>
 					</label>
 				</li>
 			{/each}
@@ -89,12 +85,6 @@
 		margin: 0;
 	}
 	label {
-		position: relative;
-		flex: 1;
-		min-width: 0;
-	}
-	.visible {
-		display: flex;
 		flex: 1;
 		min-width: 0;
 	}

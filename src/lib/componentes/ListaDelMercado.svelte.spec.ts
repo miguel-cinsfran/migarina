@@ -37,7 +37,7 @@ describe('ListaDelMercado', () => {
 		expect(filaHarina.querySelector('.detalle')?.textContent).toBe('1.25 kilos');
 		expect(filaHarina.querySelector('.importe')?.textContent).toBe('$37.50');
 		expect(filaHarina.querySelector('.nota')).toBeNull();
-		expect(filaHarina.querySelector('.textos')?.closest('[aria-hidden="true"]')).not.toBeNull();
+		expect(filaHarina.querySelector('.textos')?.closest('label')?.ariaHidden).toBe('true');
 		const total = page.getByText('Total estimado: $62.50.').element().closest('p')!;
 		expect(total.querySelector('.etiqueta')?.textContent).toBe('Total estimado');
 		expect(total.querySelector('.cifra')?.textContent).toBe('$62.50');
@@ -186,8 +186,8 @@ describe('ListaDelMercado', () => {
 		expect(alMarcar).toHaveBeenCalledWith('ingrediente:harina', true, 1250);
 		expect(document.activeElement?.id).toBe(casilla.element().id);
 		expect(obtenerAvisoVisible()).toBeNull();
-		const etiquetas = [...document.querySelectorAll('label .texto-encima')].map(
-			(nodo) => nodo.textContent
+		const etiquetas = [...document.querySelectorAll('input[id^="comprar-ingrediente"]')].map(
+			(nodo) => nodo.getAttribute('aria-label')
 		);
 		expect(etiquetas).toEqual([
 			'Azúcar: 500 gramos, unos $25.00.',

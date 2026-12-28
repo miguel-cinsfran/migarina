@@ -59,7 +59,8 @@ describe('SeleccionDeDecoraciones', () => {
 
 		const etiqueta = document.querySelector('label[for="decoracion-crema"]');
 		expect(etiqueta?.getAttribute('for')).toBe('decoracion-crema');
-		expect(etiqueta?.getAttribute('aria-hidden')).toBe(null);
+		// Partida en columnas, la etiqueta sería una segunda parada del lector.
+		expect(etiqueta?.getAttribute('aria-hidden')).toBe('true');
 		expect(etiqueta?.querySelector('.principal')?.textContent).toBe('Crema');
 		expect(etiqueta?.querySelector('.importe')?.textContent).toBe('$35.00');
 		expect(etiqueta?.querySelector('.nota')?.textContent).toBe('por pieza');

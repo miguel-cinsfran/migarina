@@ -74,18 +74,12 @@
 						<input
 							id={`comprar-${clave}`}
 							type="checkbox"
+							aria-label={fila(item)}
 							checked={estaMarcado(item.cantidad, marcados[clave])}
 							onchange={(evento) => alMarcar?.(clave, evento.currentTarget.checked, item.cantidad)}
 						/>
-						<label for={`comprar-${clave}`}>
-							<span class="texto-encima">{fila(item)}</span>
-							<span class="visible" aria-hidden="true">
-								<RenglonesDeFila
-									texto={item.nombre}
-									detalle={cantidad}
-									importe={{ valor: costo }}
-								/>
-							</span>
+						<label for={`comprar-${clave}`} aria-hidden="true">
+							<RenglonesDeFila texto={item.nombre} detalle={cantidad} importe={{ valor: costo }} />
 						</label>
 					</li>
 				{/each}
@@ -144,13 +138,6 @@
 	}
 
 	label {
-		position: relative;
-		flex: 1;
-		min-width: 0;
-	}
-
-	.visible {
-		display: flex;
 		flex: 1;
 		min-width: 0;
 	}
