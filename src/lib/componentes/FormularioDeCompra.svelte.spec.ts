@@ -63,6 +63,9 @@ describe('FormularioDeCompra', () => {
 		expect(estilo.borderRightWidth).toBe('0px');
 		expect(estilo.borderBottomWidth).toBe('0px');
 		expect(estilo.borderLeftWidth).toBe('0px');
+		const tamano = (selector: string) =>
+			parseFloat(getComputedStyle(grupo.querySelector(selector)!).fontSize);
+		expect(tamano('legend')).toBeGreaterThan(tamano('label'));
 	});
 
 	it('agrega otro renglón y enfoca su concepto', async () => {

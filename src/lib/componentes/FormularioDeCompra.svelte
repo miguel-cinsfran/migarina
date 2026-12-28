@@ -350,8 +350,10 @@
 	legend {
 		padding: 0;
 		margin-bottom: 0.5rem;
+		/* Es título de un grupo de campos: mide como un h2 y no como sus etiquetas. */
+		font-size: 1.25rem;
+		font-weight: 700;
 	}
-	legend,
 	label {
 		font-weight: 600;
 	}
