@@ -68,6 +68,17 @@ describe('PrecioDestacado', () => {
 		});
 	});
 
+	it('el importe se ve más grande que el título de la pantalla', () => {
+		const titulo = document.createElement('h1');
+		document.body.appendChild(titulo);
+		render(PrecioDestacado, { etiqueta: 'Total:', importe: '$795.00' });
+
+		const importe = document.querySelector('.precio-destacado .importe')!;
+		const tamano = (nodo: Element) => parseFloat(getComputedStyle(nodo).fontSize);
+		expect(tamano(importe)).toBeGreaterThan(tamano(titulo));
+		titulo.remove();
+	});
+
 	it('no tiene violaciones de accesibilidad', async () => {
 		const vista = render(PrecioDestacado, {
 			etiqueta: 'Precio de venta por pieza:',

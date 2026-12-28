@@ -354,7 +354,7 @@ describe('orden de la ficha de pedido', () => {
 		expect(volver.querySelector('svg[data-gesto="chevron-derecha"]')).toBeNull();
 	});
 
-	it('en Cuentas Cobrado, Envío y Ganancia van seguidos y el enlace de cobros va después', async () => {
+	it('en Cuentas la Ganancia va primero y lo cobrado, junto al enlace de cobros', async () => {
 		ruta.params.id = await sembrarPedido({ envioCentavos: 4000, adelantoCentavos: 500 });
 		montar();
 
@@ -367,13 +367,13 @@ describe('orden de la ficha de pedido', () => {
 		expect(cuentas.contains(cobrado)).toBe(true);
 		expect(cuentas.contains(envio)).toBe(true);
 		expect(cuentas.contains(ganancia)).toBe(true);
-		expect(vaAntes(cobrado, envio)).toBe(true);
-		expect(vaAntes(envio, ganancia)).toBe(true);
-		expect(vaAntes(ganancia, cobrar)).toBe(true);
+		expect(vaAntes(ganancia, envio)).toBe(true);
+		expect(vaAntes(envio, cobrado)).toBe(true);
+		expect(vaAntes(cobrado, cobrar)).toBe(true);
 		expect([...cuentas.querySelectorAll('.etiqueta')].map((nodo) => nodo.textContent)).toEqual([
-			M.fichaDePedido.etiquetaCobrado,
+			M.fichaDePedido.etiquetaGanancia,
 			M.fichaDePedido.etiquetaEnvio,
-			M.fichaDePedido.etiquetaGanancia
+			M.fichaDePedido.etiquetaCobrado
 		]);
 	});
 

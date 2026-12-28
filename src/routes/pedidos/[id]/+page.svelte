@@ -363,18 +363,6 @@
 			<h2 id="cuentas-del-pedido">{M.pedidos.cuentasTitulo}</h2>
 			<div class="renglones">
 				<RenglonDeImporte
-					etiqueta={M.fichaDePedido.etiquetaCobrado}
-					importe={formatear(cobrado, moneda)}
-					texto={M.pedidos.cobrado(formatear(cobrado, moneda))}
-				/>
-				{#if pedido.envioCentavos > 0}
-					<RenglonDeImporte
-						etiqueta={M.fichaDePedido.etiquetaEnvio}
-						importe={formatear(pedido.envioCentavos, moneda)}
-						texto={M.pedidos.envio(formatear(pedido.envioCentavos, moneda))}
-					/>
-				{/if}
-				<RenglonDeImporte
 					etiqueta={M.fichaDePedido.etiquetaGanancia}
 					importe={formatear(aCentavos(gananciaCc), moneda)}
 					texto={M.pedidos.ganancia(formatear(aCentavos(gananciaCc), moneda))}
@@ -383,6 +371,18 @@
 				{#if sinCosto > 0}
 					<p class="sin-costo">{M.ventas.sinCosto(sinCosto)}</p>
 				{/if}
+				{#if pedido.envioCentavos > 0}
+					<RenglonDeImporte
+						etiqueta={M.fichaDePedido.etiquetaEnvio}
+						importe={formatear(pedido.envioCentavos, moneda)}
+						texto={M.pedidos.envio(formatear(pedido.envioCentavos, moneda))}
+					/>
+				{/if}
+				<RenglonDeImporte
+					etiqueta={M.fichaDePedido.etiquetaCobrado}
+					importe={formatear(cobrado, moneda)}
+					texto={M.pedidos.cobrado(formatear(cobrado, moneda))}
+				/>
 			</div>
 			{#if pedido.estado === 'pendiente' && lineas.length > 0 && saldo > 0}
 				<a

@@ -22,7 +22,8 @@
 	}
 	.precio-destacado .importe {
 		color: var(--color-accent-warm);
-		font-size: 1.65rem;
+		font-size: 2.25rem;
 		font-weight: 700;
+		line-height: 1.15;
 	}
 </style>
