@@ -619,6 +619,7 @@ html[data-sentido-transicion='atras']::view-transition-new(root) {
 	.fila-de-botones > .boton-principal,
 	.fila-de-botones > .boton-secundario {
 		min-width: 0;
+		padding-inline: 0.5rem;
 	}
 }
 

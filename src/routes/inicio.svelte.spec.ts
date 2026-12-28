@@ -179,6 +179,21 @@ describe('pantalla de inicio', () => {
 		expect(enlace.scrollWidth).toBeLessThanOrEqual(enlace.clientWidth);
 	});
 
+	it('en alto contraste, con letra más grande, los dos botones siguen en un renglón', async () => {
+		// Los 400 de un teléfono menos el margen que pone el layout, que aquí no está.
+		await page.viewport(368, 896);
+		document.documentElement.setAttribute('data-tema', 'contraste');
+		try {
+			montar();
+			const nuevo = page.getByRole('link', { name: M.pedidos.nuevoPedido });
+			await expect.element(nuevo).toBeInTheDocument();
+			await document.fonts.ready;
+			expect(nuevo.element().getBoundingClientRect().height).toBeLessThan(60);
+		} finally {
+			document.documentElement.removeAttribute('data-tema');
+		}
+	});
+
 	it('sin versión nueva no muestra el enlace a Actualizaciones', async () => {
 		vi.spyOn(actualizaciones, 'nueva', 'get').mockReturnValue(null);
 		montar();
