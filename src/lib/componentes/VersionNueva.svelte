@@ -189,7 +189,26 @@
 	}
 
 	ul {
-		padding-left: 1.5rem;
+		display: grid;
+		gap: 0.5rem;
+		padding: 0;
+	}
+
+	li {
+		position: relative;
+		padding-left: 1.25rem;
+	}
+
+	/* Dibujado y no escrito: el lector leería la viñeta en cada renglón. */
+	li::before {
+		position: absolute;
+		top: 0.55em;
+		left: 0.25rem;
+		width: 0.4rem;
+		height: 0.4rem;
+		border-radius: 50%;
+		background: var(--color-accion);
+		content: '';
 	}
 
 	progress {

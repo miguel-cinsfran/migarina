@@ -106,6 +106,17 @@ afterEach(async () => {
 });
 
 describe('VersionNueva', () => {
+	it('separa cada novedad de la siguiente', async () => {
+		const caso = await crearMotor();
+		montar(caso.motor);
+
+		await expect.element(page.getByText('Otra mejora')).toBeInTheDocument();
+		const [primera, segunda] = [...document.querySelectorAll('ul li')].map((nodo) =>
+			nodo.getBoundingClientRect()
+		);
+		expect(segunda.top - primera.bottom).toBeGreaterThanOrEqual(8);
+	});
+
 	it('muestra novedades, tamaño con punto decimal y cambia a lista y al botón Instalar', async () => {
 		const caso = await crearMotor();
 		await caso.motor.refrescar();
