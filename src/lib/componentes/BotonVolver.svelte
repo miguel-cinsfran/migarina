@@ -21,17 +21,25 @@
 	});
 </script>
 
-<button
-	type="button"
-	class="boton-secundario volver"
-	aria-label={M.comun.volverA(parada.nombre)}
-	onclick={volver}><FlechaIzquierda tamano="1.25em" />{M.comun.botonVolver}</button
+<button type="button" class="volver" aria-label={M.comun.volverA(parada.nombre)} onclick={volver}
+	><FlechaIzquierda tamano="1.25em" />{M.comun.botonVolver}</button
 >
 
 <style>
-	/* Ancho del contenido y a la izquierda: es un escape, no una accion principal. */
+	/* Sin caja: es un escape, no una acción, y no compite con la principal. Los
+	   márgenes descuentan el aire que el área de toque deja alrededor del texto. */
 	.volver {
-		width: auto;
+		display: inline-flex;
+		align-items: center;
 		justify-self: start;
+		gap: 0.5rem;
+		min-height: 48px;
+		margin-block: -0.5rem -0.75rem;
+		padding: 0 0.75rem 0 0;
+		border: 0;
+		background: transparent;
+		color: var(--color-accent);
+		font: inherit;
+		font-weight: 700;
 	}
 </style>

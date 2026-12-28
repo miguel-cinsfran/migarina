@@ -1,3 +1,4 @@
+import '../../app.css';
 import { page } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -26,6 +27,26 @@ describe('BotonVolver', () => {
 		const boton = page.getByRole('button', { name: 'Volver a Recetas' });
 		await expect.element(boton).toBeInTheDocument();
 		await expect.element(boton).toHaveTextContent('Volver');
+	});
+
+	it('es flecha y texto, sin caja ni canto, con 48 píxeles de alto en los tres temas', () => {
+		const previo = document.documentElement.getAttribute('data-tema');
+		try {
+			for (const tema of ['claro', 'oscuro', 'contraste']) {
+				document.documentElement.setAttribute('data-tema', tema);
+				const vista = render(BotonVolver, { destino: '/recetas', seccion: 'Recetas' });
+				const boton = vista.container.querySelector('button') as HTMLElement;
+				const estilo = getComputedStyle(boton);
+				expect(estilo.borderTopWidth, tema).toBe('0px');
+				expect(estilo.boxShadow, tema).toBe('none');
+				expect(estilo.backgroundColor, tema).toBe('rgba(0, 0, 0, 0)');
+				expect(boton.getBoundingClientRect().height, tema).toBeGreaterThanOrEqual(48);
+				vista.unmount();
+			}
+		} finally {
+			if (previo === null) document.documentElement.removeAttribute('data-tema');
+			else document.documentElement.setAttribute('data-tema', previo);
+		}
 	});
 
 	it('con otro destino nombra Volver a Ingredientes', async () => {
