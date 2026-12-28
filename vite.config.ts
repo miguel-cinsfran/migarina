@@ -32,6 +32,8 @@ export default defineConfig({
 					browser: {
 						enabled: true,
 						provider: playwright(),
+						// Con la PC cargada, Chromium tarda más del minuto de fábrica en conectar.
+						connectTimeout: 240_000,
 						instances: [{ browser: 'chromium', headless: true }]
 					},
 					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
